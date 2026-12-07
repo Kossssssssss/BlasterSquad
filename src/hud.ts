@@ -1,0 +1,227 @@
+import { CFG, fmt, PERKS, POWERS, type PerkId } from './config';
+import type { Game } from './game';
+import { T } from './i18n';
+
+/** Ігровий HUD: етап/бос, досвід, монети, комбо, бонуси, загін, повідомлення, джойстик. */
+export class Hud {
+  readonly root: HTMLElement;
+  readonly joy: HTMLElement;
+  private q: (s: string) => HTMLElement;
+  private msgT = 0;
+  private cmsgT = 0;
+  private hintT = 0;
+  private fpsAvg = 60;
+  private shownCoins = 0;
+  private debug: boolean;
+  private hints = false;
+  private hintCrate = false;
+  private lastLevel = 1;
+  private lastCombo = 0;
+  private perkSig = '';
+
+  constructor(parent: HTMLElement, onPause: () => void, debug: boolean) {
+    this.debug = debug;
+    this.root = el('div', 'hud');
+    this.root.innerHTML = `
+      <div class="vig"></div>
+      <div class="xp"><b class="lvl"></b><div class="xpbar"><i></i></div></div>
+      <div class="top">
+        <div class="wavebox">
+          <div class="wave-row"><b class="wave-n"></b><span class="wave-sub"></span></div>
+          <div class="bar"><i></i></div>
+          <div class="perks"></div>
+        </div>
+        <div class="right">
+          <div class="pill coins"><i class="coin"></i><b></b></div>
+          <button class="pause-btn" aria-label="pause">❚❚</button>
+        </div>
+      </div>
+      <div class="combo"><b></b><span>COMBO</span></div>
+      <div class="buffs"></div>
+      <div class="squadbox"><span class="squad-n"></span><div class="bar hp"><i></i></div></div>
+      <div class="msg"><b></b><span></span></div>
+      <div class="cmsg"></div>
+      <div class="hint"></div>
+      <div class="fps"></div>
+      <div class="joy"><i></i></div>
+      <div class="flash"></div>`;
+    parent.appendChild(this.root);
+    this.q = (s: string) => this.root.querySelector(s) as HTMLElement;
+    this.joy = this.q('.joy');
+    const pb = this.q('.pause-btn');
+    pb.addEventListener('pointerdown', (e) => e.stopPropagation());
+    pb.addEventListener('click', onPause);
+    this.q('.fps').hidden = !debug;
+  }
+
+  set visible(v: boolean) {
+    this.root.classList.toggle('off', !v);
+  }
+
+  /** Новий забіг; hints — показувати підказки (перші спроби) */
+  reset(hints: boolean): void {
+    this.shownCoins = 0;
+    this.hints = hints;
+    this.hintCrate = false;
+    this.lastLevel = 1;
+    this.lastCombo = 0;
+    this.perkSig = '';
+    this.q('.perks').innerHTML = '';
+    this.q('.combo').classList.remove('on');
+    if (hints) this.hint(T.hint, 6);
+    else this.q('.hint').classList.remove('on');
+  }
+
+  private hint(text: string, t: number): void {
+    this.hintT = t;
+    this.q('.hint').textContent = text;
+    this.q('.hint').classList.add('on');
+  }
+
+  update(g: Game, dt: number): void {
+    // --- етап / бос
+    const boss = g.boss;
+    const bar = this.q('.wavebox .bar i');
+    const box = this.q('.wavebox');
+    this.q('.wave-n').textContent = `${T.stage} ${g.stage}`;
+    if (g.phase === 'boss' && boss) {
+      box.classList.add('boss');
+      this.q('.wave-sub').textContent = T.bossName[boss.kind];
+      bar.style.width = `${Math.max(0, boss.hp / boss.maxHp) * 100}%`;
+    } else {
+      box.classList.remove('boss');
+      const won = g.phase === 'won' || g.phase === 'done';
+      this.q('.wave-sub').textContent = won ? T.bossDown : T.kind[g.waveKind];
+      const k = g.phase === 'wave' ? 1 - g.waveT / CFG.wave.duration : 1;
+      bar.style.width = `${Math.min(1, Math.max(0, k)) * 100}%`;
+    }
+
+    // --- досвід і рівень
+    this.q('.lvl').textContent = `${T.lv} ${g.level}`;
+    (this.q('.xpbar i') as HTMLElement).style.width = `${Math.min(1, g.xp / g.xpNeed) * 100}%`;
+    if (g.level !== this.lastLevel) {
+      this.lastLevel = g.level;
+      bump(this.q('.xp'));
+    }
+
+    // --- уміння, які вже взяв
+    const sig = Object.values(g.perks).join();
+    if (sig !== this.perkSig) {
+      this.perkSig = sig;
+      this.q('.perks').innerHTML = (Object.keys(g.perks) as PerkId[])
+        .filter((id) => g.perks[id] > 0)
+        .map((id) => `<span>${PERKS[id].icon}${g.perks[id] > 1 ? `<sub>${g.perks[id]}</sub>` : ''}</span>`)
+        .join('');
+    }
+
+    // --- монети з «накруткою»
+    this.shownCoins += (g.earned - this.shownCoins) * Math.min(1, dt * 10);
+    if (Math.abs(g.earned - this.shownCoins) < 0.5) this.shownCoins = g.earned;
+    this.q('.coins b').textContent = fmt(this.shownCoins);
+
+    // --- комбо
+    const cb = this.q('.combo');
+    if (g.combo >= 5) {
+      cb.classList.add('on');
+      cb.querySelector('b')!.textContent = `x${g.combo}`;
+      cb.style.setProperty('--k', String(Math.min(1, g.comboT / CFG.combo.window)));
+      if (g.combo !== this.lastCombo && g.combo % 10 === 0) bump(cb);
+    } else cb.classList.remove('on');
+    this.lastCombo = g.combo;
+
+    // --- бонуси з ящиків
+    const bf = this.q('.buffs');
+    let html = '';
+    for (const id of ['freeze', 'rage', 'shield'] as const) {
+      const v = g.buffs[id];
+      if (v > 0) html += `<span style="--k:${(v / POWERS[id].dur).toFixed(3)}">${POWERS[id].icon}</span>`;
+    }
+    if (bf.innerHTML !== html) bf.innerHTML = html;
+
+    // --- загін
+    let hp = 0;
+    let max = 0;
+    for (const u of g.units) {
+      hp += Math.max(0, u.hp);
+      max += u.maxHp;
+    }
+    this.q('.squad-n').textContent = `👥 ${g.units.length}`;
+    const frac = max ? hp / max : 0;
+    const hpi = this.q('.squadbox .hp i');
+    hpi.style.width = `${frac * 100}%`;
+    hpi.classList.toggle('low', frac < 0.3);
+
+    // --- кольорова рамка: мороз, лють, мало життя
+    const vig = this.q('.vig');
+    vig.classList.toggle('frost', g.buffs.freeze > 0);
+    vig.classList.toggle('rage', g.buffs.rage > 0);
+    vig.classList.toggle('low', frac < 0.3 && g.units.length > 0);
+
+    // --- підказки перших спроб: ящики
+    if (this.hints && this.hintT <= 0) {
+      if (!this.hintCrate && g.pickups.some((p) => p.kind === 'crate')) {
+        this.hintCrate = true;
+        this.hint(T.hintCrate, 4);
+      }
+    }
+
+    if (this.debug) {
+      if (dt > 0) this.fpsAvg += (1 / dt - this.fpsAvg) * 0.05;
+      this.q('.fps').textContent = `${Math.round(this.fpsAvg)} fps · ${g.enemies.length} foes · ${g.units.length} units`;
+    }
+
+    if (this.msgT > 0) {
+      this.msgT -= dt;
+      if (this.msgT <= 0) this.q('.msg').classList.remove('on');
+    }
+    if (this.cmsgT > 0) {
+      this.cmsgT -= dt;
+      if (this.cmsgT <= 0) this.q('.cmsg').classList.remove('on');
+    }
+    if (this.hintT > 0) {
+      this.hintT -= dt;
+      if (this.hintT <= 0) this.q('.hint').classList.remove('on');
+    }
+  }
+
+  msg(text: string, sub = ''): void {
+    const m = this.q('.msg');
+    m.querySelector('b')!.textContent = text;
+    m.querySelector('span')!.textContent = sub;
+    m.classList.remove('on');
+    void m.offsetWidth;
+    m.classList.add('on');
+    this.msgT = 2;
+  }
+
+  /** Похвала за серію вбивств */
+  combo(n: number): void {
+    const i = CFG.combo.marks.indexOf(n);
+    const c = this.q('.cmsg');
+    c.textContent = `${T.combo[Math.max(0, i)]} x${n}`;
+    c.className = `cmsg c${Math.max(0, i)}`;
+    void c.offsetWidth;
+    c.classList.add('on');
+    this.cmsgT = 1.6;
+  }
+
+  /** Білий спалах (зміна місцевості, ядерка) */
+  flash(): void {
+    const f = this.q('.flash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+  }
+}
+
+function bump(e: HTMLElement): void {
+  e.classList.remove('bump');
+  void e.offsetWidth;
+  e.classList.add('bump');
+}
+
+export function el(tag: string, cls: string): HTMLElement {
+  const e = document.createElement(tag);
+  e.className = cls;
+  return e;
+}

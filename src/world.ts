@@ -1,0 +1,745 @@
+/** Мапа: земля з плямами, декор і межі арени для кожної місцевості (біому). */
+import * as THREE from 'three';
+import { CFG } from './config';
+import { box, cone, cyl, merge, p, sphere } from './models';
+import { alphaAttr, fadeable, Particles, spritePool } from './particles';
+
+interface Biome {
+  ground: [number, number];
+  /** Колір плям (галявини, дюни, лід, лава) і чи світяться вони */
+  spot: number;
+  glow: boolean;
+  sky: number;
+  hemi: [number, number];
+  decor: {
+    geo: () => THREE.BufferGeometry;
+    count: number;
+    scale: [number, number];
+    border?: boolean;
+    basic?: boolean;
+    tint?: number[];
+    /** Наскільки гнеться на вітрі (верхівка гойдається сильніше) */
+    sway?: number;
+    /** Світиться й пульсує (лава, кристали) */
+    pulse?: boolean;
+  }[];
+  /** Жива атмосфера: що літає в повітрі */
+  amb: 'meadow' | 'desert' | 'snow' | 'lava';
+  /** Напрям і сила вітру (для пилу, снігу, перекотиполя) */
+  wind: [number, number];
+}
+
+// --- декор
+
+function tree(): THREE.BufferGeometry {
+  return merge([
+    p(cyl(0.16, 0.22, 1.2, 6), 0x7a4e2d, 0, 0.6, 0),
+    p(new THREE.IcosahedronGeometry(0.8, 1), 0x4caf50, 0, 1.75, 0),
+    p(new THREE.IcosahedronGeometry(0.55, 1), 0x5cc25a, 0.45, 1.45, 0.2),
+    p(new THREE.IcosahedronGeometry(0.5, 1), 0x43a047, -0.4, 1.5, -0.15),
+  ]);
+}
+function bush(): THREE.BufferGeometry {
+  return merge([
+    p(new THREE.IcosahedronGeometry(0.4, 1), 0x3f9a3a, 0, 0.3, 0),
+    p(new THREE.IcosahedronGeometry(0.3, 1), 0x4fb348, 0.32, 0.22, 0.1),
+    p(new THREE.IcosahedronGeometry(0.28, 1), 0x3a8c35, -0.3, 0.2, -0.05),
+  ]);
+}
+/** Квіти фарбуються instanceColor, тому білі */
+function flower(): THREE.BufferGeometry {
+  const parts = [p(cyl(0.02, 0.02, 0.25, 4), 0x3f8a35, 0, 0.12, 0)];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    parts.push(p(sphere(0.07, 6, 4), 0xffffff, Math.cos(a) * 0.08, 0.27, Math.sin(a) * 0.08));
+  }
+  parts.push(p(sphere(0.05, 6, 4), 0xffe14a, 0, 0.29, 0));
+  return merge(parts);
+}
+function rock(color: number): () => THREE.BufferGeometry {
+  return () => merge([p(new THREE.DodecahedronGeometry(0.5, 0).scale(1, 0.65, 0.9), color, 0, 0.2, 0)]);
+}
+function cactus(): THREE.BufferGeometry {
+  const G = 0x3f9a4a;
+  return merge([
+    p(new THREE.CapsuleGeometry(0.22, 1.3, 3, 8), G, 0, 0.85, 0),
+    p(new THREE.CapsuleGeometry(0.13, 0.4, 3, 6), G, 0.42, 1.0, 0),
+    p(cyl(0.13, 0.13, 0.3, 6).rotateZ(Math.PI / 2), G, 0.25, 0.75, 0),
+    p(new THREE.CapsuleGeometry(0.12, 0.3, 3, 6), G, -0.38, 1.25, 0),
+    p(cyl(0.12, 0.12, 0.26, 6).rotateZ(Math.PI / 2), G, -0.22, 1.05, 0),
+    p(sphere(0.09, 6, 4), 0xff6aa0, 0, 1.72, 0),
+  ]);
+}
+function dryBush(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    parts.push(p(cyl(0.02, 0.04, 0.6, 4).rotateZ(0.6).rotateY(a), 0x9a7a4a, Math.cos(a) * 0.1, 0.25, Math.sin(a) * 0.1));
+  }
+  return merge(parts);
+}
+function bones(): THREE.BufferGeometry {
+  return merge([
+    p(sphere(0.18, 8, 6).scale(1, 0.85, 1.1), 0xf3ecd8, 0, 0.15, 0),
+    p(sphere(0.05, 5, 4), 0x2a2a2a, 0.07, 0.18, 0.15),
+    p(sphere(0.05, 5, 4), 0x2a2a2a, -0.07, 0.18, 0.15),
+    p(cyl(0.035, 0.035, 0.5, 5).rotateZ(Math.PI / 2).rotateY(0.6), 0xf3ecd8, 0.3, 0.04, -0.2),
+  ]);
+}
+function pine(): THREE.BufferGeometry {
+  return merge([
+    p(cyl(0.14, 0.18, 0.7, 6), 0x6a4a30, 0, 0.35, 0),
+    p(cone(0.95, 1.2, 8), 0x2f6b4a, 0, 1.2, 0),
+    p(cone(0.75, 1.0, 8), 0x357a52, 0, 1.85, 0),
+    p(cone(0.5, 0.8, 8), 0x3b8459, 0, 2.4, 0),
+    p(cone(0.32, 0.4, 8), 0xffffff, 0, 2.66, 0),
+    p(cone(0.62, 0.3, 8), 0xffffff, 0, 1.6, 0),
+  ]);
+}
+function snowman(): THREE.BufferGeometry {
+  return merge([
+    p(sphere(0.42, 12, 8), 0xffffff, 0, 0.4, 0),
+    p(sphere(0.3, 12, 8), 0xffffff, 0, 1.0, 0),
+    p(cone(0.05, 0.25, 6).rotateX(Math.PI / 2), 0xff8a2a, 0, 1.0, 0.38),
+    p(sphere(0.035, 5, 4), 0x161616, 0.1, 1.1, 0.26),
+    p(sphere(0.035, 5, 4), 0x161616, -0.1, 1.1, 0.26),
+    p(cyl(0.2, 0.2, 0.25, 10), 0x2a2a3a, 0, 1.38, 0),
+    p(cyl(0.3, 0.3, 0.04, 10), 0x2a2a3a, 0, 1.26, 0),
+    p(cyl(0.31, 0.31, 0.08, 10), 0xe23b3b, 0, 0.74, 0),
+  ]);
+}
+function crystal(color: number): () => THREE.BufferGeometry {
+  return () =>
+    merge([
+      p(new THREE.OctahedronGeometry(0.35, 0).scale(0.6, 1.6, 0.6), color, 0, 0.5, 0),
+      p(new THREE.OctahedronGeometry(0.25, 0).scale(0.6, 1.5, 0.6).rotateZ(0.5), color, 0.25, 0.3, 0.05),
+      p(new THREE.OctahedronGeometry(0.2, 0).scale(0.6, 1.4, 0.6).rotateZ(-0.6), color, -0.22, 0.25, 0),
+    ]);
+}
+function deadTree(): THREE.BufferGeometry {
+  const W = 0x3a2e2e;
+  return merge([
+    p(cyl(0.1, 0.2, 1.8, 6), W, 0, 0.9, 0),
+    p(cyl(0.05, 0.09, 0.8, 5).rotateZ(-0.9), W, 0.3, 1.5, 0),
+    p(cyl(0.04, 0.08, 0.7, 5).rotateZ(0.8), W, -0.28, 1.3, 0),
+    p(cyl(0.03, 0.06, 0.5, 5).rotateX(0.8), W, 0, 1.75, 0.2),
+  ]);
+}
+function lavaPool(): THREE.BufferGeometry {
+  return merge([p(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2).scale(1, 1, 0.7), 0xff6a1a, 0, 0.03, 0)]);
+}
+function box3(): THREE.BufferGeometry {
+  return merge([p(box(0.8, 0.8, 0.8), 0xa8743a, 0, 0.4, 0), p(box(0.84, 0.12, 0.84), 0x7a5228, 0, 0.6, 0), p(box(0.84, 0.12, 0.84), 0x7a5228, 0, 0.2, 0)]);
+}
+
+/** Кущик трави: кілька тонких лез віялом; фарбується instanceColor */
+function grass(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + i;
+    const h = 0.28 + (i % 3) * 0.08;
+    parts.push(p(new THREE.ConeGeometry(0.045, h, 3, 1, true).translate(0, h / 2, 0).rotateZ(0.25 * Math.cos(a)).rotateX(0.25 * Math.sin(a)), i % 2 ? 0xffffff : 0xdddddd, Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07));
+  }
+  return merge(parts);
+}
+function mushroom(): THREE.BufferGeometry {
+  return merge([
+    p(cyl(0.05, 0.07, 0.22, 6), 0xf3ecd8, 0, 0.11, 0),
+    p(new THREE.SphereGeometry(0.16, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xe2403a, 0, 0.2, 0),
+    p(sphere(0.03, 5, 3), 0xffffff, 0.07, 0.3, 0.04),
+    p(sphere(0.025, 5, 3), 0xffffff, -0.06, 0.31, -0.03),
+  ]);
+}
+function iceSpike(): THREE.BufferGeometry {
+  return merge([
+    p(cone(0.18, 0.9, 5), 0xd8f2ff, 0, 0.45, 0),
+    p(cone(0.12, 0.6, 5).rotateZ(0.35), 0xbfe8ff, 0.18, 0.28, 0),
+    p(cone(0.1, 0.5, 5).rotateZ(-0.4), 0xe8f8ff, -0.16, 0.24, 0.05),
+  ]);
+}
+function ashVent(): THREE.BufferGeometry {
+  return merge([
+    p(cone(0.7, 0.55, 7).scale(1, 1, 0.9), 0x2a2228, 0, 0.27, 0),
+    p(cyl(0.22, 0.26, 0.06, 8), 0xff7a1a, 0, 0.55, 0),
+  ]);
+}
+const GRASS = [0x6fbf4a, 0x86cc55, 0x5aa83c, 0x9ad65e];
+const DRY = [0xc8a860, 0xb89048, 0xd8bc70];
+
+const FLOWERS = [0xff5a7a, 0xffe14a, 0xffffff, 0xb08cff, 0xff9a3c];
+
+export const BIOMES: Biome[] = [
+  {
+    ground: [0x7fb35f, 0x6aa04f],
+    spot: 0x9ccc65,
+    glow: false,
+    sky: 0x9fd08a,
+    hemi: [0xeaf6ff, 0x4a6a35],
+    decor: [
+      { geo: tree, count: 110, scale: [0.8, 1.4], border: true, sway: 0.035 },
+      { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12 },
+      { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
+      { geo: flower, count: 700, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7 },
+      { geo: mushroom, count: 90, scale: [0.8, 1.5] },
+      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6] },
+      { geo: box3, count: 30, scale: [0.9, 1.2] },
+    ],
+    amb: 'meadow',
+    wind: [1.2, 0.4],
+  },
+  {
+    ground: [0xe6c27a, 0xd8ae62],
+    spot: 0xc99a52,
+    glow: false,
+    sky: 0xf3d9a0,
+    hemi: [0xfff3dc, 0x9a7a4a],
+    decor: [
+      { geo: cactus, count: 170, scale: [0.8, 1.4], border: true, sway: 0.01 },
+      { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5 },
+      { geo: grass, count: 1400, scale: [0.7, 1.2], tint: DRY, sway: 0.8 },
+      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2] },
+      { geo: bones, count: 60, scale: [0.8, 1.2] },
+    ],
+    amb: 'desert',
+    wind: [3.2, 0.8],
+  },
+  {
+    ground: [0xeef4fb, 0xdbe7f3],
+    spot: 0xbcd4ea,
+    glow: false,
+    sky: 0xd5e8f7,
+    hemi: [0xffffff, 0x8aa0b8],
+    decor: [
+      { geo: pine, count: 200, scale: [0.8, 1.4], border: true, sway: 0.025 },
+      { geo: snowman, count: 25, scale: [0.9, 1.2] },
+      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true },
+      { geo: iceSpike, count: 90, scale: [0.6, 1.5] },
+      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6] },
+    ],
+    amb: 'snow',
+    wind: [1.5, 0.6],
+  },
+  {
+    ground: [0x4a3c3c, 0x3a2e32],
+    spot: 0xff6a1a,
+    glow: true,
+    sky: 0x6b3b35,
+    hemi: [0xffd6c0, 0x502020],
+    decor: [
+      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: true },
+      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2] },
+      { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true },
+      { geo: lavaPool, count: 70, scale: [0.8, 2.2], basic: true, pulse: true },
+      { geo: ashVent, count: 40, scale: [0.8, 1.4] },
+    ],
+    amb: 'lava',
+    wind: [0.6, -0.3],
+  },
+];
+
+/** Плавний шум для плям на землі */
+function hash(x: number, z: number): number {
+  const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+function noise(x: number, z: number): number {
+  const xi = Math.floor(x);
+  const zi = Math.floor(z);
+  const xf = x - xi;
+  const zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = zf * zf * (3 - 2 * zf);
+  const a = hash(xi, zi);
+  const b = hash(xi + 1, zi);
+  const c = hash(xi, zi + 1);
+  const d = hash(xi + 1, zi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/** Спільні uniform-и живої мапи: час і вітер */
+const U = { uTime: { value: 0 }, uWind: { value: new THREE.Vector2(1, 0.3) } };
+
+const NOISE_GLSL = `
+float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float wNoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), u.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+`;
+
+/** Декор гнеться на вітрі: що вище вершина — то сильніше гойдається (поривами, хвилею по мапі) */
+function windy<M extends THREE.Material>(mat: M, sway: number): M {
+  const uSway = { value: sway };
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = U.uTime;
+    sh.uniforms.uWind = U.uWind;
+    sh.uniforms.uSway = uSway;
+    sh.vertexShader =
+      'uniform float uTime;\nuniform vec2 uWind;\nuniform float uSway;\n' +
+      NOISE_GLSL +
+      sh.vertexShader.replace(
+        '#include <project_vertex>',
+        `vec4 mvPosition = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+  vec2 wp = mvPosition.xz;
+  float hh = max(mvPosition.y, 0.0);
+  float gust = 0.55 + wNoise(wp * 0.05 - uWind * uTime * 0.18) * 0.9;
+  float sw = (sin(uTime * 2.1 + wp.x * 0.45 + wp.y * 0.3) * 0.6 + sin(uTime * 3.7 + wp.y * 0.8) * 0.25 + 0.5) * gust;
+  mvPosition.xz += normalize(uWind) * sw * hh * hh * uSway;
+  mvPosition = modelViewMatrix * mvPosition;
+  gl_Position = projectionMatrix * mvPosition;`,
+      );
+  };
+  mat.customProgramCacheKey = () => 'windy';
+  return mat;
+}
+
+/** Земля: тіні хмар, що пливуть, і (у лаві) ріки, що пульсують світлом */
+function groundShader(mat: THREE.MeshLambertMaterial, uCloud: { value: number }, uLava: { value: number }): void {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = U.uTime;
+    sh.uniforms.uWind = U.uWind;
+    sh.uniforms.uCloud = uCloud;
+    sh.uniforms.uLava = uLava;
+    sh.vertexShader = 'varying vec2 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader =
+      'varying vec2 vW;\nuniform float uTime;\nuniform vec2 uWind;\nuniform float uCloud;\nuniform float uLava;\n' +
+      NOISE_GLSL +
+      sh.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+  vec2 drift = uWind * uTime * 0.6;
+  float cn = wNoise((vW - drift) * 0.035) * 0.65 + wNoise((vW - drift * 1.3) * 0.08) * 0.35;
+  diffuseColor.rgb *= 1.0 - smoothstep(0.5, 0.72, cn) * uCloud;`,
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+#ifdef USE_COLOR
+  float lv = smoothstep(0.35, 0.75, vColor.r - vColor.b) * uLava;
+  float flow = 0.65 + 0.35 * sin(uTime * 2.2 + vW.x * 0.35 + vW.y * 0.2) + 0.25 * wNoise(vW * 0.4 + uTime * 0.5);
+  totalEmissiveRadiance += vColor.rgb * lv * flow * 0.9;
+#endif`,
+        );
+  };
+}
+
+/** Метелик: два крильця (кожне — окремий інстанс, махають протилежно) */
+function wing(side: number): THREE.BufferGeometry {
+  const g = new THREE.CircleGeometry(0.16, 8).scale(1, 1.3, 1).translate(side * 0.15, 0.04, 0);
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+
+interface Bug {
+  x: number;
+  y: number;
+  z: number;
+  a: number;
+  ph: number;
+  sp: number;
+  col: number;
+}
+interface Weed {
+  x: number;
+  z: number;
+  y: number;
+  vy: number;
+  rot: number;
+  s: number;
+}
+
+export class World {
+  readonly root = new THREE.Group();
+  private ground: THREE.Mesh;
+  private sets: THREE.Group[] = [];
+  private noiseVals: Float32Array;
+  private pulseMats: { mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial; basic: boolean }[][] = [];
+  private uCloud = { value: 0.22 };
+  private uLava = { value: 0 };
+  /** Атмосфера: м'які частинки (сніг, пил, попіл, пух) і сяйво (жар, іскорки) */
+  private soft: Particles;
+  private glow: Particles;
+  private bugs: Bug[] = [];
+  private wingL: THREE.InstancedMesh;
+  private wingR: THREE.InstancedMesh;
+  private weeds: Weed[] = [];
+  private weedMesh: THREE.InstancedMesh;
+  private vents: { x: number; z: number }[] = [];
+  private acc = 0;
+  private m = new THREE.Matrix4();
+  private q = new THREE.Quaternion();
+  private e = new THREE.Euler();
+  private v = new THREE.Vector3();
+  private sc = new THREE.Vector3();
+  private c = new THREE.Color();
+  current = -1;
+
+  constructor(cam: THREE.Quaternion) {
+    const size = CFG.bound * 2 + 120;
+    const seg = 160;
+    const geo = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    this.noiseVals = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      this.noiseVals[i * 2] = noise(x * 0.06, z * 0.06) * 0.65 + noise(x * 0.2, z * 0.2) * 0.35;
+      // Друга октава — для плям; за межами арени земля темніша
+      const out = Math.max(Math.abs(x), Math.abs(z)) - CFG.bound;
+      this.noiseVals[i * 2 + 1] = out > 0 ? -Math.min(1, out / 12) : noise(x * 0.09 + 50, z * 0.09 + 50);
+      // Легкі пагорби за межею арени — горизонт не плаский
+      if (out > 10) pos.setY(i, Math.min(6, (out - 10) * 0.3) * (0.5 + noise(x * 0.08, z * 0.08)));
+    }
+    geo.computeVertexNormals();
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
+    const gm = new THREE.MeshLambertMaterial({ vertexColors: true, map: detailTexture() });
+    groundShader(gm, this.uCloud, this.uLava);
+    this.ground = new THREE.Mesh(geo, gm);
+    this.root.add(this.ground);
+
+    const m = this.m;
+    const q = this.q;
+    const v = this.v;
+    const sc = this.sc;
+    const up = new THREE.Vector3(0, 1, 0);
+    const c = this.c;
+    const B = CFG.bound;
+    for (const bio of BIOMES) {
+      const set = new THREE.Group();
+      set.visible = false;
+      const pulses: { mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial; basic: boolean }[] = [];
+      for (const d of bio.decor) {
+        const mat = d.basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+        if (d.sway) windy(mat, d.sway);
+        if (d.pulse) pulses.push({ mat, basic: !!d.basic });
+        // Межа арени — щільне кільце великого декору
+        const border = d.border ? Math.round((B * 8) / 2.2) : 0;
+        const mesh = new THREE.InstancedMesh(d.geo(), mat, d.count + border);
+        for (let i = 0; i < d.count + border; i++) {
+          let x: number;
+          let z: number;
+          if (i < d.count) {
+            // Не впритул до центру, де стартує загін
+            do {
+              x = (Math.random() * 2 - 1) * (B + 4);
+              z = (Math.random() * 2 - 1) * (B + 4);
+            } while (x * x + z * z < 36);
+          } else {
+            const k = i - d.count;
+            const side = k % 4;
+            const t = ((k >> 2) / (border / 4)) * 2 - 1;
+            const off = B + 2.5 + Math.random() * 6;
+            const along = t * (B + 8) + (Math.random() - 0.5) * 2;
+            x = side < 2 ? along : side === 2 ? off : -off;
+            z = side < 2 ? (side === 0 ? off : -off) : along;
+          }
+          const s = d.scale[0] + Math.random() * (d.scale[1] - d.scale[0]) * (i >= d.count ? 1.3 : 1);
+          q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
+          m.compose(v.set(x, 0, z), q, sc.set(s, s, s));
+          mesh.setMatrixAt(i, m);
+          if (d.tint) mesh.setColorAt(i, c.set(d.tint[i % d.tint.length]));
+          if (d.geo === ashVent) this.vents.push({ x, z });
+        }
+        set.add(mesh);
+      }
+      this.pulseMats.push(pulses);
+      this.sets.push(set);
+      this.root.add(set);
+    }
+
+    // --- атмосфера
+    this.soft = spritePool(700, false, cam);
+    this.glow = spritePool(400, true, cam);
+    this.glow.mesh.renderOrder = 4;
+    this.root.add(this.soft.mesh, this.glow.mesh);
+    const wm = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0x333333 });
+    this.wingL = new THREE.InstancedMesh(wing(-1), wm, 40);
+    this.wingR = new THREE.InstancedMesh(wing(1), wm, 40);
+    for (const w of [this.wingL, this.wingR]) {
+      w.frustumCulled = false;
+      w.count = 0;
+      w.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      for (let i = 0; i < 40; i++) w.setColorAt(i, c.set(0xffffff));
+      this.root.add(w);
+    }
+    const BUG_COLS = [0xffd23f, 0xff7ab0, 0x7fd8ff, 0xffffff, 0xff9a3c, 0xb08cff];
+    for (let i = 0; i < 26; i++) this.bugs.push({ x: 0, y: 1, z: 0, a: Math.random() * 6.28, ph: Math.random() * 10, sp: 1.2 + Math.random(), col: BUG_COLS[i % BUG_COLS.length] });
+    this.weedMesh = new THREE.InstancedMesh(
+      merge([p(new THREE.IcosahedronGeometry(0.5, 1), 0xa8844a), p(new THREE.IcosahedronGeometry(0.38, 0).rotateY(0.5), 0x8a6a38)]),
+      new THREE.MeshLambertMaterial({ vertexColors: true, wireframe: false, flatShading: true }),
+      8,
+    );
+    this.weedMesh.frustumCulled = false;
+    this.weedMesh.count = 0;
+    this.root.add(this.weedMesh);
+  }
+
+  /** Перефарбувати землю й показати декор місцевості i */
+  setBiome(i: number, scene: THREE.Scene, hemi: THREE.HemisphereLight): void {
+    if (i === this.current) return;
+    this.current = i;
+    const bio = BIOMES[i];
+    this.sets.forEach((s, k) => (s.visible = k === i));
+    const a = new THREE.Color(bio.ground[0]);
+    const b = new THREE.Color(bio.ground[1]);
+    const spot = new THREE.Color(bio.spot);
+    const dark = new THREE.Color(bio.ground[1]).multiplyScalar(0.7);
+    // Лава — лише вузькі світні плями
+    const th = bio.glow ? 0.8 : 0.68;
+    const c = new THREE.Color();
+    const col = this.ground.geometry.attributes.color as THREE.BufferAttribute;
+    for (let k = 0; k < col.count; k++) {
+      const n1 = this.noiseVals[k * 2];
+      const n2 = this.noiseVals[k * 2 + 1];
+      c.copy(a).lerp(b, n1);
+      if (n2 < 0) c.lerp(dark, -n2);
+      else if (n2 > th) c.lerp(spot, Math.min(1, (n2 - th) * (bio.glow ? 10 : 4)));
+      col.setXYZ(k, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
+    const mat = this.ground.material as THREE.MeshLambertMaterial;
+    mat.emissive.set(bio.glow ? 0x140500 : 0x000000);
+    this.uLava.value = bio.glow ? 1 : 0;
+    this.uCloud.value = bio.amb === 'lava' ? 0.3 : bio.amb === 'snow' ? 0.14 : 0.22;
+    U.uWind.value.set(bio.wind[0], bio.wind[1]);
+    (scene.background as THREE.Color).set(bio.sky);
+    (scene.fog as THREE.Fog).color.set(bio.sky);
+    hemi.color.set(bio.hemi[0]);
+    hemi.groundColor.set(bio.hemi[1]);
+    this.weeds.length = 0;
+  }
+
+  /** Жива мапа: вітер, атмосфера біля камери (cx, cz — центр огляду, r — радіус) */
+  update(dt: number, t: number, cx: number, cz: number, r: number): void {
+    U.uTime.value = t;
+    const bio = BIOMES[this.current];
+    if (!bio) return;
+    for (const pm of this.pulseMats[this.current]) {
+      const k = 0.5 + 0.5 * Math.sin(t * 2.3);
+      if (pm.basic) (pm.mat.color as THREE.Color).setScalar(0.85 + k * 0.35);
+      else (pm.mat as THREE.MeshLambertMaterial).emissive.setRGB(0.05 + k * 0.12, 0.12 + k * 0.2, 0.2 + k * 0.25);
+    }
+    const [wx, wz] = bio.wind;
+    const rnd = (s: number) => (Math.random() * 2 - 1) * s;
+    this.acc += dt;
+    const S = this.soft;
+    const G = this.glow;
+    if (dt > 0) {
+      // Скільки частинок за кадр — за часом, а не за fps
+      let n = Math.floor(this.acc * 60);
+      this.acc -= n / 60;
+      n = Math.min(n, 4);
+      for (let k = 0; k < n; k++) {
+        const x = cx + rnd(r);
+        const z = cz + rnd(r);
+        switch (bio.amb) {
+          case 'meadow':
+            // Пух кульбаб і пилок у повітрі
+            if (Math.random() < 0.35) S.emit(x, 0.5 + Math.random() * 2.5, z, wx * 0.5, 0.15, wz * 0.5, 5, 0.06, 0xffffff);
+            if (Math.random() < 0.12) G.emit(x, 0.3 + Math.random(), z, rnd(0.2), 0.3, rnd(0.2), 2.5, 0.08, 0xfff27a);
+            break;
+          case 'desert':
+            // Пісок, що несе вітер, низько над землею
+            if (Math.random() < 0.4) S.emit(x - wx * 3, 0.1 + Math.random() * 0.4, z - wz * 3, wx * 2.5, 0.1, wz * 2.5, 1.4, 0.22 + Math.random() * 0.25, 0xf3e2b8, { grow: 1.5 });
+            break;
+          case 'snow':
+            for (let j = 0; j < 2; j++) S.emit(cx + rnd(r), 7 + Math.random() * 3, cz + rnd(r), wx * 0.6 + rnd(0.3), -1.6 - Math.random(), wz * 0.6 + rnd(0.3), 5.5, 0.07 + Math.random() * 0.06, 0xffffff);
+            break;
+          case 'lava':
+            // Жар піднімається, попіл падає
+            G.emit(x, 0.1, z, rnd(0.4) + wx * 0.3, 1.2 + Math.random() * 1.5, rnd(0.4), 2.2, 0.06 + Math.random() * 0.05, Math.random() < 0.5 ? 0xff8a2a : 0xffd23f, { drag: 0.3 });
+            if (Math.random() < 0.6) S.emit(cx + rnd(r), 6 + Math.random() * 2, cz + rnd(r), wx * 0.4, -0.8, wz * 0.4, 6, 0.06, 0x5a5050);
+            break;
+        }
+      }
+      // Вулканчики димлять і плюються іскрами
+      if (bio.amb === 'lava') {
+        for (const vt of this.vents) {
+          if (Math.abs(vt.x - cx) > r || Math.abs(vt.z - cz) > r) continue;
+          if (Math.random() < dt * 4) S.emit(vt.x, 0.7, vt.z, wx * 0.3, 1.3, wz * 0.3, 2.4, 0.35, 0x3a3034, { grow: 2.5, drag: 0.4 });
+          if (Math.random() < dt * 6) G.emit(vt.x, 0.6, vt.z, rnd(1.2), 3 + Math.random() * 2, rnd(1.2), 0.9, 0.08, 0xffa020, { grav: 6 });
+        }
+      }
+    }
+    S.update(dt);
+    G.update(dt);
+
+    // --- метелики на галявині: пурхають, кружляють біля огляду
+    const bugsOn = bio.amb === 'meadow';
+    let nb = 0;
+    if (bugsOn) {
+      for (const b of this.bugs) {
+        if (Math.abs(b.x - cx) > r * 1.1 || Math.abs(b.z - cz) > r * 1.1) {
+          b.x = cx + rnd(r);
+          b.z = cz + rnd(r);
+        }
+        b.ph += dt;
+        b.a += Math.sin(b.ph * 0.9 + b.sp * 3) * dt * 2;
+        b.x += Math.sin(b.a) * b.sp * dt;
+        b.z += Math.cos(b.a) * b.sp * dt;
+        b.y = 0.9 + Math.sin(b.ph * 1.7) * 0.35 + Math.sin(b.ph * 0.5) * 0.3;
+        const flap = Math.sin(b.ph * 22) * 1.1;
+        for (const [mesh, s] of [
+          [this.wingL, -1],
+          [this.wingR, 1],
+        ] as const) {
+          this.e.set(0, b.a, s * flap, 'YXZ');
+          this.q.setFromEuler(this.e);
+          this.m.compose(this.v.set(b.x, b.y, b.z), this.q, this.sc.set(1, 1, 1));
+          mesh.setMatrixAt(nb, this.m);
+          mesh.setColorAt(nb, this.c.set(b.col));
+        }
+        nb++;
+      }
+    }
+    for (const w of [this.wingL, this.wingR]) {
+      w.count = nb;
+      w.instanceMatrix.needsUpdate = true;
+      if (w.instanceColor) w.instanceColor.needsUpdate = true;
+    }
+
+    // --- перекотиполе в пустелі: котиться за вітром і підскакує
+    let nw = 0;
+    if (bio.amb === 'desert') {
+      if (this.weeds.length < 6 && Math.random() < dt * 0.8) {
+        const side = Math.hypot(wx, wz) || 1;
+        this.weeds.push({ x: cx - (wx / side) * r + rnd(r * 0.4) * (wz / side), z: cz - (wz / side) * r + rnd(r * 0.4) * (wx / side), y: 0, vy: 0, rot: 0, s: 0.7 + Math.random() * 0.6 });
+      }
+      this.weeds = this.weeds.filter((w) => Math.abs(w.x - cx) < r * 1.4 && Math.abs(w.z - cz) < r * 1.4);
+      for (const w of this.weeds) {
+        w.x += wx * 1.6 * dt;
+        w.z += wz * 1.6 * dt;
+        w.vy -= 18 * dt;
+        w.y += w.vy * dt;
+        if (w.y < 0) {
+          w.y = 0;
+          w.vy = 2 + Math.random() * 3;
+        }
+        w.rot += dt * 4;
+        this.e.set(w.rot, Math.atan2(wx, wz), 0, 'YXZ');
+        this.q.setFromEuler(this.e);
+        this.m.compose(this.v.set(w.x, w.y + 0.45 * w.s, w.z), this.q, this.sc.set(w.s, w.s, w.s));
+        this.weedMesh.setMatrixAt(nw++, this.m);
+      }
+    }
+    this.weedMesh.count = nw;
+    this.weedMesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** Плями на землі: слиз, кислота, кіптява від вибухів. Поступово зникають. */
+export class Decals {
+  readonly mesh: THREE.InstancedMesh;
+  private alpha: THREE.InstancedBufferAttribute;
+  private items: { x: number; z: number; r: number; rot: number; color: number; t: number; life: number; a: number }[] = [];
+  private head = 0;
+  private m = new THREE.Matrix4();
+  private q = new THREE.Quaternion();
+  private v = new THREE.Vector3();
+  private s = new THREE.Vector3();
+  private c = new THREE.Color();
+  private up = new THREE.Vector3(0, 1, 0);
+  private readonly max = 220;
+
+  constructor() {
+    const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    this.alpha = alphaAttr(geo, this.max);
+    this.mesh = new THREE.InstancedMesh(
+      geo,
+      fadeable(new THREE.MeshBasicMaterial({ map: splatTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })),
+      this.max,
+    );
+    this.mesh.frustumCulled = false;
+    this.mesh.count = 0;
+    this.mesh.renderOrder = -1;
+    for (let i = 0; i < this.max; i++) this.mesh.setColorAt(i, this.c.set(0xffffff));
+  }
+
+  /** a — непрозорість: слиз яскравий, кіптява й земля — напівпрозорі */
+  add(x: number, z: number, r: number, color: number, life = 8, a = 0.8): void {
+    const it = { x, z, r, rot: Math.random() * 6.28, color, t: 0, life, a };
+    if (this.items.length < this.max) this.items.push(it);
+    else {
+      this.items[this.head] = it;
+      this.head = (this.head + 1) % this.max;
+    }
+  }
+
+  clear(): void {
+    this.items.length = 0;
+    this.head = 0;
+  }
+
+  update(dt: number): void {
+    const a = this.alpha.array as Float32Array;
+    let n = 0;
+    for (const d of this.items) {
+      d.t += dt;
+      const k = d.t / d.life;
+      if (k >= 1) continue;
+      // Вискакує (розтікається), потім тихо тане
+      const grow = Math.min(1, d.t * 8);
+      const sc = d.r * (0.5 + 0.5 * grow);
+      this.q.setFromAxisAngle(this.up, d.rot);
+      this.m.compose(this.v.set(d.x, 0.035, d.z), this.q, this.s.set(sc, 1, sc));
+      this.mesh.setMatrixAt(n, this.m);
+      this.mesh.setColorAt(n, this.c.set(d.color));
+      a[n] = (k > 0.7 ? (1 - k) / 0.3 : 1) * d.a;
+      n++;
+    }
+    if (this.items.length > 0 && n === 0) this.clear();
+    // Відмерлі лишаються в масиві, поки їх не витіснять — порядок не важливий
+    this.mesh.count = n;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this.alpha.needsUpdate = true;
+  }
+}
+
+/** Клякса: велика пляма й бризки навколо */
+function splatTexture(): THREE.Texture {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  const blob = (x: number, y: number, r: number) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  for (let i = 0; i < 9; i++) {
+    const a = Math.random() * 6.28;
+    const d = Math.random() * 18;
+    blob(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 18 + Math.random() * 14);
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * 6.28;
+    const d = 38 + Math.random() * 20;
+    blob(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 2 + Math.random() * 5);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Сіра деталізація землі: множиться на колір вершин */
+function detailTexture(): THREE.Texture {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d')!;
+  ctx.fillStyle = '#f0f0f0';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 600; i++) {
+    ctx.fillStyle = Math.random() < 0.6 ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.5)';
+    ctx.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(60, 60);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

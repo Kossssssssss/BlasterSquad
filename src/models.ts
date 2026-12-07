@@ -1,0 +1,478 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { EKind, GunId } from './config';
+
+/**
+ * Мультяшні персонажі з примітивів. Кожен — дві злиті геометрії з кольорами вершин:
+ *  tinted — форма/тіло, фарбується кольором загону/рівня чи типу ворога (instanceColor множиться на колір вершин);
+ *  fixed  — шкіра, очі, зброя: свій колір завжди.
+ * Перед персонажа — +z.
+ */
+export interface CharGeo {
+  tinted: THREE.BufferGeometry;
+  fixed: THREE.BufferGeometry;
+}
+
+const SKIN = 0xffcfa3;
+const BOOT = 0x3a2a20;
+const GUN = 0x2d3038;
+const WHITE = 0xffffff;
+const BLACK = 0x161616;
+const HORN = 0xf4e7c8;
+
+/** Деталь: зсунути й пофарбувати кольором вершин */
+export function p(geo: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.deleteAttribute('uv');
+  g.translate(x, y, z);
+  const c = new THREE.Color(color);
+  const n = g.attributes.position.count;
+  const a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    a[i * 3] = c.r;
+    a[i * 3 + 1] = c.g;
+    a[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
+
+export const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts)!;
+export const sphere = (r: number, w = 12, h = 8) => new THREE.SphereGeometry(r, w, h);
+export const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
+export const cone = (r: number, h: number, seg = 6) => new THREE.ConeGeometry(r, h, seg);
+export const cyl = (r1: number, r2: number, h: number, seg = 8) => new THREE.CylinderGeometry(r1, r2, h, seg);
+/** Циліндр уздовж осі z (стволи) */
+const tube = (r: number, len: number, seg = 8) => new THREE.CylinderGeometry(r, r, len, seg).rotateX(Math.PI / 2);
+
+function eyes(y: number, z: number, r: number, gap = 1.25): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  for (const s of [-1, 1]) {
+    out.push(p(sphere(r, 8, 5), WHITE, s * r * gap, y, z));
+    out.push(p(sphere(r * 0.55, 6, 4), BLACK, s * r * gap, y, z + r * 0.75));
+  }
+  return out;
+}
+
+/** Руки на зброї (кисті) */
+const hands = (rx: number, ry: number, rz: number, lx: number, ly: number, lz: number) => [
+  p(sphere(0.075, 6, 4), SKIN, rx, ry, rz),
+  p(sphere(0.075, 6, 4), SKIN, lx, ly, lz),
+];
+
+/**
+ * Зброя в координатах бійця (перед — +z). Кожна наступна — більша й яскравіша, щоб еволюцію було видно здалеку.
+ * Окремо від тіла — для іконок у магазині (bare — без рук).
+ */
+export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
+  const h = (...a: Parameters<typeof hands>) => (bare ? [] : hands(...a));
+  switch (gun) {
+    case 'pistol':
+      // маленький пістолет в одній руці
+      return [
+        p(box(0.08, 0.1, 0.22), GUN, 0.12, 0.5, 0.36),
+        p(box(0.06, 0.14, 0.07), 0x5a3a24, 0.12, 0.42, 0.29),
+        p(tube(0.025, 0.08), GUN, 0.12, 0.52, 0.5),
+        ...h(0.12, 0.46, 0.3, -0.05, 0.46, 0.34),
+      ];
+    case 'smg':
+      // компактний ПП з довгим магазином і жовтою мушкою
+      return [
+        p(box(0.1, 0.13, 0.36), GUN, 0.08, 0.49, 0.38),
+        p(box(0.06, 0.24, 0.07), 0x3a3f48, 0.08, 0.33, 0.42),
+        p(tube(0.03, 0.18), GUN, 0.08, 0.51, 0.64),
+        p(box(0.03, 0.05, 0.03), 0xffcc33, 0.08, 0.58, 0.68),
+        p(box(0.05, 0.05, 0.14), 0x55606a, 0.08, 0.49, 0.15),
+        ...h(0.2, 0.46, 0.3, -0.06, 0.46, 0.48),
+      ];
+    case 'rifle':
+      // автомат: дерев'яний приклад, ріжок, довгий ствол
+      return [
+        p(box(0.1, 0.13, 0.5), GUN, 0.08, 0.5, 0.4),
+        p(box(0.08, 0.15, 0.26), 0x8a5a2a, 0.08, 0.47, 0.05),
+        p(box(0.07, 0.2, 0.08).rotateX(-0.35), 0xc07a2a, 0.08, 0.35, 0.44),
+        p(box(0.09, 0.07, 0.2), 0x8a5a2a, 0.08, 0.49, 0.62),
+        p(tube(0.028, 0.32), GUN, 0.08, 0.53, 0.86),
+        p(box(0.04, 0.06, 0.12), 0x55606a, 0.08, 0.6, 0.38),
+        ...h(0.2, 0.46, 0.3, -0.05, 0.46, 0.58),
+      ];
+    case 'shotgun':
+      // двостволка: два товсті стволи, приклад
+      return [
+        p(box(0.12, 0.13, 0.3), 0x7a4a22, 0.08, 0.48, 0.12),
+        p(box(0.14, 0.11, 0.2), GUN, 0.08, 0.5, 0.36),
+        p(tube(0.045, 0.6), 0x4a4f58, 0.035, 0.53, 0.72),
+        p(tube(0.045, 0.6), 0x4a4f58, 0.125, 0.53, 0.72),
+        p(box(0.13, 0.08, 0.26), 0xa0642a, 0.08, 0.45, 0.62),
+        p(tube(0.05, 0.03), 0xffb020, 0.035, 0.53, 1.02),
+        p(tube(0.05, 0.03), 0xffb020, 0.125, 0.53, 1.02),
+        ...h(0.2, 0.46, 0.3, -0.04, 0.45, 0.62),
+      ];
+    case 'flamer':
+      // протигаз, балони за спиною, сопло з вогником
+      return [
+        p(cyl(0.09, 0.11, 0.14, 8).rotateX(Math.PI / 2), 0x3a3f48, 0, 0.8, 0.26),
+        p(cyl(0.07, 0.07, 0.04, 8).rotateX(Math.PI / 2), 0xffb020, 0, 0.8, 0.34),
+        p(cyl(0.1, 0.1, 0.46, 8), 0xe0402a, 0.11, 0.55, -0.3),
+        p(cyl(0.1, 0.1, 0.46, 8), 0xe0402a, -0.11, 0.55, -0.3),
+        p(sphere(0.1, 8, 4), 0xe0402a, 0.11, 0.78, -0.3),
+        p(sphere(0.1, 8, 4), 0xe0402a, -0.11, 0.78, -0.3),
+        p(box(0.12, 0.12, 0.44), GUN, 0.07, 0.46, 0.4),
+        p(cone(0.1, 0.2, 8).rotateX(-Math.PI / 2), 0x55606a, 0.07, 0.46, 0.7),
+        p(sphere(0.06, 6, 4), 0xff8a1a, 0.07, 0.46, 0.82),
+        p(sphere(0.04, 5, 4), 0x4af0ff, 0.07, 0.4, 0.74),
+        ...h(0.2, 0.46, 0.3, -0.07, 0.46, 0.5),
+      ];
+    case 'bazooka':
+      // базука на плечі з ракетою в трубі
+      return [
+        p(tube(0.11, 0.95, 10), 0x4f7a3a, 0.22, 0.78, 0.12),
+        p(tube(0.135, 0.12, 10), 0xffd23f, 0.22, 0.78, 0.6),
+        p(tube(0.135, 0.06, 10), 0xffd23f, 0.22, 0.78, -0.2),
+        p(cone(0.15, 0.2, 10).rotateX(-Math.PI / 2), GUN, 0.22, 0.78, -0.45),
+        p(cone(0.085, 0.18, 8).rotateX(Math.PI / 2), 0xff4a3a, 0.22, 0.78, 0.72),
+        p(box(0.06, 0.18, 0.08), GUN, 0.22, 0.62, 0.2),
+        p(box(0.07, 0.09, 0.16), 0x3a3f48, 0.32, 0.88, 0.2),
+        ...h(0.22, 0.58, 0.22, -0.12, 0.6, 0.3),
+      ];
+    case 'minigun': {
+      // кулемет: блок із 6 стволів, короб набоїв, жовті кільця
+      const parts = [
+        p(box(0.2, 0.2, 0.36), 0x3a3f48, 0.1, 0.48, 0.34),
+        p(box(0.18, 0.2, 0.2), 0x6a7a3a, 0.1, 0.38, 0.04),
+        p(cyl(0.12, 0.12, 0.04, 12).rotateX(Math.PI / 2), 0xffc21a, 0.1, 0.5, 0.58),
+        p(cyl(0.12, 0.12, 0.04, 12).rotateX(Math.PI / 2), 0xffc21a, 0.1, 0.5, 0.98),
+        p(box(0.05, 0.12, 0.05), 0xffc21a, 0.1, 0.62, 0.3),
+        ...h(0.22, 0.44, 0.3, -0.04, 0.44, 0.48),
+      ];
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        parts.push(p(tube(0.026, 0.62, 6), 0x55606a, 0.1 + Math.cos(a) * 0.075, 0.5 + Math.sin(a) * 0.075, 0.8));
+      }
+      return parts;
+    }
+    case 'rail':
+      // рейкотрон: довгий корпус, приціл, сині котушки, окуляри
+      return [
+        p(box(0.1, 0.12, 0.55), 0x2a3550, 0.08, 0.48, 0.36),
+        p(tube(0.035, 0.7), 0x55606a, 0.08, 0.51, 0.96),
+        p(new THREE.TorusGeometry(0.06, 0.02, 4, 10), 0x4fd8ff, 0.08, 0.51, 0.75),
+        p(new THREE.TorusGeometry(0.06, 0.02, 4, 10), 0x4fd8ff, 0.08, 0.51, 0.9),
+        p(new THREE.TorusGeometry(0.06, 0.02, 4, 10), 0x4fd8ff, 0.08, 0.51, 1.05),
+        p(tube(0.05, 0.24), BLACK, 0.08, 0.62, 0.38),
+        p(tube(0.055, 0.03), 0x7fd8ff, 0.08, 0.62, 0.51),
+        p(box(0.36, 0.05, 0.04), BLACK, 0, 0.95, 0.24),
+        ...h(0.2, 0.46, 0.3, -0.07, 0.46, 0.55),
+      ];
+    case 'tesla':
+      // котушка на спині з кулею-зарядом і гармата з кільцями
+      return [
+        p(cyl(0.12, 0.14, 0.4, 8), 0x55606a, 0, 0.6, -0.3),
+        p(cyl(0.17, 0.17, 0.04, 10), 0xffb020, 0, 0.5, -0.3),
+        p(cyl(0.17, 0.17, 0.04, 10), 0xffb020, 0, 0.66, -0.3),
+        p(sphere(0.14, 10, 8), 0x7ff0ff, 0, 0.94, -0.3),
+        p(box(0.12, 0.14, 0.42), GUN, 0.07, 0.48, 0.4),
+        p(new THREE.TorusGeometry(0.09, 0.025, 4, 10), 0xffb020, 0.07, 0.5, 0.56),
+        p(new THREE.TorusGeometry(0.09, 0.025, 4, 10), 0xffb020, 0.07, 0.5, 0.67),
+        p(new THREE.TorusGeometry(0.09, 0.025, 4, 10), 0xffb020, 0.07, 0.5, 0.78),
+        p(sphere(0.07, 8, 6), 0x7ff0ff, 0.07, 0.5, 0.88),
+        ...h(0.2, 0.46, 0.3, -0.07, 0.46, 0.5),
+      ];
+    case 'plasma':
+      // плазмова гармата: масивний білий корпус, фіолетові енергокомірки, кристал на дулі
+      return [
+        p(box(0.2, 0.2, 0.56), 0xeef2ff, 0.1, 0.5, 0.42),
+        p(box(0.22, 0.08, 0.4), 0xb04aff, 0.1, 0.63, 0.42),
+        p(cyl(0.09, 0.12, 0.26, 10).rotateX(Math.PI / 2), 0x8a5aff, 0.1, 0.5, 0.82),
+        p(new THREE.OctahedronGeometry(0.11, 0), 0xff7af0, 0.1, 0.5, 1.02),
+        p(cyl(0.1, 0.1, 0.34, 8), 0xb04aff, 0, 0.6, -0.3),
+        p(sphere(0.12, 10, 8), 0xff7af0, 0, 0.82, -0.3),
+        p(box(0.06, 0.16, 0.08), 0x3a3f48, 0.1, 0.34, 0.3),
+        ...h(0.24, 0.46, 0.3, -0.06, 0.46, 0.56),
+      ];
+  }
+}
+
+/** Боєць: тіло з шоломом (фарбується кольором звання) і зброя */
+export function soldier(gun: GunId): CharGeo {
+  const tinted = [
+    // тулуб
+    p(new THREE.CapsuleGeometry(0.24, 0.22, 3, 8), WHITE, 0, 0.44, 0),
+    // пояс
+    p(cyl(0.25, 0.25, 0.06), 0x555555, 0, 0.36, 0),
+    // руки вперед
+    p(new THREE.CapsuleGeometry(0.07, 0.2, 2, 5).rotateX(1.25), WHITE, 0.26, 0.52, 0.12),
+    p(new THREE.CapsuleGeometry(0.07, 0.2, 2, 5).rotateX(1.25), WHITE, -0.26, 0.52, 0.12),
+    // шолом і козирок
+    p(new THREE.SphereGeometry(0.3, 10, 4, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.85, 1), 0xdddddd, 0, 1.0, -0.01),
+    p(cyl(0.33, 0.33, 0.05, 10), 0xbbbbbb, 0, 1.0, 0.03),
+  ];
+  const fixed = [
+    p(sphere(0.27, 12, 8), SKIN, 0, 0.88, 0),
+    ...eyes(0.88, 0.2, 0.075),
+    p(box(0.15, 0.14, 0.22), BOOT, 0.11, 0.07, 0.03),
+    p(box(0.15, 0.14, 0.22), BOOT, -0.11, 0.07, 0.03),
+    ...weapon(gun),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Одноокий рогач */
+function grunt(): CharGeo {
+  const tinted = [
+    p(new THREE.IcosahedronGeometry(0.5, 1), WHITE, 0, 0.5, 0),
+    p(sphere(0.14, 6, 4), 0xcccccc, 0.22, 0.08, 0.06),
+    p(sphere(0.14, 6, 4), 0xcccccc, -0.22, 0.08, 0.06),
+  ];
+  const fixed = [
+    p(sphere(0.2, 10, 6), WHITE, 0, 0.64, 0.36),
+    p(sphere(0.1, 6, 4), BLACK, 0, 0.64, 0.53),
+    p(cone(0.09, 0.3).rotateZ(-0.45), HORN, 0.24, 0.98, 0),
+    p(cone(0.09, 0.3).rotateZ(0.45), HORN, -0.24, 0.98, 0),
+    p(box(0.32, 0.07, 0.06), 0x2a0f1a, 0, 0.34, 0.47),
+    p(box(0.06, 0.07, 0.04), WHITE, 0.08, 0.36, 0.5),
+    p(box(0.06, 0.07, 0.04), WHITE, -0.08, 0.36, 0.5),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Бігун: витягнутий, з вухами й шипами на спині */
+function runner(): CharGeo {
+  const tinted = [
+    p(sphere(0.4, 12, 8).scale(0.85, 0.9, 1.15), WHITE, 0, 0.45, 0),
+    p(cone(0.11, 0.38).rotateZ(-0.55), 0xdddddd, 0.22, 0.85, 0.05),
+    p(cone(0.11, 0.38).rotateZ(0.55), 0xdddddd, -0.22, 0.85, 0.05),
+    p(sphere(0.1, 6, 4), 0xbbbbbb, 0.18, 0.08, 0.18),
+    p(sphere(0.1, 6, 4), 0xbbbbbb, -0.18, 0.08, 0.18),
+    p(sphere(0.1, 6, 4), 0xbbbbbb, 0.18, 0.08, -0.22),
+    p(sphere(0.1, 6, 4), 0xbbbbbb, -0.18, 0.08, -0.22),
+  ];
+  const fixed = [...eyes(0.6, 0.34, 0.09, 1.3)];
+  for (let i = 0; i < 3; i++) fixed.push(p(cone(0.06, 0.22, 4).rotateX(-0.7), HORN, 0, 0.78 - i * 0.12, -0.2 - i * 0.12));
+  fixed.push(p(box(0.22, 0.05, 0.05), 0x2a0f1a, 0, 0.38, 0.45));
+  fixed.push(p(cone(0.03, 0.08, 4).rotateX(Math.PI), WHITE, 0.06, 0.34, 0.46), p(cone(0.03, 0.08, 4).rotateX(Math.PI), WHITE, -0.06, 0.34, 0.46));
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Слизень: желе з вусиками */
+function splitter(): CharGeo {
+  const tinted = [
+    p(sphere(0.5, 14, 10).scale(1, 0.78, 1), WHITE, 0, 0.38, 0),
+    p(sphere(0.3, 10, 6).scale(1, 0.8, 1), 0xe8f6ff, 0, 0.72, -0.05),
+    p(cyl(0.025, 0.025, 0.3, 5), 0xcccccc, 0.12, 1.0, 0),
+    p(cyl(0.025, 0.025, 0.3, 5), 0xcccccc, -0.12, 1.0, 0),
+  ];
+  const fixed = [
+    ...eyes(0.55, 0.4, 0.11, 1.2),
+    p(sphere(0.06, 6, 4), 0xff7ab0, 0.12, 1.16, 0),
+    p(sphere(0.06, 6, 4), 0xff7ab0, -0.12, 1.16, 0),
+    p(new THREE.SphereGeometry(0.12, 8, 4, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5).scale(1.3, 0.6, 0.5), 0x2a0f1a, 0, 0.36, 0.46),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Громила: широкий, з кулаками й іклами */
+function brute(): CharGeo {
+  const tinted = [
+    p(sphere(0.5, 12, 8).scale(1.1, 0.95, 0.85), WHITE, 0, 0.55, 0),
+    p(new THREE.CapsuleGeometry(0.13, 0.3, 3, 6).rotateZ(0.3), 0xdddddd, 0.55, 0.45, 0.08),
+    p(new THREE.CapsuleGeometry(0.13, 0.3, 3, 6).rotateZ(-0.3), 0xdddddd, -0.55, 0.45, 0.08),
+    p(sphere(0.18, 8, 6), 0xbbbbbb, 0.62, 0.2, 0.12),
+    p(sphere(0.18, 8, 6), 0xbbbbbb, -0.62, 0.2, 0.12),
+    p(box(0.5, 0.16, 0.2), 0xcccccc, 0, 0.36, 0.32),
+  ];
+  const fixed = [
+    ...eyes(0.72, 0.38, 0.065, 1.6),
+    p(box(0.4, 0.06, 0.08), 0x2a2a2a, 0, 0.8, 0.38),
+    p(cone(0.05, 0.2, 5), HORN, 0.17, 0.52, 0.42),
+    p(cone(0.05, 0.2, 5), HORN, -0.17, 0.52, 0.42),
+    p(box(0.14, 0.14, 0.22), BOOT, 0.22, 0.07, 0.05),
+    p(box(0.14, 0.14, 0.22), BOOT, -0.22, 0.07, 0.05),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Плювака: три ока і хобот-трубка */
+function spitter(): CharGeo {
+  const tinted = [
+    p(sphere(0.42, 12, 8), WHITE, 0, 0.48, 0),
+    p(tube(0.11, 0.32, 8), 0xdddddd, 0, 0.45, 0.48),
+    p(tube(0.15, 0.06, 8), 0xbbbbbb, 0, 0.45, 0.64),
+    p(sphere(0.1, 6, 4), 0xbbbbbb, 0.2, 0.08, 0.08),
+    p(sphere(0.1, 6, 4), 0xbbbbbb, -0.2, 0.08, 0.08),
+  ];
+  const fixed = [p(cyl(0.08, 0.08, 0.02, 8).rotateX(Math.PI / 2), 0x1a2a0a, 0, 0.45, 0.68)];
+  for (const [x, y, r] of [[0, 0.92, 0.1], [0.2, 0.82, 0.08], [-0.2, 0.82, 0.08]]) {
+    fixed.push(p(sphere(r, 8, 5), WHITE, x, y, 0.22), p(sphere(r * 0.55, 6, 4), BLACK, x, y, 0.22 + r * 0.75));
+  }
+  fixed.push(p(sphere(0.06, 5, 4), 0x9cff3a, 0.25, 0.4, 0.3), p(sphere(0.05, 5, 4), 0x9cff3a, -0.28, 0.55, 0.22));
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Бомбер: чорна бомба з ґнотом і сердитими очима; tinted — смуга й ноги */
+function bomber(): CharGeo {
+  const tinted = [
+    p(cyl(0.43, 0.43, 0.14, 14), WHITE, 0, 0.42, 0),
+    p(sphere(0.12, 6, 4), 0xdddddd, 0.2, 0.07, 0.05),
+    p(sphere(0.12, 6, 4), 0xdddddd, -0.2, 0.07, 0.05),
+  ];
+  const fixed = [
+    p(sphere(0.42, 14, 10), 0x2b2b33, 0, 0.47, 0),
+    p(cyl(0.12, 0.14, 0.12, 8), 0x55555f, 0, 0.92, 0),
+    p(cyl(0.025, 0.025, 0.22, 4).rotateZ(0.4), 0x9a7a4a, -0.04, 1.06, 0),
+    p(sphere(0.07, 6, 4), 0xffe14a, -0.09, 1.18, 0),
+    ...eyes(0.6, 0.34, 0.085, 1.3),
+    p(box(0.14, 0.04, 0.04).rotateZ(-0.4), BLACK, 0.12, 0.72, 0.38),
+    p(box(0.14, 0.04, 0.04).rotateZ(0.4), BLACK, -0.12, 0.72, 0.38),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Таран: носоріг з рогом і бронеплитою */
+function charger(): CharGeo {
+  const tinted = [
+    p(sphere(0.48, 12, 8).scale(0.95, 0.85, 1.25), WHITE, 0, 0.5, 0),
+    p(sphere(0.3, 10, 6).scale(1, 0.9, 1.1), 0xdddddd, 0, 0.55, 0.52),
+    p(box(0.52, 0.12, 0.6), 0xaaaaaa, 0, 0.88, -0.08),
+    p(box(0.16, 0.24, 0.16), 0xbbbbbb, 0.25, 0.1, 0.3),
+    p(box(0.16, 0.24, 0.16), 0xbbbbbb, -0.25, 0.1, 0.3),
+    p(box(0.16, 0.24, 0.16), 0xbbbbbb, 0.25, 0.1, -0.3),
+    p(box(0.16, 0.24, 0.16), 0xbbbbbb, -0.25, 0.1, -0.3),
+  ];
+  const fixed = [
+    p(cone(0.11, 0.42, 6).rotateX(Math.PI / 2 - 0.55), HORN, 0, 0.72, 0.8),
+    p(cone(0.06, 0.2, 5).rotateX(Math.PI / 2 - 0.7), HORN, 0, 0.82, 0.58),
+    ...eyes(0.66, 0.7, 0.06, 2.2),
+    p(box(0.12, 0.04, 0.04).rotateZ(-0.5), BLACK, 0.13, 0.76, 0.72),
+    p(box(0.12, 0.04, 0.04).rotateZ(0.5), BLACK, -0.13, 0.76, 0.72),
+    p(sphere(0.035, 5, 4), BLACK, 0.06, 0.5, 0.82),
+    p(sphere(0.035, 5, 4), BLACK, -0.06, 0.5, 0.82),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Панцирник: черепаха з товстим панциром */
+function turtle(): CharGeo {
+  const tinted = [
+    p(new THREE.SphereGeometry(0.56, 14, 7, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.95, 1.1), WHITE, 0, 0.28, 0),
+    p(cyl(0.6, 0.6, 0.1, 16), 0xbbbbbb, 0, 0.28, 0),
+  ];
+  for (const [x, z] of [[0, 0], [0.26, 0.18], [-0.26, 0.18], [0.26, -0.2], [-0.26, -0.2], [0, 0.34], [0, -0.36]]) {
+    tinted.push(p(cyl(0.13, 0.15, 0.06, 6), 0xd8d8d8, x, 0.28 + 0.5 * Math.sqrt(Math.max(0, 0.32 - x * x - z * z)) + 0.02, z));
+  }
+  const fixed = [
+    p(sphere(0.22, 10, 8), 0x9ccf6a, 0, 0.42, 0.62),
+    ...eyes(0.5, 0.78, 0.065, 1.5),
+    p(box(0.14, 0.03, 0.04).rotateZ(-0.35), BLACK, 0.09, 0.6, 0.78),
+    p(box(0.14, 0.03, 0.04).rotateZ(0.35), BLACK, -0.09, 0.6, 0.78),
+    p(sphere(0.14, 8, 6), 0x9ccf6a, 0.42, 0.14, 0.32),
+    p(sphere(0.14, 8, 6), 0x9ccf6a, -0.42, 0.14, 0.32),
+    p(sphere(0.14, 8, 6), 0x9ccf6a, 0.42, 0.14, -0.32),
+    p(sphere(0.14, 8, 6), 0x9ccf6a, -0.42, 0.14, -0.32),
+    p(cone(0.07, 0.2, 5).rotateX(-Math.PI / 2), 0x9ccf6a, 0, 0.2, -0.68),
+  ];
+  return { tinted: merge(tinted), fixed: merge(fixed) };
+}
+
+/** Ящик із сюрпризом: дерев'яний з золотими кутами */
+export function crate(): THREE.BufferGeometry {
+  const parts = [p(box(0.9, 0.9, 0.9), 0xc98a46, 0, 0.45, 0)];
+  for (const y of [0.08, 0.82]) parts.push(p(box(0.96, 0.12, 0.96), 0x7a4a20, 0, y, 0));
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) parts.push(p(box(0.14, 0.96, 0.14), 0xffc21a, x * 0.45, 0.45, z * 0.45));
+  parts.push(p(box(0.34, 0.34, 0.94), 0xfff1a0, 0, 0.45, 0), p(box(0.94, 0.34, 0.34), 0xfff1a0, 0, 0.45, 0));
+  return merge(parts);
+}
+
+/** Скриня з еліти */
+export function chest(): THREE.BufferGeometry {
+  return merge([
+    p(box(1, 0.55, 0.7), 0x8a4a1a, 0, 0.28, 0),
+    p(new THREE.CylinderGeometry(0.35, 0.35, 1, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), 0xa65a22, 0, 0.55, 0),
+    p(box(1.04, 0.1, 0.74), 0xffc21a, 0, 0.55, 0),
+    p(box(0.12, 0.6, 0.74), 0xffc21a, 0.35, 0.5, 0),
+    p(box(0.12, 0.6, 0.74), 0xffc21a, -0.35, 0.5, 0),
+    p(box(0.18, 0.2, 0.06), 0xffe680, 0, 0.5, 0.38),
+  ]);
+}
+
+/** Сюрикен-лезо (у площині землі) */
+export function blade(): THREE.BufferGeometry {
+  const parts = [p(cyl(0.12, 0.12, 0.08, 10), 0x55606a, 0, 0, 0)];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    parts.push(p(cone(0.13, 0.5, 4).scale(1, 1, 0.25).rotateX(Math.PI / 2).rotateY(a + 0.4), 0xdff4ff, Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3));
+  }
+  return merge(parts);
+}
+
+/** Стрілка-підказка на землі (вістрям уздовж +z) */
+export function chevron(): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0.45);
+  s.lineTo(0.38, -0.2);
+  s.lineTo(0, -0.02);
+  s.lineTo(-0.38, -0.2);
+  s.closePath();
+  // Вістря (+y форми) → +z; нормаль дивиться вниз, тому матеріал двобічний
+  return new THREE.ShapeGeometry(s).rotateX(Math.PI / 2);
+}
+
+export function monster(kind: EKind): CharGeo {
+  switch (kind) {
+    case 'charger':
+      return charger();
+    case 'turtle':
+      return turtle();
+    case 'runner':
+      return runner();
+    case 'splitter':
+    case 'mini':
+      return splitter();
+    case 'brute':
+      return brute();
+    case 'spitter':
+      return spitter();
+    case 'bomber':
+      return bomber();
+    default:
+      return grunt();
+  }
+}
+
+/** Корона ватажка */
+export function crown(): THREE.BufferGeometry {
+  const parts = [p(new THREE.CylinderGeometry(0.17, 0.15, 0.1, 10, 1, true), 0xffd23f, 0, 0, 0)];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    parts.push(p(cone(0.045, 0.12, 4), 0xffd23f, Math.sin(a) * 0.15, 0.1, Math.cos(a) * 0.15));
+  }
+  return merge(parts);
+}
+
+/** Монета ребром, з вибитим ромбом */
+export function coin(): THREE.BufferGeometry {
+  // Світла — колір металу задає instanceColor (бронза → діамант за прокачкою «Дохід»)
+  return merge([
+    p(cyl(0.22, 0.22, 0.06, 14).rotateX(Math.PI / 2), 0xd0d0d0),
+    p(box(0.12, 0.12, 0.08).rotateZ(Math.PI / 4), 0xffffff),
+  ]);
+}
+
+/** Сердечко-аптечка */
+export function heart(): THREE.BufferGeometry {
+  return merge([
+    p(sphere(0.2, 10, 8), 0xff3b5c, 0.13, 0.05, 0),
+    p(sphere(0.2, 10, 8), 0xff3b5c, -0.13, 0.05, 0),
+    p(cone(0.3, 0.38, 12).rotateZ(Math.PI), 0xff3b5c, 0, -0.2, 0),
+    p(sphere(0.06, 6, 4), 0xffffff, 0.16, 0.14, 0.15),
+  ]);
+}
+
+/** Ракета, летить уздовж +z */
+export function rocket(): THREE.BufferGeometry {
+  return merge([
+    p(tube(0.08, 0.36, 8), 0xe8e8e8, 0, 0, 0),
+    p(cone(0.08, 0.16, 8).rotateX(Math.PI / 2), 0xff3b2a, 0, 0, 0.26),
+    p(cone(0.11, 0.14, 8).rotateX(-Math.PI / 2), 0xffb02a, 0, 0, -0.24),
+  ]);
+}

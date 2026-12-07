@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Blaster Squad</title>
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+    <!-- Екран завантаження: інлайн, щоб з'явився ще до того, як завантажиться бандл -->
+    <style>
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        background: radial-gradient(circle at 50% 40%, #b8e0a2, #6fae5e);
+        font: 900 16px system-ui, 'Segoe UI', sans-serif;
+        transition: opacity 0.35s;
+      }
+      #loader.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loader .l-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 0.9;
+        font-style: italic;
+        letter-spacing: 1px;
+        transform: rotate(-3deg);
+        animation: l-bob 1.2s ease-in-out infinite;
+      }
+      #loader .l-logo span:first-child {
+        font-size: clamp(36px, 10vw, 64px);
+        color: #ffd23f;
+        text-shadow: 0 3px 0 #1b2440, 3px 0 0 #1b2440, -3px 0 0 #1b2440, 0 -3px 0 #1b2440, 3px 3px 0 #1b2440, -3px 3px 0 #1b2440, 0 7px 0 rgba(0, 0, 0, 0.35);
+      }
+      #loader .l-logo span:last-child {
+        font-size: clamp(24px, 6.4vw, 42px);
+        color: #4fd8ff;
+        letter-spacing: 6px;
+        text-shadow: 0 3px 0 #1b2440, 2px 0 0 #1b2440, -2px 0 0 #1b2440, 0 -2px 0 #1b2440, 0 6px 0 rgba(0, 0, 0, 0.3);
+      }
+      #loader .l-bar {
+        width: min(260px, 64vw);
+        height: 18px;
+        padding: 3px;
+        border: 3px solid #1b2440;
+        border-radius: 12px;
+        background: rgba(27, 36, 64, 0.35);
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+      }
+      #loader .l-fill {
+        width: 0;
+        height: 100%;
+        border-radius: 6px;
+        background: linear-gradient(#ffe27a, #ffb52e);
+        /* Повзе до 90%, решту добирає main.ts, коли гра готова */
+        animation: l-fill 4s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+      }
+      #loader.done .l-fill {
+        width: 100% !important;
+        animation: none;
+        transition: width 0.2s;
+      }
+      @keyframes l-fill {
+        to {
+          width: 90%;
+        }
+      }
+      @keyframes l-bob {
+        50% {
+          transform: rotate(-3deg) translateY(-6px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div class="l-logo"><span>BLASTER</span><span>SQUAD</span></div>
+      <div class="l-bar"><div class="l-fill"></div></div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
