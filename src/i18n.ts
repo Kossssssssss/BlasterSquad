@@ -1,249 +1,40 @@
-/** Тексти гри: англійська (основна для CrazyGames) і українська. */
-import type { EKind, GunId, PerkId, PowerId, UpgId } from './config';
+import en, { type Dict } from './lang/en';
 
-const en = {
-  title: 'BLASTER SQUAD',
-  tap: 'TAP TO PLAY',
-  world: 'WORLD',
-  stage: 'STAGE',
-  paused: 'PAUSED',
-  resume: 'RESUME',
-  menu: 'MENU',
-  sound: 'Sound',
-  wave: 'WAVE',
-  boss: 'BOSS',
-  bossDown: 'Boss defeated!',
-  enraged: 'BOSS IS ENRAGED!',
-  elite: 'ELITE!',
-  eliteSub: 'Kill it for a treasure chest',
-  horde: 'SURROUNDED!',
-  hordeSub: 'Break through!',
-  victory: 'VICTORY!',
-  worldCleared: 'WORLD CLEARED!',
-  defeated: 'SQUAD DEFEATED',
-  finalBoss: 'Final boss',
-  max: 'MAX',
-  lv: 'Lv',
-  reset: 'Reset all progress',
-  resetAsk: 'Sure?',
-  hint: 'Drag or WASD to move — your squad shoots by itself',
-  hintCrate: 'Grab crates for power-ups!',
-  levelUp: 'LEVEL UP!',
-  choose: 'Choose a skill',
-  kills: 'Kills',
-  coins: 'Coins',
-  level: 'Level',
-  bestCombo: 'Best combo',
-  continue: 'CONTINUE',
-  double: 'x2 COINS',
-  revive: 'REVIVE',
-  reviveAsk: 'Continue the fight?',
-  noThanks: 'No thanks',
-  power: 'Power',
-  recommended: 'Recommended',
-  weak: 'Upgrade your squad!',
-  ready: 'Ready to fight!',
-  newGun: 'NEW WEAPON!',
-  evolve: 'EVOLVE',
-  nextGun: 'Next weapon',
-  toNext: 'Upgrades left',
-  newRank: 'NEW RANK!',
-  perKill: 'per kill',
-  record: 'NEW RECORD!',
-  tipUpgrade: 'Enemies too tough? Upgrade weapon, fire rate and squad — upgrades are permanent!',
-  combo: ['GREAT!', 'AWESOME!', 'UNSTOPPABLE!', 'GODLIKE!', 'LEGENDARY!'],
-  kind: {
-    grunt: 'Grunts',
-    runner: 'Runners',
-    splitter: 'Splitters',
-    mini: 'Blobs',
-    brute: 'Brutes',
-    spitter: 'Spitters',
-    bomber: 'Bombers',
-    charger: 'Chargers',
-    turtle: 'Shellbacks',
-  } satisfies Record<EKind, string>,
-  bossName: {
-    grunt: 'Grunt King',
-    runner: 'Speed Demon',
-    splitter: 'Mother Blob',
-    mini: 'Blob',
-    brute: 'Mega Brute',
-    spitter: 'Acid Queen',
-    bomber: 'Boom Lord',
-    charger: 'Rampage Rhino',
-    turtle: 'Iron Shell',
-  } satisfies Record<EKind, string>,
-  biome: ['Green Meadow', 'Hot Desert', 'Frozen Tundra', 'Lava Land'],
-  shop: {
-    gun: 'Weapon',
-    fire: 'Fire rate',
-    squad: 'Squad',
-    coin: 'Income',
-  } satisfies Record<UpgId, string>,
-  gun: {
-    pistol: ['Pistol', 'Basic sidearm'],
-    smg: ['SMG', 'Rapid fire'],
-    rifle: ['Assault Rifle', 'Bullets pierce an enemy'],
-    shotgun: ['Shotgun', '5 pellets per shot'],
-    flamer: ['Flamethrower', 'Burns everything in a cone'],
-    bazooka: ['Bazooka', 'Rockets blast whole groups'],
-    minigun: ['Minigun', 'A storm of bullets'],
-    rail: ['Railgun', 'Long range, pierces 4 enemies'],
-    tesla: ['Tesla Gun', 'Chain lightning'],
-    plasma: ['Plasma Cannon', 'Exploding plasma bolts'],
-  } satisfies Record<GunId, [string, string]>,
-  rank: ['Recruits', 'Privates', 'Corporals', 'Sergeants', 'Veterans', 'Rangers', 'Elite', 'Commandos', 'Legends'],
-  coinTier: ['Bronze', 'Silver', 'Gold', 'Emerald', 'Ruby', 'Diamond', 'Rainbow'],
-  perk: {
-    power: ['Power', '+12% damage'],
-    rapid: ['Rapid Fire', '+10% fire rate'],
-    multi: ['Multishot', '+1 side bullet (60% damage)'],
-    pierce: ['Piercing', 'Bullets pass through +1 enemy'],
-    boom: ['Explosive Ammo', 'Bullets explode on hit'],
-    frost: ['Frost Rounds', 'Hits slow enemies down'],
-    crit: ['Critical Hit', '+8% chance for x2.5 damage'],
-    vital: ['Vitality', '+20% health, full heal'],
-    magnet: ['Magnet', 'Pull items from afar'],
-    blades: ['Spinning Blades', 'Blades orbit your squad'],
-    storm: ['Thunderstorm', 'Lightning strikes enemies'],
-    armor: ['Armor', '-12% damage taken'],
-    regen: ['Regeneration', 'Slowly heal over time'],
-    swift: ['Swift Boots', '+10% move speed'],
-  } satisfies Record<PerkId, [string, string]>,
-  powers: {
-    nuke: ['NUKE!', 'Everything nearby is gone'],
-    freeze: ['FREEZE!', 'Enemies are frozen'],
-    rage: ['RAGE!', 'Double fire rate'],
-    shield: ['SHIELD!', 'No damage for 5 seconds'],
-    gold: ['GOLD RUSH!', 'Coins everywhere'],
-  } satisfies Record<PowerId, [string, string]>,
-};
+export type { Dict };
 
-type Dict = typeof en;
+/**
+ * 20 мов. Англійська вбудована в бандл (запасна), решта — окремі файли src/lang/*.ts,
+ * Vite робить із кожного окремий chunk, і завантажується лише потрібний.
+ */
+export const LANGS = ['en', 'uk', 'ru', 'es', 'pt', 'fr', 'de', 'it', 'pl', 'tr', 'nl', 'ro', 'cs', 'id', 'vi', 'th', 'ja', 'ko', 'zh', 'ar'] as const;
+export type Lang = (typeof LANGS)[number];
 
-const uk: Dict = {
-  title: 'BLASTER SQUAD',
-  tap: 'ТОРКНИСЬ, ЩОБ ГРАТИ',
-  world: 'СВІТ',
-  stage: 'ЕТАП',
-  paused: 'ПАУЗА',
-  resume: 'ДАЛІ',
-  menu: 'МЕНЮ',
-  sound: 'Звук',
-  wave: 'ХВИЛЯ',
-  boss: 'БОС',
-  bossDown: 'Боса переможено!',
-  enraged: 'БОС ЛЮТУЄ!',
-  elite: 'ЕЛІТА!',
-  eliteSub: 'Вбий — отримаєш скриню',
-  horde: 'ОТОЧЕННЯ!',
-  hordeSub: 'Проривайся!',
-  victory: 'ПЕРЕМОГА!',
-  worldCleared: 'СВІТ ПРОЙДЕНО!',
-  defeated: 'ЗАГІН ЗАГИНУВ',
-  finalBoss: 'Фінальний бос',
-  max: 'МАКС',
-  lv: 'Рів',
-  reset: 'Скинути весь прогрес',
-  resetAsk: 'Точно?',
-  hint: 'Тягни пальцем або WASD — загін стріляє сам',
-  hintCrate: 'Хапай ящики — там бонуси!',
-  levelUp: 'НОВИЙ РІВЕНЬ!',
-  choose: 'Обери вміння',
-  kills: 'Вбито',
-  coins: 'Монети',
-  level: 'Рівень',
-  bestCombo: 'Найкраще комбо',
-  continue: 'ДАЛІ',
-  double: 'x2 МОНЕТИ',
-  revive: 'ВОСКРЕСНУТИ',
-  reviveAsk: 'Продовжити бій?',
-  noThanks: 'Ні, дякую',
-  power: 'Сила',
-  recommended: 'Треба',
-  weak: 'Прокачай загін!',
-  ready: 'Готові до бою!',
-  newGun: 'НОВА ЗБРОЯ!',
-  evolve: 'ЕВОЛЮЦІЯ',
-  nextGun: 'Наступна зброя',
-  toNext: 'Прокачок до неї',
-  newRank: 'НОВЕ ЗВАННЯ!',
-  perKill: 'за вбивство',
-  record: 'НОВИЙ РЕКОРД!',
-  tipUpgrade: 'Вороги сильніші? Прокачай зброю, темп і загін — прокачка назавжди!',
-  combo: ['ЧУДОВО!', 'НЕЙМОВІРНО!', 'НЕЗУПИННО!', 'БОЖЕСТВЕННО!', 'ЛЕГЕНДА!'],
-  kind: {
-    grunt: 'Рогачі',
-    runner: 'Бігуни',
-    splitter: 'Слизні',
-    mini: 'Слизнята',
-    brute: 'Громили',
-    spitter: 'Плюваки',
-    bomber: 'Бомбери',
-    charger: 'Тарани',
-    turtle: 'Панцирники',
-  },
-  bossName: {
-    grunt: 'Король рогачів',
-    runner: 'Швидкий демон',
-    splitter: 'Мати слизнів',
-    mini: 'Слизень',
-    brute: 'Мега-громила',
-    spitter: 'Кислотна королева',
-    bomber: 'Лорд вибухів',
-    charger: 'Скажений носоріг',
-    turtle: 'Залізний панцир',
-  },
-  biome: ['Зелена галявина', 'Спекотна пустеля', 'Крижана тундра', 'Країна лави'],
-  shop: {
-    gun: 'Зброя',
-    fire: 'Темп',
-    squad: 'Загін',
-    coin: 'Дохід',
-  },
-  gun: {
-    pistol: ['Пістолет', 'Базова зброя'],
-    smg: ['Пістолет-кулемет', 'Швидка стрільба'],
-    rifle: ['Автомат', 'Кулі прошивають ворога'],
-    shotgun: ['Дробовик', '5 дробин за постріл'],
-    flamer: ['Вогнемет', 'Палить усіх у конусі'],
-    bazooka: ['Базука', 'Ракети б’ють по групах'],
-    minigun: ['Кулемет', 'Злива куль'],
-    rail: ['Рейкотрон', 'Далеко, прошиває 4 ворогів'],
-    tesla: ['Тесла', 'Ланцюгова блискавка'],
-    plasma: ['Плазмаган', 'Вибухові згустки плазми'],
-  },
-  rank: ['Новобранці', 'Рядові', 'Капрали', 'Сержанти', 'Ветерани', 'Рейнджери', 'Еліта', 'Спецназ', 'Легенди'],
-  coinTier: ['Бронза', 'Срібло', 'Золото', 'Смарагд', 'Рубін', 'Діамант', 'Веселка'],
-  perk: {
-    power: ['Сила', '+12% урону'],
-    rapid: ['Шквал', '+10% темпу стрільби'],
-    multi: ['Мультипостріл', '+1 бічна куля (60% урону)'],
-    pierce: ['Пробивання', 'Кулі прошивають +1 ворога'],
-    boom: ['Вибухові кулі', 'Кулі вибухають'],
-    frost: ['Крижані кулі', 'Влучання сповільнюють'],
-    crit: ['Критичний удар', '+8% шанс на x2.5 урону'],
-    vital: ['Живучість', '+20% життя, повне лікування'],
-    magnet: ['Магніт', 'Притягує речі здалеку'],
-    blades: ['Леза', 'Леза кружляють навколо загону'],
-    storm: ['Гроза', 'Блискавки б’ють ворогів'],
-    armor: ['Броня', '-12% отриманої шкоди'],
-    regen: ['Регенерація', 'Поступово лікує загін'],
-    swift: ['Швидкі чоботи', '+10% швидкості'],
-  },
-  powers: {
-    nuke: ['ЯДЕРКА!', 'Усіх поруч змело'],
-    freeze: ['ЗАМОРОЗКА!', 'Вороги замерзли'],
-    rage: ['ЛЮТЬ!', 'Подвійний темп стрільби'],
-    shield: ['ЩИТ!', '5 секунд без шкоди'],
-    gold: ['ЗОЛОТА ЛИХОМАНКА!', 'Монети всюди'],
-  },
-};
-
+/** Поточна мова й тексти. `let` — після loadLang() усі модулі бачать нові значення. */
+export let lang: Lang = 'en';
 export let T: Dict = en;
 
-export function setLang(code: string | null | undefined): void {
-  T = code && /^uk/i.test(code) ? uk : en;
-  document.documentElement.lang = T === uk ? 'uk' : 'en';
+const loaders = import.meta.glob<{ default: Dict }>(['./lang/*.ts', '!./lang/en.ts']);
+
+/** Перша підтримувана мова зі списку локалей ('pt-BR' → pt, 'zh-TW' → zh); жодної — англійська. */
+export function pickLang(...locales: (string | null | undefined)[]): Lang {
+  for (const l of locales) {
+    if (!l) continue;
+    let code = l.toLowerCase().split(/[-_]/)[0];
+    if (code === 'in') code = 'id'; // старий код індонезійської
+    if ((LANGS as readonly string[]).includes(code)) return code as Lang;
+  }
+  return 'en';
+}
+
+/** Завантажити тексти мови; не вдалося — лишається англійська. */
+export async function loadLang(code: Lang): Promise<void> {
+  if (code !== 'en') {
+    try {
+      T = (await loaders[`./lang/${code}.ts`]()).default;
+      lang = code;
+    } catch (e) {
+      console.warn(`Language "${code}" failed to load, using English`, e);
+    }
+  }
+  document.documentElement.lang = lang;
 }

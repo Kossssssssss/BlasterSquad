@@ -3,7 +3,7 @@ import { audio } from './audio';
 import { CFG, UPG } from './config';
 import { Game } from './game';
 import { Hud } from './hud';
-import { setLang, T } from './i18n';
+import { loadLang, pickLang, T } from './i18n';
 import { Input } from './input';
 import { platform } from './platform';
 import { loadSave, meta, persist, save, squadPower, stageCleared, stagePower } from './save';
@@ -25,7 +25,7 @@ async function boot() {
   await platform.init();
   loadSave();
   if (num('stage')) save.stage = num('stage')!;
-  setLang((DEV && params.get('lang')) || platform.locale() || navigator.language);
+  await loadLang(pickLang(DEV ? params.get('lang') : null, platform.locale(), ...navigator.languages));
   audio.setMuted(save.muted);
   platform.onPortalMute((m) => audio.setPortalMuted(m));
 
