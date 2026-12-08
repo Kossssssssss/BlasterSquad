@@ -139,6 +139,8 @@ export interface Bullet {
   crit: boolean;
   /** Кого щойно пробила (щоб не влучити двічі) */
   last: Enemy | null;
+  /** Скільки пролетіла, од. (трасер не тягнеться назад за дуло) */
+  dist: number;
 }
 
 export interface EBullet {
@@ -367,8 +369,8 @@ export class Game {
   hitStop = 0;
   /** Камера «вдаряє» ближче (вибухи, падіння боса), 0..1 */
   punch = 0;
-  /** Скільки монет зібрано за кадр (view показує, як вони летять у гаманець) */
-  gotN = 0;
+  /** Звідки за кадр вилетіли монети (view пускає їх із цих точок просто в гаманець) */
+  got: { x: number; z: number }[] = [];
   /** Номер пушки в лінійці й зірка — від них потужніший вигляд пострілів */
   gunIdx = 0;
   star = 0;
@@ -384,9 +386,14 @@ export class Game {
   moveAngle = Math.PI;
 
   private spawnAcc = 0;
+  /** Поточна зграйка: скільки ще, кут і відстань від загону */
+  private packN = 0;
+  private packA = 0;
+  private packD = 0;
   /** Темп появи наростає ступенями: до наступного кроку, номер кроку, поточний темп (ворогів/с) */
   private groupT = 0;
-  private groupN = 0;
+  /** Починаємо з 2-го кроку — щоб із перших секунд ішли нові вороги */
+  private groupN = 1;
   private spawnRate = 0;
   private lastRate = 0;
   private crateT: number = CFG.crate.first;
@@ -423,6 +430,7 @@ export class Game {
     this.spawnSquad(0, 0);
     for (const u of this.units) u.pop = 0;
     this.startWave();
+    this.prefill();
   }
 
   /** Ватажок і стартовий загін з прокачки «Загін» */
@@ -1305,7 +1313,7 @@ export class Game {
       const n = D.pellets + this.mods.multi;
       const step = D.pellets > 1 ? D.spread : 0.16;
       const dmg = (st.dmg * (D.pellets + 0.6 * this.mods.multi)) / n;
-      const life = (st.range + 0.5 * best.scale) / speed + 0.25;
+      const life = (st.range + 0.5 * best.scale + 6) / speed;
       for (let k = 0; k < n; k++) {
         const a = u.aim + (k - (n - 1) / 2) * step + (D.pellets === 1 && D.spread ? rnd(-D.spread, D.spread) : 0);
         const crit = Math.random() < this.mods.crit;
@@ -1321,6 +1329,7 @@ export class Game {
           kind,
           crit,
           last: null,
+          dist: 0,
         });
       }
       this.vfxAdd({ k: 'muzzle', x: ox, z: oz, a: u.aim, color: this.shotColor, r: this.star });
@@ -1388,8 +1397,11 @@ export class Game {
   private updateBullets(dt: number): void {
     const qr = 0.5 * this.maxScale + 0.4;
     for (const b of this.bullets) {
+      const px = b.x;
+      const pz = b.z;
       b.x += b.vx * dt;
       b.z += b.vz * dt;
+      b.dist += Math.hypot(b.vx, b.vz) * dt;
       b.life -= dt;
       if (b.life <= 0) {
         // Ракета вибухає й наприкінці польоту
@@ -1397,9 +1409,13 @@ export class Game {
         continue;
       }
       let hit: Enemy | null = null;
-      this.eGrid.query(b.x, b.z, qr, (e) => {
+      const sx = b.x - px;
+      const sz = b.z - pz;
+      const s2 = sx * sx + sz * sz || 1e-6;
+      this.eGrid.query((b.x + px) / 2, (b.z + pz) / 2, qr + Math.sqrt(s2) / 2, (e) => {
         if (hit || !e.alive || e === b.last) return;
-        if (sq(e.x - b.x) + sq(e.z - b.z) < sq(0.5 * e.scale + 0.15)) hit = e;
+        const k = clamp(((e.x - px) * sx + (e.z - pz) * sz) / s2, 0, 1);
+        if (sq(e.x - px - sx * k) + sq(e.z - pz - sz * k) < sq(0.5 * e.scale + 0.15)) hit = e;
       });
       if (!hit) continue;
       const e = hit as Enemy;
@@ -1750,14 +1766,11 @@ export class Game {
     });
   }
 
+  /** Монета одразу зараховується й летить від місця вбивства в гаманець (spread — розкид точки вильоту) */
   private dropCoin(x: number, z: number, v: number, spread: number): void {
-    if (this.coins.length >= CFG.limits.coins) {
-      this.collect(v);
-      return;
-    }
-    const a = Math.random() * Math.PI * 2;
-    const s = rnd(0.3, 1) * spread;
-    this.coins.push({ x, z, vx: Math.cos(a) * s, vz: Math.sin(a) * s, v, t: 0, y: 0.6, vy: rnd(5, 8.5), delay: rnd(0.45, 0.7), pull: false });
+    this.collect(v);
+    this.snd.coin++;
+    if (this.got.length < 64) this.got.push({ x: x + rnd(-0.1, 0.1) * spread, z: z + rnd(-0.1, 0.1) * spread });
   }
 
   private dropHeart(x: number, z: number): void {
@@ -1796,7 +1809,6 @@ export class Game {
         if (d < 0.8) {
           this.collect(c.v);
           c.v = 0;
-          this.gotN++;
           this.snd.coin++;
         }
       } else {
@@ -1923,17 +1935,15 @@ export class Game {
 
   private spawnEnemy(kind: EKind, x?: number, z?: number, boss = false): Enemy | null {
     if (this.enemies.length >= CFG.limits.enemies) return null;
-    const L = this.units[0];
     const base = CFG.enemy[kind];
-    const a = Math.random() * Math.PI * 2;
-    const r = this.viewRadius + rnd(2, 7);
+    const P = x === undefined || z === undefined ? this.spawnPoint() : null;
     const B = boss ? CFG.boss : null;
     const fin = B && this.finalWave;
     // Здоров'я боса не залежить від типу — кожна хвиля має однаково міцного боса
     const hp = (B ? B.hp * (fin ? B.finalHp : 1) * (this.stage === 1 ? B.firstHp : 1) : base.hp) * this.hpMul;
     const e: Enemy = {
-      x: x ?? (L?.x ?? 0) + Math.cos(a) * r,
-      z: z ?? (L?.z ?? 0) + Math.sin(a) * r,
+      x: P ? P.x : x!,
+      z: P ? P.z : z!,
       kind,
       boss,
       elite: false,
@@ -1981,6 +1991,45 @@ export class Game {
     return e;
   }
 
+  /** Звідки йде наступний ворог: зграйками з випадкових боків (частіше — назустріч руху), на різній відстані */
+  private spawnPoint(): { x: number; z: number } {
+    const L = this.units[0];
+    const cx = L?.x ?? 0;
+    const cz = L?.z ?? 0;
+    if (this.packN <= 0) {
+      this.packN = 1 + Math.floor(Math.random() * (2 + Math.min(5, this.stage)));
+      this.packA = this.moving && Math.random() < 0.4 ? this.moveAngle + rnd(-1, 1) : Math.random() * Math.PI * 2;
+      this.packD = this.viewRadius + rnd(-2, 6);
+    }
+    this.packN--;
+    const B = CFG.bound - 1;
+    let x = 0;
+    let z = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = this.packA + rnd(-0.25, 0.25) + (i > 1 ? Math.PI : 0);
+      const d = this.packD + rnd(-2, 2);
+      x = clamp(cx + Math.sin(a) * d, -B, B);
+      z = clamp(cz + Math.cos(a) * d, -B, B);
+      // Біля краю карти — не впритул до загону
+      if (sq(x - cx) + sq(z - cz) > 144) break;
+    }
+    return { x, z };
+  }
+
+  /** На старті карта вже жива: зграйки ворогів уже бродять неподалік */
+  private prefill(): void {
+    const n = Math.round((10 + this.stage * 2) * Math.sqrt(this.countMul));
+    for (let i = 0; i < n; ) {
+      const pack = 1 + Math.floor(Math.random() * 3);
+      const a = Math.random() * Math.PI * 2;
+      const d = rnd(13, this.viewRadius + 3);
+      for (let k = 0; k < pack && i < n; k++, i++) {
+        const kind = this.pickKind();
+        this.spawnEnemy(kind, Math.sin(a) * d + rnd(-1.5, 1.5), Math.cos(a) * d + rnd(-1.5, 1.5));
+      }
+    }
+  }
+
   /** Еліта: велика золота, лишає скриню з умінням */
   private spawnElite(): void {
     const k = this.waveKind;
@@ -2006,8 +2055,9 @@ export class Game {
     const r = this.viewRadius + 1;
     const a0 = Math.random() * Math.PI;
     for (let i = 0; i < n; i++) {
-      const a = a0 + (i / n) * Math.PI * 2;
-      this.spawnEnemy(kind, L.x + Math.cos(a) * r, L.z + Math.sin(a) * r);
+      const a = a0 + ((i + rnd(-0.35, 0.35)) / n) * Math.PI * 2;
+      const rr = r + rnd(-1.5, 3);
+      this.spawnEnemy(kind, L.x + Math.cos(a) * rr, L.z + Math.sin(a) * rr);
     }
     this.events.push({ type: 'msg', text: T.horde, sub: T.hordeSub });
     this.sfx('horde');

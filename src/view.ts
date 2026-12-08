@@ -77,13 +77,13 @@ interface ShotLook {
   smoke: number;
 }
 const SHOT: Record<GunId, ShotLook> = {
-  pistol: { len: 0.42, w: 0.13, halo: 0.34, shell: 0, flash: 0.3, smoke: 0 },
-  smg: { len: 0.6, w: 0.11, halo: 0.32, shell: 0xd8a840, flash: 0.28, smoke: 0 },
-  rifle: { len: 1, w: 0.12, halo: 0.42, shell: 0xd8a840, flash: 0.38, smoke: 0.3 },
-  shotgun: { len: 0.34, w: 0.16, halo: 0.3, shell: 0xd83a2a, flash: 0.75, smoke: 0.8 },
+  pistol: { len: 1.5, w: 0.07, halo: 0.16, shell: 0xd8a840, flash: 0.3, smoke: 0.25 },
+  smg: { len: 1.8, w: 0.065, halo: 0.15, shell: 0xd8a840, flash: 0.28, smoke: 0.2 },
+  rifle: { len: 2.6, w: 0.08, halo: 0.2, shell: 0xd8a840, flash: 0.4, smoke: 0.45 },
+  shotgun: { len: 1.1, w: 0.06, halo: 0.12, shell: 0xd83a2a, flash: 0.75, smoke: 0.9 },
   flamer: { len: 0, w: 0, halo: 0, shell: 0, flash: 0, smoke: 0 },
   bazooka: { len: 0, w: 0, halo: 0.7, shell: 0, flash: 0.7, smoke: 1 },
-  minigun: { len: 1.4, w: 0.1, halo: 0.45, shell: 0xffc84a, flash: 0.42, smoke: 0.15 },
+  minigun: { len: 3, w: 0.075, halo: 0.2, shell: 0xffc84a, flash: 0.42, smoke: 0.3 },
   rail: { len: 2.8, w: 0.15, halo: 0.8, shell: 0, flash: 0.7, smoke: 0.3 },
   tesla: { len: 0, w: 0, halo: 0, shell: 0, flash: 0.5, smoke: 0 },
   plasma: { len: 0, w: 0, halo: 1.2, shell: 0, flash: 0.7, smoke: 0 },
@@ -92,10 +92,27 @@ const WARN_COL: Record<Warning['kind'], number> = { slam: 0xff2a2a, drop: 0xff2a
 const LOB_COL: Partial<Record<Warning['kind'], number>> = { rock: 0x8a6a4a, bomb: 0x2b2b33, acid: 0x9cff3a };
 const HAZ_COL: Record<Hazard['kind'], number> = { acid: 0x8cf03a, slime: 0x5ac8ff, fire: 0xff7a1a };
 const STEEL = new THREE.Color(0xa8b8c8);
+/** Колір розпеченої кулі — до нього тягнеться колір вогню з прокачки */
+const WARM = new THREE.Color(0xffc060);
 const ACID = new THREE.Color(0x9cff3a);
 const CHAR = new THREE.Color(0x2a1c18);
 const HORN_C = 0xf4e7c8;
 const easeBack = (k: number) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+
+/** Трасер: веретено від голови (z=0) до хвоста (z=-1), яскравість згасає до хвоста */
+function tracerGeo(): THREE.BufferGeometry {
+  const g = new THREE.ConeGeometry(0.5, 1, 6, 4, true).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
+  const pos = g.getAttribute('position');
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const k = Math.pow(1 + pos.getZ(i), 2.2);
+    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = k;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+}
+const tracerMat = () =>
+  new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
 
 /** Рендер: усі бійці/вороги/кулі — InstancedMesh, щоб сотні юнітів коштували кілька draw call. */
 export class View {
@@ -158,6 +175,7 @@ export class View {
   private right = new THREE.Vector3();
   private m = new THREE.Matrix4();
   private c = new THREE.Color();
+  private c2 = new THREE.Color();
   private nShadow = 0;
   private nums: FloatNums;
   private flies: CoinFly;
@@ -198,8 +216,9 @@ export class View {
     const NB = CFG.limits.bullets;
     this.shots = this.instanced(new THREE.SphereGeometry(0.13, 8, 6).translate(0, 0.55, 0), new THREE.MeshBasicMaterial(), NB, true);
     // Трасер: голова кулі в (0,0,0), хвіст тягнеться назад
-    this.streaks = this.instanced(new THREE.BoxGeometry(1, 1, 1).translate(0, 0, -0.5), new THREE.MeshBasicMaterial(), NB, true);
-    this.cores = this.instanced(new THREE.BoxGeometry(1, 1, 1).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xffffff }), NB, false);
+    this.streaks = this.instanced(tracerGeo(), tracerMat(), NB, true);
+    this.cores = this.instanced(tracerGeo(), tracerMat(), NB, false);
+    this.streaks.renderOrder = this.cores.renderOrder = 6;
     this.halos = this.instanced(
       new THREE.PlaneGeometry(2, 2),
       new THREE.MeshBasicMaterial({ map: softTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
@@ -613,13 +632,13 @@ export class View {
       if (live && c.pull && Math.random() < 0.25) this.add.emit(c.x, c.y, c.z, 0, 0, 0, 0.22, 0.12, g.coinColor);
     });
     this.finish(this.coinMesh, g.coins.length);
-    // Зібрані — іскорка біля ватажка й монетка летить у гаманець
-    if (g.gotN > 0 && L) {
-      if (live) this.add.burst(L.x, 1, L.z, 2, 2.5, 2, 0.3, 0.12, g.coinColor, { drag: 4 });
-      this.p.set(L.x, 1, L.z).project(this.camera);
-      this.flies.spawn((this.p.x + 1) * innerWidth * 0.5, (1 - this.p.y) * innerHeight * 0.5, g.gotN);
-      g.gotN = 0;
+    // Монети вилітають просто з убитого ворога й летять у гаманець
+    for (const c of g.got) {
+      if (live) this.add.emit(c.x, 1, c.z, 0, 1.5, 0, 0.25, 0.3, g.coinColor);
+      this.p.set(c.x, 1, c.z).project(this.camera);
+      this.flies.spawn((this.p.x + 1) * innerWidth * 0.5, (1 - this.p.y) * innerHeight * 0.5);
     }
+    g.got.length = 0;
     this.flies.update(dt);
     g.hearts.forEach((h, i) => {
       const s = 1 + Math.sin(t * 6) * 0.1;
@@ -796,17 +815,17 @@ export class View {
         halo(b.x, 0.55, b.z, look.halo * pw, 0xb050ff);
         if (live && Math.random() < 0.5) this.glow.emit(b.x, 0.55, b.z, (Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5), 0.3, 0.16 * pw, Math.random() < 0.5 ? 0xd27aff : 0x8a4aff);
       } else {
-        // Трасер: кольорова оболонка й біле ядро, витягнуті вздовж польоту
+        // Трасер: тонкий розпечений слід — біла голова, теплий хвіст згасає; не тягнеться назад за дуло
         const snipe = b.kind === 'snipe';
-        const L = (snipe ? SHOT.rail.len : look.len || 0.5) * (0.85 + pw * 0.15) * (b.crit ? 1.3 : 1);
-        const W = (snipe ? SHOT.rail.w : look.w || 0.12) * pw * (b.crit ? 1.4 : 1);
-        const col = b.crit ? 0xffa020 : snipe ? 0xd9a8ff : g.shotColor;
+        const L = Math.min(b.dist + 0.2, (snipe ? SHOT.rail.len : look.len || 1.5) * (0.85 + pw * 0.15) * (b.crit ? 1.25 : 1));
+        const W = (snipe ? SHOT.rail.w : look.w || 0.07) * (1 + g.star * 0.08) * (b.crit ? 1.35 : 1);
+        const col = b.crit ? 0xff8a20 : snipe ? 0xd9a8ff : this.c2.set(g.shotColor).lerp(WARM, 0.55).getHex();
         this.e.set(0, yaw, 0);
         this.q.setFromEuler(this.e);
-        this.m.compose(this.p.set(b.x, 0.55, b.z), this.q, this.s.set(W, W * 0.8, L));
+        this.m.compose(this.p.set(b.x, 0.55, b.z), this.q, this.s.set(W, W, L));
         this.streaks.setMatrixAt(ns, this.m);
         this.streaks.setColorAt(ns, this.c.set(col));
-        this.m.compose(this.p.set(b.x, 0.56, b.z), this.q, this.s.set(W * 0.45, W * 0.45, L * 0.8));
+        this.m.compose(this.p.set(b.x, 0.55, b.z), this.q, this.s.set(W * 0.5, W * 0.5, L * 0.35));
         this.cores.setMatrixAt(ns++, this.m);
         halo(b.x, 0.55, b.z, (snipe ? SHOT.rail.halo : look.halo) * pw * (b.crit ? 1.4 : 1), col);
       }
@@ -1144,9 +1163,12 @@ export class View {
         const pw = 1 + (v.r ?? 0) * 0.13;
         const fx = Math.sin(a);
         const fz = Math.cos(a);
-        // Спалах: яскраве ядро + язики вперед
-        A.emit(x, 0.55, z, fx * 2, 0, fz * 2, 0.06, look.flash * pw, v.color ?? 0xfff27a);
-        G.emit(x + fx * 0.15, 0.55, z + fz * 0.15, fx * 4, 0, fz * 4, 0.07, look.flash * 0.6 * pw, 0xffffff);
+        // Спалах: коротке біле ядро, язик полум'я вперед і два бічні — як «зірка» з дула
+        A.emit(x, 0.55, z, 0, 0, 0, 0.045, look.flash * 0.7 * pw, 0xffffff);
+        A.emit(x + fx * 0.2, 0.55, z + fz * 0.2, fx * 6, 0, fz * 6, 0.05, look.flash * 0.55 * pw, 0xffb040);
+        if (look.shell) {
+          for (const sd of [-1, 1]) A.emit(x, 0.55, z, (fz * sd * 0.8 + fx * 0.3) * 6, 0, (-fx * sd * 0.8 + fz * 0.3) * 6, 0.04, look.flash * 0.3 * pw, 0xffd27a);
+        }
         if (g.gun === 'shotgun') {
           for (let k = 0; k < 4; k++) {
             const aa = a + (Math.random() - 0.5) * 0.7;
@@ -1376,71 +1398,70 @@ export class View {
   }
 }
 
-/** Монетки летять від загону в гаманець (лічильник угорі) — видно кожну здобич */
+/** Монетки летять від убитого ворога в гаманець (лічильник угорі) — видно кожну здобич */
 class CoinFly {
-  private items: { el: HTMLElement; t: number; on: boolean; x0: number; y0: number; x1: number; y1: number; dx: number }[] = [];
-  private cool = 0;
-  private pending = 0;
-  private from = { x: 0, y: 0 };
+  private items: { el: HTMLElement; t: number; dur: number; on: boolean; x0: number; y0: number; x1: number; y1: number; dx: number; up: number }[] = [];
+  private box: HTMLElement;
+  private target: HTMLElement | null = null;
 
   constructor(parent: HTMLElement) {
-    const box = document.createElement('div');
-    box.className = 'cflies';
-    parent.appendChild(box);
-    for (let i = 0; i < 24; i++) {
+    this.box = document.createElement('div');
+    this.box.className = 'cflies';
+    parent.appendChild(this.box);
+    for (let i = 0; i < 64; i++) {
       const el = document.createElement('i');
       el.className = 'coin cfly';
       el.style.display = 'none';
-      box.appendChild(el);
-      this.items.push({ el, t: 0, on: false, x0: 0, y0: 0, x1: 0, y1: 0, dx: 0 });
+      this.box.appendChild(el);
+      this.items.push({ el, t: 0, dur: 0.6, on: false, x0: 0, y0: 0, x1: 0, y1: 0, dx: 0, up: 0 });
     }
   }
 
-  /** n монет зібрано біля точки (x, y) екрана */
-  spawn(x: number, y: number, n: number): void {
-    this.from.x = x;
-    this.from.y = y;
-    this.pending = Math.min(8, this.pending + n);
+  /** Монета вилетіла з точки (x, y) екрана */
+  spawn(x: number, y: number): void {
+    const target = this.target ?? (document.querySelector('.hud:not(.off) .pill.coins') as HTMLElement | null);
+    if (!target) return;
+    const it = this.items.find((i) => !i.on);
+    if (!it) return;
+    const r = target.getBoundingClientRect();
+    it.on = true;
+    // Кілька монет з одного ворога вилітають майже разом, але не злипаються
+    it.t = -Math.random() * 0.12;
+    it.x0 = x + (Math.random() - 0.5) * 24;
+    it.y0 = y + (Math.random() - 0.5) * 16;
+    it.x1 = r.left + 16;
+    it.y1 = r.top + r.height / 2;
+    it.dx = (Math.random() - 0.5) * 140;
+    it.up = 40 + Math.random() * 50;
+    it.dur = 0.45 + Math.min(0.35, Math.hypot(it.x1 - it.x0, it.y1 - it.y0) / 2400);
+    it.el.style.display = 'none';
   }
 
   update(dt: number): void {
-    const target = document.querySelector('.hud:not(.off) .pill.coins') as HTMLElement | null;
-    this.cool -= dt;
-    if (!target) this.pending = 0;
-    if (target && this.pending > 0 && this.cool <= 0) {
-      const it = this.items.find((i) => !i.on);
-      if (it) {
-        const r = target.getBoundingClientRect();
-        it.on = true;
-        it.t = 0;
-        it.x0 = this.from.x + (Math.random() - 0.5) * 30;
-        it.y0 = this.from.y + (Math.random() - 0.5) * 20;
-        it.x1 = r.left + 16;
-        it.y1 = r.top + r.height / 2;
-        it.dx = (Math.random() - 0.5) * 160;
-        it.el.style.display = '';
-      }
-      this.pending--;
-      this.cool = 0.045;
-    }
+    this.target = document.querySelector('.hud:not(.off) .pill.coins') as HTMLElement | null;
     for (const it of this.items) {
       if (!it.on) continue;
       it.t += dt;
-      const k = Math.min(1, it.t / 0.6);
-      const e = k * k * (3 - 2 * k);
-      // Дуга: спершу вбік, потім у гаманець
+      if (it.t < 0) continue;
+      if (!this.target) {
+        it.on = false;
+        it.el.style.display = 'none';
+        continue;
+      }
+      it.el.style.display = '';
+      // Спершу вистрибує вгору з ворога, потім дугою в гаманець, розганяючись
+      const k = Math.min(1, it.t / it.dur);
+      const e = k * k * k;
       const x = it.x0 + (it.x1 - it.x0) * e + it.dx * Math.sin(k * Math.PI) * 0.5;
-      const y = it.y0 + (it.y1 - it.y0) * e - Math.sin(k * Math.PI) * 70;
-      const sc = k < 0.15 ? 0.4 + k * 6 : 1.3 - k * 0.5;
+      const y = it.y0 + (it.y1 - it.y0) * e - Math.sin(Math.min(1, k * 1.6) * Math.PI) * it.up;
+      const sc = k < 0.12 ? 0.3 + k * 8 : 1.26 - k * 0.5;
       it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(2)}) rotate(${(k * 540).toFixed(0)}deg)`;
       if (k >= 1) {
         it.on = false;
         it.el.style.display = 'none';
-        if (target) {
-          target.classList.remove('bump');
-          void target.offsetWidth;
-          target.classList.add('bump');
-        }
+        this.target.classList.remove('bump');
+        void this.target.offsetWidth;
+        this.target.classList.add('bump');
       }
     }
   }

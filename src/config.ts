@@ -105,7 +105,7 @@ export const CFG = {
   slotSpacing: 0.95,
   /** Бійців на старті (без прокачки «Загону») і їхнє життя */
   soldier: { hp: 30, start: 3 },
-  bulletSpeed: 24,
+  bulletSpeed: 40,
   snipeSpeed: 42,
   rocketSpeed: 15,
   /** Хвиль у світі; остання — найважча з фінальним босом */
