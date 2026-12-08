@@ -1,0 +1,18 @@
+plate_card	768	1024	a tall rounded rectangle card plate in muted slate blue with a slightly lighter top half, a soft white glossy highlight along the top edge and a darker thick bottom lip giving a 3D button depth
+plate_card_lit	768	1024	a tall rounded rectangle card plate in bright vivid royal blue with a lighter top half, a strong white glossy highlight along the top edge and a darker thick bottom lip giving a 3D button depth
+plate_perk	768	1024	a tall rounded rectangle card plate in vivid violet purple with a lighter top half, a white glossy highlight along the top edge and a darker thick bottom lip giving a 3D depth
+panel	1024	768	a large rounded rectangle popup window panel in deep indigo navy blue with a thin lighter inner border inset, subtle vertical gradient and a darker thick bottom lip
+btn_yellow	1344	512	a wide horizontal capsule shaped button in bright yellow to orange gradient with a big white glossy highlight on the top half and a darker orange thick bottom lip giving 3D depth
+btn_green	1344	512	a wide horizontal capsule shaped button in bright lime green to green gradient with a big white glossy highlight on the top half and a darker green thick bottom lip giving 3D depth
+btn_red	1344	512	a wide horizontal capsule shaped button in bright red to coral gradient with a big white glossy highlight on the top half and a darker red thick bottom lip giving 3D depth
+btn_white	1344	512	a wide horizontal capsule shaped button in white to light grey blue gradient with a glossy highlight on the top half and a grey blue thick bottom lip giving 3D depth
+pill_dark	1344	512	a wide horizontal capsule shaped counter plate in dark navy blue, semi glossy with a subtle highlight on top, flat and simple, a recessed inner area
+round_white	1024	1024	a round circular button in white to light grey blue gradient with a glossy highlight on the top and a grey blue thick bottom lip giving 3D depth
+round_blue	1024	1024	a round circular button in bright sky blue gradient with a glossy highlight on the top and a darker blue thick bottom lip giving 3D depth
+dot_gold	1024	1024	a round circular coin-like badge in bright golden yellow with a glossy highlight, simple and flat inside
+dot_green	1024	1024	a round circular badge in bright green with a glossy highlight, simple and flat inside
+dot_dark	1024	1024	a round circular badge in dark navy slate, semi glossy, simple and flat inside
+slot_gold	1024	1024	a rounded square slot tile in warm golden yellow with a glossy highlight on top and a darker orange bottom lip giving 3D depth
+slot_dark	1024	1024	a rounded square slot tile in dark slate navy, recessed inset look, subtle top highlight
+ribbon	1536	512	a wide horizontal banner ribbon in bright red with folded tails on both ends, glossy highlight along the top edge, empty center
+bar_frame	1536	384	a long thin horizontal rounded progress bar frame, dark navy recessed empty track inside a thick rounded outline, empty with no fill

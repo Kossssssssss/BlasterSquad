@@ -1653,13 +1653,203 @@ img.ico {
 }
 
 .c-up img.ico {
-  width: 1.4em;
-  height: 1.4em;
-  margin: -0.2em 0;
+  width: 1.15em;
+  height: 1.15em;
+  margin: -0.1em 0;
 }
 
 .hud .msg b img.ico {
   width: 1.2em;
   height: 1.2em;
   margin: -0.15em 0;
+}
+
+/* ---------- Згенеровані плашки й кнопки (src/assets/ui, джерела — art/final/ui) ----------
+   Масштабуються через border-image: кути/торці не тягнуться, тягнеться лише середина.
+   Товщина border-width підібрана під висоту елемента, щоб торці кнопок лишались круглими. */
+
+.btn {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 26px;
+  border-image: url('./assets/ui/btn_yellow.webp') 0 60 fill / 0 26px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  /* Лице кнопки вище центру (знизу борт): текст піднято на ~8% висоти */
+  padding: 10px 11px 19px 9px;
+}
+
+.btn:active {
+  box-shadow: none;
+}
+
+.btn.big {
+  border-width: 0 32px;
+  border-image-width: 0 32px;
+  padding: 12px 23px 24px 21px;
+}
+
+.btn.green,
+.btn.blue {
+  background: none;
+  border-image-source: url('./assets/ui/btn_green.webp');
+}
+
+.btn.small {
+  background: none;
+  border-width: 0 18px;
+  border-image-source: url('./assets/ui/btn_white.webp');
+  border-image-width: 0 18px;
+  padding: 8px 9px 12px 7px;
+}
+
+.h-top .reset.arm {
+  border-image-source: url('./assets/ui/btn_red.webp');
+  background: none;
+}
+
+/* Круглі кнопки звуку й скидання */
+.h-top .sound,
+.h-top .reset:not(.arm) {
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 3px 6px 0;
+  border: 0;
+  border-image: none;
+  background: url('./assets/ui/round_white.webp') center / 100% 100% no-repeat;
+}
+
+.pill {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 16px;
+  border-image: url('./assets/ui/pill_dark.webp') 0 44 fill / 0 16px stretch;
+  border-radius: 0;
+  background: none;
+  padding: 6px 2px 7px;
+}
+
+.card {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 12px 9px 16px;
+  border-image: url('./assets/ui/plate_card_lit.webp') 52 46 62 46 fill / 12px 9px 16px stretch;
+  border-radius: 16px;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.card.can {
+  background: none;
+  animation: ready-img 1.6s ease-in-out infinite;
+}
+
+.card.max {
+  background: none;
+  border-image-source: url('./assets/ui/plate_perk.webp');
+}
+
+.card:not(.can):not(.max) {
+  border-image-source: url('./assets/ui/plate_card.webp');
+  filter: none;
+}
+
+.card:not(.can):not(.max) > * {
+  filter: grayscale(0.85) brightness(0.8);
+  opacity: 0.85;
+}
+
+.card:not(.can):not(.max) .c-cost {
+  filter: none;
+  opacity: 1;
+  color: #ff8a7a;
+  background: rgba(60, 0, 0, 0.45);
+}
+
+.card.evo.can {
+  background: none;
+  border-image-source: url('./assets/ui/plate_evo.webp');
+  animation: ready-img 0.9s ease-in-out infinite;
+}
+
+.card:active {
+  box-shadow: none;
+}
+
+@keyframes ready-img {
+  50% {
+    filter: drop-shadow(0 0 6px #ffe36b) drop-shadow(0 0 2px #fff);
+  }
+}
+
+.perk {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 18px 16px 22px;
+  border-image: url('./assets/ui/plate_perk.webp') 52 46 62 46 fill / 18px 16px 22px stretch;
+  background: none;
+  box-shadow: none;
+  padding: 2px 0 0;
+}
+
+.perk:hover {
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px #ffd23f);
+}
+
+.panel,
+.panel.win,
+.panel.lose {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 26px 26px 32px;
+  border-image: url('./assets/ui/panel.webp') 60 60 70 60 fill / 26px 26px 32px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 0 4px;
+}
+
+.track span {
+  box-sizing: border-box;
+  border: 0;
+  background: url('./assets/ui/dot_dark.webp') center / 100% 100% no-repeat;
+}
+
+.track .done {
+  background-image: url('./assets/ui/dot_green.webp');
+  padding: 0 2px 4px 0;
+}
+
+.track .now {
+  background: url('./assets/ui/dot_gold.webp') center / 100% 100% no-repeat;
+  padding: 0 1px 4px 0;
+}
+
+.gun {
+  border: 0;
+  background: url('./assets/ui/slot_gold.webp') center / 100% 100% no-repeat;
+  box-shadow: none;
+  padding: 4px 5px 9px;
+}
+
+.gun.now {
+  background: url('./assets/ui/slot_gold.webp') center / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #fff);
+}
+
+.gun.locked {
+  background: url('./assets/ui/slot_dark.webp') center / 100% 100% no-repeat;
+}
+
+@media (max-width: 420px) {
+  .h-top .sound,
+  .h-top .reset:not(.arm) {
+    width: 40px;
+    height: 40px;
+  }
 }

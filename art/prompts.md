@@ -657,3 +657,144 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: —
 - промпт: Mobile game logo with the exact text "BLASTER SQUAD" in two lines, BLASTER on top and SQUAD below, chunky bold rounded 3D cartoon letters, glossy toy style matching the reference image, thick dark navy outline, bright saturated colors with soft gradients and white glossy highlights, plain flat solid white background, no other text. Bright yellow letters for BLASTER and teal letters for SQUAD, with a cartoon explosion burst of orange and yellow behind the letters
+
+## art/raw/plate_card_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 768x1024, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a tall rounded rectangle card plate in muted slate blue with a slightly lighter top half, a soft white glossy highlight along the top edge and a darker thick bottom lip giving a 3D button depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/plate_perk_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 768x1024, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a tall rounded rectangle card plate in vivid violet purple with a lighter top half, a white glossy highlight along the top edge and a darker thick bottom lip giving a 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/plate_card_lit_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 768x1024, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a tall rounded rectangle card plate in bright vivid royal blue with a lighter top half, a strong white glossy highlight along the top edge and a darker thick bottom lip giving a 3D button depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/panel_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 1024x768, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a large rounded rectangle popup window panel in deep indigo navy blue with a thin lighter inner border inset, subtle vertical gradient and a darker thick bottom lip. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/btn_yellow_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 1344x512, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped button in bright yellow to orange gradient with a big white glossy highlight on the top half and a darker orange thick bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/btn_green_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 1344x512, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped button in bright lime green to green gradient with a big white glossy highlight on the top half and a darker green thick bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/btn_red_v1.png
+- дата: 2026-12-08 11:29
+- модель: runware flux-2-klein-9b, 1344x512, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped button in bright red to coral gradient with a big white glossy highlight on the top half and a darker red thick bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/pill_dark_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1344x512, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped counter plate in dark navy blue, semi glossy with a subtle highlight on top, flat and simple, a recessed inner area. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/btn_white_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1344x512, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped button in white to light grey blue gradient with a glossy highlight on the top half and a grey blue thick bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/round_white_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round circular button in white to light grey blue gradient with a glossy highlight on the top and a grey blue thick bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/dot_gold_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round circular coin-like badge in bright golden yellow with a glossy highlight, simple and flat inside. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/dot_green_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round circular badge in bright green with a glossy highlight, simple and flat inside. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/dot_dark_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round circular badge in dark navy slate, semi glossy, simple and flat inside. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/slot_dark_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a rounded square slot tile in dark slate navy, recessed inset look, subtle top highlight. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/round_blue_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round circular button in bright sky blue gradient with a glossy highlight on the top and a darker blue thick bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/bar_frame_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1536x384, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a long thin horizontal rounded progress bar frame, dark navy recessed empty track inside a thick rounded outline, empty with no fill. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/slot_gold_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a rounded square slot tile in warm golden yellow with a glossy highlight on top and a darker orange bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/ribbon_v1.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1536x512, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal banner ribbon in bright red with folded tails on both ends, glossy highlight along the top edge, empty center. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/slot_gold_v2.png
+- дата: 2026-12-08 11:30
+- модель: runware flux-2-klein-9b, 1024x1024, seed 31, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a SQUARE tile with slightly rounded corners, like an inventory slot, in warm golden yellow with a glossy highlight on the top edge and a darker orange thick bottom lip giving 3D depth, square shape not round. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/plate_evo_v1.png
+- дата: 2026-12-08 11:32
+- модель: runware flux-2-klein-9b, 768x1024, seed 5, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a tall rounded rectangle card plate in bright orange with a lighter yellow orange top half, a strong white glossy highlight along the top edge and a darker red orange thick bottom lip giving a 3D button depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
