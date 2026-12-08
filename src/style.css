@@ -933,29 +933,14 @@ button {
 
 /* ---------- Лого, сила, бійці ---------- */
 
+/* Згенерований логотип (art/final/logo.png) */
 .logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 0.9;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 1px;
-  transform: rotate(-3deg);
-  margin-bottom: 4px;
-}
-
-.logo span:first-child {
-  font-size: clamp(30px, 8vw, 52px);
-  color: #ffd23f;
-  text-shadow: 0 3px 0 #1b2440, 3px 0 0 #1b2440, -3px 0 0 #1b2440, 0 -3px 0 #1b2440, 3px 3px 0 #1b2440, -3px 3px 0 #1b2440, 0 7px 0 rgba(0, 0, 0, 0.35);
-}
-
-.logo span:last-child {
-  font-size: clamp(20px, 5.2vw, 34px);
-  color: #4fd8ff;
-  letter-spacing: 6px;
-  text-shadow: 0 3px 0 #1b2440, 2px 0 0 #1b2440, -2px 0 0 #1b2440, 0 -2px 0 #1b2440, 0 6px 0 rgba(0, 0, 0, 0.3);
+  display: block;
+  height: clamp(64px, 16vw, 104px);
+  width: auto;
+  margin-bottom: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.3));
 }
 
 .h-power {

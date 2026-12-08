@@ -21,6 +21,7 @@ import {
 import { el } from './hud';
 import { T } from './i18n';
 import { ico } from './icons';
+import logoUrl from './assets/logo.webp';
 import { buy, canBuy, evolving, meta, resetAll, save, squadPower, stagePower, upgCost } from './save';
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
@@ -100,7 +101,7 @@ export class Ui {
           <button class="btn small reset" title="${T.reset}">${ico('reset')}</button>
         </div>
         <div class="h-world">
-          <div class="logo"><span>BLASTER</span><span>SQUAD</span></div>
+          <img class="logo" src="${logoUrl}" alt="Blaster Squad" draggable="false">
           <b class="h-title"></b>
           <div class="track"></div>
         </div>

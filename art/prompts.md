@@ -629,3 +629,31 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: —
 - промпт: Single mobile game icon of an olive green military shield rank badge with exactly ONE single gold chevron stripe in the middle, only one stripe, representing a private. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/logo_c.png
+- дата: 2026-12-08 11:17
+- модель: runware flux-2-klein-9b, 1344x768, seed 11, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Mobile game logo with the exact text "BLASTER SQUAD" in two lines, BLASTER on top and SQUAD below, chunky bold rounded 3D cartoon letters, glossy toy style matching the reference image, thick dark navy outline, bright saturated colors with soft gradients and white glossy highlights, plain flat solid white background, no other text. Golden yellow letters for BLASTER with bullet shells around, red letters for SQUAD on a military olive shield badge behind the words
+
+## art/raw/logo_a.png
+- дата: 2026-12-08 11:17
+- модель: runware flux-2-klein-9b, 1344x768, seed 3, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Mobile game logo with the exact text "BLASTER SQUAD" in two lines, BLASTER on top and SQUAD below, chunky bold rounded 3D cartoon letters, glossy toy style matching the reference image, thick dark navy outline, bright saturated colors with soft gradients and white glossy highlights, plain flat solid white background, no other text. Yellow to orange letters for BLASTER and cyan letters for SQUAD, slightly tilted upward, with a small cartoon pistol and muzzle flash burst behind the text
+
+## art/raw/logo_b.png
+- дата: 2026-12-08 11:17
+- модель: runware flux-2-klein-9b, 1344x768, seed 7, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Mobile game logo with the exact text "BLASTER SQUAD" in two lines, BLASTER on top and SQUAD below, chunky bold rounded 3D cartoon letters, glossy toy style matching the reference image, thick dark navy outline, bright saturated colors with soft gradients and white glossy highlights, plain flat solid white background, no other text. Orange letters for BLASTER and bright green letters for SQUAD, sitting on a dark navy banner ribbon, with small star sparkles
+
+## art/raw/logo_d.png
+- дата: 2026-12-08 11:17
+- модель: runware flux-2-klein-9b, 1344x768, seed 19, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Mobile game logo with the exact text "BLASTER SQUAD" in two lines, BLASTER on top and SQUAD below, chunky bold rounded 3D cartoon letters, glossy toy style matching the reference image, thick dark navy outline, bright saturated colors with soft gradients and white glossy highlights, plain flat solid white background, no other text. Bright yellow letters for BLASTER and teal letters for SQUAD, with a cartoon explosion burst of orange and yellow behind the letters
