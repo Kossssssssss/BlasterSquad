@@ -202,3 +202,220 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: —
 - промпт: Single mobile game icon of a compact two-handed cartoon submachine gun with a long straight magazine below, a short barrel and a folding stock, wide side view facing right. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_rapid_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of three cartoon bullets flying in a row with orange speed streaks, representing rapid fire. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_power_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a big red boxing glove punching forward with a small yellow impact burst, representing more damage. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_pierce_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a cartoon bullet piercing straight through a wooden board, representing piercing shots. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_blades_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of three curved steel blades spinning around a center like a shuriken with motion swirls, representing spinning blades. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_boom_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a round black cartoon bomb with a lit sparkling fuse, representing explosive ammo. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_crit_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a red and white archery target with a bullet hole in the bullseye and a small yellow spark, representing critical hit. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_frost_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a light blue ice crystal snowflake, representing frost rounds. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_multi_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of three cartoon bullets fanning out from one point in a spread, representing multishot. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_magnet_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a red horseshoe magnet with silver tips and small attraction lines, representing magnet. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_storm_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a dark grey storm cloud with a bright yellow lightning bolt striking down, representing thunderstorm. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_regen_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a green heart with small green plus signs floating up around it, representing regeneration. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pw_rage_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an angry red cartoon face with furrowed brows and steam puffs, representing rage power-up. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_swift_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a sporty running sneaker with wing on its side and speed lines, representing swift boots. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pw_gold_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an open brown sack overflowing with shiny gold coins, representing gold rush power-up. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/star_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a big shiny golden five-pointed star. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/combo_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a bright orange and yellow cartoon flame, representing combo streak. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pw_nuke_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a yellow and black radiation hazard symbol on a round badge with a small mushroom cloud, representing a nuke power-up. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pw_freeze_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a translucent light blue ice cube block with frost sparkles, representing freeze power-up. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pw_shield_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a glowing blue energy bubble shield with a star in the center, representing shield power-up. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_vital_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a big red heart with a white plus cross on it, representing vitality and max health. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/ad_tv_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a retro television with a green play triangle on its screen, representing watching an ad. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pause_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of two thick vertical rounded bars, a pause symbol on a round blue button. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_armor_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a green military bulletproof vest, front view, representing armor. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/squad_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of two cartoon soldiers in green helmets standing side by side, head and shoulders only. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/skull_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a white cartoon skull with dark eye sockets, front view, representing boss and kills. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/trophy_v1.png
+- дата: 2026-12-08 11:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a shiny golden trophy cup with two handles on a small base. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_pierce_v2.png
+- дата: 2026-12-08 11:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 9, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a sharp golden arrow piercing through two red round targets in a line, representing shots passing through enemies. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_multi_v2.png
+- дата: 2026-12-08 11:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 9, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of three small golden bullets flying side by side diverging like a fan from bottom left to top right, representing triple shot. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_rapid_v2.png
+- дата: 2026-12-08 11:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 9, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a stopwatch with a lightning bolt on its face, representing faster fire rate. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/pause_v2.png
+- дата: 2026-12-08 11:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 9, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a round glossy blue button with two thick white vertical rounded bars in its center, a pause symbol. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/perk_multi_v3.png
+- дата: 2026-12-08 11:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 13, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of three golden bullets pointing upward and spreading apart in a V fan shape, the left one tilted left, the middle one straight up, the right one tilted right, all coming from one small orange muzzle flash at the bottom, representing triple shot. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow

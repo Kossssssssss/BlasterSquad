@@ -242,7 +242,7 @@ async function boot() {
             hud.flash();
           }
         } else if (ev.type === 'power') {
-          hud.msg(T.powers[ev.id][0], T.powers[ev.id][1]);
+          hud.msg(T.powers[ev.id][0], T.powers[ev.id][1], `pw_${ev.id}`);
           if (ev.id === 'nuke') hud.flash();
         } else if (ev.type === 'combo') hud.combo(ev.n);
         else if (ev.type === 'won') showResult(true);

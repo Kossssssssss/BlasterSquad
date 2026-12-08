@@ -1,6 +1,7 @@
-import { CFG, fmt, PERKS, POWERS, type PerkId } from './config';
+import { CFG, fmt, POWERS, type PerkId } from './config';
 import type { Game } from './game';
 import { T } from './i18n';
+import { ico } from './icons';
 
 /** Ігровий HUD: етап/бос, досвід, монети, комбо, бонуси, загін, повідомлення, джойстик. */
 export class Hud {
@@ -33,7 +34,7 @@ export class Hud {
         </div>
         <div class="right">
           <div class="pill coins"><i class="coin"></i><b></b></div>
-          <button class="pause-btn" aria-label="pause">❚❚</button>
+          <button class="pause-btn" aria-label="pause">${ico('pause')}</button>
         </div>
       </div>
       <div class="combo"><b></b><span>COMBO</span></div>
@@ -110,7 +111,7 @@ export class Hud {
       this.perkSig = sig;
       this.q('.perks').innerHTML = (Object.keys(g.perks) as PerkId[])
         .filter((id) => g.perks[id] > 0)
-        .map((id) => `<span>${PERKS[id].icon}${g.perks[id] > 1 ? `<sub>${g.perks[id]}</sub>` : ''}</span>`)
+        .map((id) => `<span>${ico(`perk_${id}`)}${g.perks[id] > 1 ? `<sub>${g.perks[id]}</sub>` : ''}</span>`)
         .join('');
     }
 
@@ -134,7 +135,7 @@ export class Hud {
     let html = '';
     for (const id of ['freeze', 'rage', 'shield'] as const) {
       const v = g.buffs[id];
-      if (v > 0) html += `<span style="--k:${(v / POWERS[id].dur).toFixed(3)}">${POWERS[id].icon}</span>`;
+      if (v > 0) html += `<span style="--k:${(v / POWERS[id].dur).toFixed(3)}">${ico(`pw_${id}`)}</span>`;
     }
     if (bf.innerHTML !== html) bf.innerHTML = html;
 
@@ -145,7 +146,7 @@ export class Hud {
       hp += Math.max(0, u.hp);
       max += u.maxHp;
     }
-    this.q('.squad-n').textContent = `👥 ${g.units.length}`;
+    this.q('.squad-n').innerHTML = `${ico('squad')} ${g.units.length}`;
     const frac = max ? hp / max : 0;
     const hpi = this.q('.squadbox .hp i');
     hpi.style.width = `${frac * 100}%`;
@@ -184,9 +185,9 @@ export class Hud {
     }
   }
 
-  msg(text: string, sub = ''): void {
+  msg(text: string, sub = '', icon = ''): void {
     const m = this.q('.msg');
-    m.querySelector('b')!.textContent = text;
+    m.querySelector('b')!.innerHTML = (icon ? ico(icon) + ' ' : '') + text;
     m.querySelector('span')!.textContent = sub;
     m.classList.remove('on');
     void m.offsetWidth;

@@ -212,7 +212,8 @@ export class Ui {
     track.innerHTML = '';
     for (let i = 1; i <= CFG.wavesPerWorld; i++) {
       const d = el('span', i < wave ? 'done' : i === wave ? 'now' : '');
-      d.textContent = i === CFG.wavesPerWorld ? '💀' : i < wave ? '✓' : String((world - 1) * CFG.wavesPerWorld + i);
+      if (i === CFG.wavesPerWorld) d.innerHTML = ico('skull');
+      else d.textContent = i < wave ? '✓' : String((world - 1) * CFG.wavesPerWorld + i);
       track.appendChild(d);
     }
     const kind = stageKind(save.stage);
@@ -318,7 +319,7 @@ export class Ui {
       c.style.animationDelay = `${i * 0.08}s`;
       let pips = '';
       for (let k = 0; k < P.max; k++) pips += `<i class="${k < n ? 'on' : k === n ? 'next' : ''}"></i>`;
-      c.innerHTML = `${n === 0 ? `<em class="new">NEW</em>` : ''}<span class="p-ico">${P.icon}</span><b>${T.perk[id][0]}</b><small>${T.perk[id][1]}</small><span class="pips">${pips}</span><kbd>${i + 1}</kbd>`;
+      c.innerHTML = `${n === 0 ? `<em class="new">NEW</em>` : ''}<span class="p-ico">${ico(`perk_${id}`, 'p-img')}</span><b>${T.perk[id][0]}</b><small>${T.perk[id][1]}</small><span class="pips">${pips}</span><kbd>${i + 1}</kbd>`;
       c.addEventListener('click', () => {
         if (s.hidden) return;
         this.a.sfx('pick');
@@ -352,15 +353,15 @@ export class Ui {
         <h2>${d.won ? (d.world ? T.worldCleared : T.victory) : T.defeated}</h2>
         <div class="r-coins"><i class="coin"></i><b>+0</b></div>
         <div class="r-stats">
-          <div><span>💀</span><b>${fmt(d.kills)}</b><small>${T.kills}</small></div>
-          <div><span>⭐</span><b>${d.level}</b><small>${T.level}</small></div>
-          <div><span>🔥</span><b>x${d.combo}</b><small>${T.bestCombo}</small></div>
+          <div>${ico('skull')}<b>${fmt(d.kills)}</b><small>${T.kills}</small></div>
+          <div>${ico('star')}<b>${d.level}</b><small>${T.level}</small></div>
+          <div>${ico('combo')}<b>x${d.combo}</b><small>${T.bestCombo}</small></div>
         </div>
-        ${d.record ? `<div class="r-record">🏆 ${T.record}</div>` : ''}
+        ${d.record ? `<div class="r-record">${ico('trophy')} ${T.record}</div>` : ''}
         ${nextHtml}
         ${d.won ? '' : `<div class="r-tip">${T.tipUpgrade}</div>`}
         <div class="row">
-          ${d.canDouble ? `<button class="btn green double">📺 ${T.double}</button>` : ''}
+          ${d.canDouble ? `<button class="btn green double">${ico('ad_tv')} ${T.double}</button>` : ''}
           <button class="btn big cont">${T.continue}</button>
         </div>
       </div>`;
@@ -391,7 +392,7 @@ export class Ui {
       <div class="panel">
         <h2>${T.reviveAsk}</h2>
         <div class="countdown">5</div>
-        <button class="btn big green yes">📺 ${T.revive}</button>
+        <button class="btn big green yes">${ico('ad_tv')} ${T.revive}</button>
         <button class="btn small no">${T.noThanks}</button>
       </div>`;
     let left = 5;
