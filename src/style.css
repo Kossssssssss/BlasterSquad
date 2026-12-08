@@ -1057,8 +1057,7 @@ button {
   width: clamp(40px, 11vw, 56px);
   height: clamp(40px, 11vw, 56px);
   margin: -6px 0;
-  /* Світлий контур — темна зброя на синій картці */
-  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
 }
 
 .g-mini {
@@ -1092,13 +1091,6 @@ button {
   border-radius: 50%;
   border: 2px solid #1b2440;
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
-}
-
-.c-ico i.coin.big {
-  width: clamp(26px, 7vw, 36px);
-  height: clamp(26px, 7vw, 36px);
-  background: radial-gradient(circle at 35% 30%, #fff 0 16%, var(--metal) 22% 62%, color-mix(in srgb, var(--metal), #000 35%) 66%);
-  border-color: color-mix(in srgb, var(--metal), #000 55%);
 }
 
 /* 5 позначок до нового вигляду */
@@ -1543,17 +1535,57 @@ button {
   }
 }
 
-/* Монетка без емодзі (🪙 нема в шрифтах Windows 10) */
+/* Монетка — згенерована іконка (src/assets/icons) */
 i.coin {
   display: inline-block;
-  width: 0.95em;
-  height: 0.95em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6b0 0 18%, #ffd23f 22% 60%, #e8a010 64%);
-  border: 2px solid #8a5a00;
-  box-sizing: border-box;
-  vertical-align: -0.12em;
+  width: 1.15em;
+  height: 1.15em;
+  background: url('./assets/icons/coin.webp') center / contain no-repeat;
+  vertical-align: -0.22em;
   flex: none;
+}
+
+/* Згенеровані іконки в тексті й кнопках */
+img.ico {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+}
+
+.h-top .sound img.ico {
+  width: 34px;
+  height: 34px;
+}
+
+.h-top .reset img.ico {
+  width: 26px;
+  height: 26px;
+}
+
+.h-power img.ico {
+  align-self: center;
+  width: 28px;
+  height: 28px;
+}
+
+/* Іконка прокачки на картці */
+.c-ico .c-img {
+  display: block;
+  width: clamp(40px, 11vw, 56px);
+  height: clamp(40px, 11vw, 56px);
+  margin: -6px 0;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* Кількість бійців поверх іконки загону */
+.c-ico .c-img + .n {
+  position: absolute;
+  left: -10px;
+  bottom: -4px;
 }
 
 /* Монетки летять у гаманець */

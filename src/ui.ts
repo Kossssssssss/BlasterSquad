@@ -20,6 +20,7 @@ import {
 } from './config';
 import { el } from './hud';
 import { T } from './i18n';
+import { ico } from './icons';
 import { buy, canBuy, evolving, meta, resetAll, save, squadPower, stagePower, upgCost } from './save';
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
@@ -96,7 +97,7 @@ export class Ui {
       <div class="h-top">
         <div class="h-left">
           <button class="btn small sound"></button>
-          <button class="btn small reset" title="${T.reset}">↺</button>
+          <button class="btn small reset" title="${T.reset}">${ico('reset')}</button>
         </div>
         <div class="h-world">
           <div class="logo"><span>BLASTER</span><span>SQUAD</span></div>
@@ -141,7 +142,7 @@ export class Ui {
       if (!reset.classList.contains('arm')) {
         this.a.sfx('click');
         reset.classList.add('arm');
-        reset.textContent = `↺ ${T.resetAsk}`;
+        reset.innerHTML = `${ico('reset')} ${T.resetAsk}`;
         clearTimeout(armT);
         armT = window.setTimeout(() => this.disarm(), 2500);
         return;
@@ -201,7 +202,7 @@ export class Ui {
   /** Оновити числа: монети, світ/етап, сила, рівні, ціни, звук */
   refresh(): void {
     const home = this.scr.home;
-    this.root.querySelectorAll('.sound').forEach((e) => (e.textContent = save.muted ? '🔇' : '🔊'));
+    this.root.querySelectorAll('.sound').forEach((e) => (e.innerHTML = ico(save.muted ? 'sound_off' : 'sound_on')));
     (home.querySelector('.reset') as HTMLElement).hidden = save.coins === 0 && save.stage === 1 && !Object.values(save.upg).some((v) => v > 0);
     home.querySelector('.h-coins b')!.textContent = fmt(save.coins);
     const world = stageWorld(save.stage);
@@ -225,7 +226,7 @@ export class Ui {
     const ok = pw >= need;
     const pe = home.querySelector('.h-power') as HTMLElement;
     pe.className = `h-power ${ok ? 'ok' : pw >= need * 0.75 ? 'close' : 'weak'}`;
-    pe.innerHTML = `<span>⚔️</span><b>${fmt(pw)}</b><i>/ ${fmt(need)}</i><small>${ok ? T.ready : T.weak}</small>`;
+    pe.innerHTML = `${ico('power')}<b>${fmt(pw)}</b><i>/ ${fmt(need)}</i><small>${ok ? T.ready : T.weak}</small>`;
     pe.title = `${T.power} / ${T.recommended}`;
 
     const m = meta();
@@ -237,28 +238,28 @@ export class Ui {
       // 5 «зірок» на рівень вигляду: заповнились — новий вигляд (пушка, колір куль, звання, монети)
       const per = id === 'gun' ? UPG.gun.stars : UPG[id].tier;
       const inTier = id === 'gun' ? gunAt(lvl).star + 1 : lvl % per;
-      let ico = '';
+      let face = '';
       let up = '';
       let color = 0xffd23f;
       if (id === 'gun') {
         const g = gunAt(lvl);
-        ico = img(this.icons[g.id]);
+        face = img(this.icons[g.id]);
         up = evo ? `⬆ ${T.evolve} ${img(this.icons[GUN_IDS[g.idx + 1]], 'g-mini')}` : `+${Math.round((UPG.gun.star - 1) * 100)}% 💥`;
         c.querySelector('.c-name')!.textContent = T.gun[g.id][0];
       } else if (id === 'fire') {
         color = FIRE_COLORS[Math.min(m.fireTier, FIRE_COLORS.length - 1)];
-        ico = `⚡<i class="dot" style="background:${hex(color)}"></i>`;
+        face = `${ico('up_fire', 'c-img')}<i class="dot" style="background:${hex(color)}"></i>`;
         up = `x${m.fire.toFixed(2)} → +${Math.round(UPG.fire.per * 100)}%`;
       } else if (id === 'squad') {
         color = RANK_COLORS[Math.min(m.rank, RANK_COLORS.length - 1)];
-        ico = `<span class="n">👤${CFG.soldier.start + lvl}</span><i class="dot" style="background:${hex(color)}"></i>`;
+        face = `${ico('up_squad', 'c-img')}<span class="n">${CFG.soldier.start + lvl}</span><i class="dot" style="background:${hex(color)}"></i>`;
         up = `+1 👤 · ${T.rank[Math.min(m.rank, T.rank.length - 1)]}`;
       } else {
         color = COIN_COLORS[Math.min(m.coinTier, COIN_COLORS.length - 1)];
-        ico = `<i class="coin big" style="--metal:${hex(color)}"></i>`;
+        face = `${ico('up_income', 'c-img')}<i class="dot" style="background:${hex(color)}"></i>`;
         up = `x${m.coin.toFixed(1)} → +${Math.round(UPG.coin.per * 100)}%`;
       }
-      c.querySelector('.c-ico')!.innerHTML = ico;
+      c.querySelector('.c-ico')!.innerHTML = face;
       c.querySelector('.c-up')!.innerHTML = up;
       let pips = '';
       for (let k = 0; k < per; k++) pips += `<i class="${k < inTier ? 'on' : ''}"></i>`;
@@ -280,7 +281,7 @@ export class Ui {
   private disarm(): void {
     const r = this.scr.home.querySelector('.reset') as HTMLElement;
     r.classList.remove('arm');
-    r.textContent = '↺';
+    r.innerHTML = ico('reset');
   }
 
   show(s: Screen): void {

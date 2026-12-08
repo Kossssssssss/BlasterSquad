@@ -8,7 +8,8 @@ import { Input } from './input';
 import { platform } from './platform';
 import { loadSave, meta, persist, save, squadPower, stageCleared, stagePower } from './save';
 import { Ui } from './ui';
-import { gunIcons, View } from './view';
+import { View } from './view';
+import { GUN_ICONS } from './icons';
 
 // Параметри для тестів (лише в dev): ?units=150 (стартовий загін), ?stage=7, ?debug (fps), ?lang=uk
 const DEV = import.meta.env.DEV;
@@ -77,7 +78,7 @@ async function boot() {
     },
     done: (dbl) => void closeResult(dbl),
     revive: (yes) => void tryRevive(yes),
-  }, gunIcons());
+  }, GUN_ICONS);
   const canvas = view.renderer.domElement;
   const input = new Input(canvas, hud.joy);
 
