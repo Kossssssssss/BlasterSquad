@@ -897,6 +897,14 @@ button {
   max-width: 100%;
 }
 
+/* Довга назва у два рядки (fitName у ui.ts) */
+.c-name.two {
+  white-space: normal;
+  line-height: 1;
+  text-align: center;
+  width: 100%;
+}
+
 .c-up {
   font-size: clamp(11px, 3vw, 14px);
   color: #9dff7a;

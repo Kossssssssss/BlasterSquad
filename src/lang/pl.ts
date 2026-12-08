@@ -76,7 +76,7 @@ const pl: Dict = {
   biome: ['Zielona Łąka', 'Gorąca Pustynia', 'Lodowa Tundra', 'Kraina Lawy'],
   shop: {
     gun: 'Broń',
-    fire: 'Szybkostrzelność',
+    fire: 'Tempo',
     squad: 'Oddział',
     coin: 'Dochód',
   },

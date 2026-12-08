@@ -61,6 +61,27 @@ type Screen = 'home' | 'pause' | 'levelup' | 'result' | 'revive' | 'unlock' | nu
 /** Картинка пушки */
 const img = (src: string, cls = 'g-img') => `<img class="${cls}" src="${src}" alt="" draggable="false">`;
 
+/**
+ * Назва на картці магазину не обрізається «…»: трохи задовга — менший шрифт,
+ * набагато довша й має пробіл чи дефіс — два рядки (у деяких мовах назви зброї вдвічі ширші за картку).
+ */
+function fitName(n: HTMLElement) {
+  n.style.fontSize = '';
+  n.classList.remove('two');
+  const w = n.clientWidth;
+  if (!w || n.scrollWidth <= w) return;
+  const base = parseFloat(getComputedStyle(n).fontSize);
+  let size = base * (w / n.scrollWidth);
+  if (size < base * 0.7 && /[\s-]/.test(n.textContent ?? '')) {
+    n.classList.add('two');
+    size = base * 0.85;
+    n.style.fontSize = `${size}px`;
+    // найдовше слово однаково ширше за картку — зменшити ще
+    if (n.scrollWidth > w) size *= w / n.scrollWidth;
+  }
+  n.style.fontSize = `${size * 0.98}px`;
+}
+
 export class Ui {
   private root: HTMLElement;
   private scr: Record<Exclude<Screen, null>, HTMLElement>;
@@ -180,6 +201,8 @@ export class Ui {
       });
       box.appendChild(c);
     }
+    // Ширина картки залежить від екрана — після зміни розміру назви підганяються знову
+    new ResizeObserver(() => box.querySelectorAll<HTMLElement>('.c-name').forEach(fitName)).observe(box);
     // Лінійка зброї: відкриті — кольорові, поточна — підсвічена, наступні — силуети
     const guns = home.querySelector('.guns')!;
     for (const g of GUN_IDS) {
@@ -274,6 +297,7 @@ export class Ui {
       c.classList.toggle('max', max);
       c.classList.toggle('evo', evo);
       c.classList.toggle('can', canBuy(id));
+      fitName(c.querySelector<HTMLElement>('.c-name')!);
     });
     const cur = gunAt(save.upg.gun).idx;
     home.querySelectorAll<HTMLElement>('.gun').forEach((u, i) => {
