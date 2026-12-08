@@ -798,3 +798,79 @@
 - input_image_1: —
 - промпт: Empty blank mobile game UI element: a tall rounded rectangle card plate in bright orange with a lighter yellow orange top half, a strong white glossy highlight along the top edge and a darker red orange thick bottom lip giving a 3D button depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
 
+## art/raw/ico_up_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a thick bright green upward pointing arrow with rounded corners. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/fill_yellow_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1536x256, seed 5, ціна $0.00182
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a long thin horizontal capsule shaped progress bar fill in bright yellow to orange vertical gradient with a white glossy highlight stripe along the top third. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/ico_play_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a thick bright yellow orange right-pointing play triangle with rounded corners. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/fill_red_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1536x256, seed 5, ціна $0.00182
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a long thin horizontal capsule shaped progress bar fill in bright coral red to deep red vertical gradient with a white glossy highlight stripe along the top third. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/fill_green_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1536x256, seed 5, ціна $0.00182
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a long thin horizontal capsule shaped progress bar fill in bright lime green to green vertical gradient with a white glossy highlight stripe along the top third. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/joy_base_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round flat joystick base pad, a dark navy disc with a thick lighter blue grey ring around the rim and four small white triangle arrow notches pointing up down left and right near the rim. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/ico_tap_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a cartoon white glove hand with the index finger pointing up and tapping, with three small yellow tap lines around the fingertip. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/fill_blue_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1536x256, seed 5, ціна $0.00182
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a long thin horizontal capsule shaped progress bar fill in bright cyan to sky blue vertical gradient with a white glossy highlight stripe along the top third. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/ico_check_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a thick bright green check mark tick. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/ico_dmg_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a bright orange and yellow cartoon impact explosion burst, a spiky comic boom star. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/joy_knob_v1.png
+- дата: 2026-12-08 12:24
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a round glossy joystick thumb knob, a dome in white to light blue gradient with a big white highlight on top and a darker blue bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow

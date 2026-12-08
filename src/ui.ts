@@ -25,7 +25,7 @@ import logoUrl from './assets/logo.webp';
 import { buy, canBuy, evolving, meta, resetAll, save, squadPower, stagePower, upgCost } from './save';
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
-const SHOP_ICON: Record<UpgId, string> = { gun: '🔫', fire: '⚡', squad: '👥', coin: '💰' };
+const SHOP_ICON: Record<UpgId, string> = { gun: 'ico_dmg', fire: 'up_fire', squad: 'up_squad', coin: 'up_income' };
 
 export interface UiActions {
   resume(): void;
@@ -110,7 +110,7 @@ export class Ui {
       <div class="h-mid">
         <div class="h-power"></div>
         <div class="h-wave"></div>
-        <div class="tap">👆 ${T.tap}</div>
+        <div class="tap">${ico('ico_tap')} ${T.tap}</div>
       </div>
       <div class="h-bottom">
         <div class="guns"></div>
@@ -119,7 +119,7 @@ export class Ui {
     this.scr.pause.innerHTML = `
       <div class="panel">
         <h2>${T.paused}</h2>
-        <button class="btn big resume">▶ ${T.resume}</button>
+        <button class="btn big resume">${ico('ico_play')} ${T.resume}</button>
         <div class="row"><button class="btn small sound"></button><button class="btn small to-home">${T.menu}</button></div>
       </div>`;
 
@@ -174,7 +174,7 @@ export class Ui {
           // Новий рівень вигляду — помітний напис
           const tierUp =
             (id === 'fire' && after.fireTier > before.fireTier) || (id === 'squad' && after.rank > before.rank) || (id === 'coin' && after.coinTier > before.coinTier);
-          this.floatUp(c, id === 'squad' && after.rank > before.rank ? `⭐ ${T.newRank}` : tierUp ? '⭐⭐⭐' : id === 'squad' ? '+1 👤' : `${SHOP_ICON[id]} +1`);
+          this.floatUp(c, id === 'squad' && after.rank > before.rank ? `${ico('star')} ${T.newRank}` : tierUp ? ico('star').repeat(3) : `${ico(SHOP_ICON[id])} +1`);
         } else this.a.sfx('deny');
         this.refresh();
       });
@@ -193,9 +193,9 @@ export class Ui {
   }
 
   /** Напис злітає з картки після покупки */
-  private floatUp(c: HTMLElement, text: string): void {
+  private floatUp(c: HTMLElement, html: string): void {
     const f = el('span', 'float-up');
-    f.textContent = text;
+    f.innerHTML = html;
     c.appendChild(f);
     setTimeout(() => f.remove(), 900);
   }
@@ -214,7 +214,8 @@ export class Ui {
     for (let i = 1; i <= CFG.wavesPerWorld; i++) {
       const d = el('span', i < wave ? 'done' : i === wave ? 'now' : '');
       if (i === CFG.wavesPerWorld) d.innerHTML = ico(`boss_${CFG.worlds[(world - 1) % 4][i - 1]}`);
-      else d.textContent = i < wave ? '✓' : String((world - 1) * CFG.wavesPerWorld + i);
+      else if (i < wave) d.innerHTML = ico('ico_check');
+      else d.textContent = String((world - 1) * CFG.wavesPerWorld + i);
       track.appendChild(d);
     }
     const kind = stageKind(save.stage);
@@ -246,7 +247,7 @@ export class Ui {
       if (id === 'gun') {
         const g = gunAt(lvl);
         face = img(this.icons[g.id]);
-        up = evo ? `⬆ ${T.evolve} ${img(this.icons[GUN_IDS[g.idx + 1]], 'g-mini')}` : `+${Math.round((UPG.gun.star - 1) * 100)}% 💥`;
+        up = evo ? `${ico('ico_up')} ${T.evolve} ${img(this.icons[GUN_IDS[g.idx + 1]], 'g-mini')}` : `+${Math.round((UPG.gun.star - 1) * 100)}% ${ico('ico_dmg')}`;
         c.querySelector('.c-name')!.textContent = T.gun[g.id][0];
       } else if (id === 'fire') {
         color = FIRE_COLORS[Math.min(m.fireTier, FIRE_COLORS.length - 1)];

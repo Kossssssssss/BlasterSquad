@@ -1853,3 +1853,99 @@ img.ico {
     height: 40px;
   }
 }
+
+/* ---------- Смужки, стрічка-заголовок, джойстик (batch5, src/assets/ui) ----------
+   Рамка й заливки тягнуться через border-image: торці-капсули не розтягуються. */
+
+.xpbar,
+.bar {
+  box-sizing: border-box;
+  height: 16px;
+  padding: 3px;
+  border-style: solid;
+  border-width: 0;
+  border-radius: 0;
+  border-image: url('./assets/ui/bar_frame.webp') 0 32 fill / 0 8px stretch;
+  background: none;
+  overflow: visible;
+}
+
+.xpbar {
+  height: 14px;
+  border-image-width: 0 7px;
+}
+
+.wavebox.boss .bar {
+  height: 20px;
+  padding: 4px;
+  border-image-width: 0 10px;
+}
+
+.xpbar i,
+.bar i {
+  border-style: solid;
+  border-width: 0;
+  border-image: url('./assets/ui/fill_yellow.webp') 0 24 fill / 0 5px stretch;
+  background: none;
+  box-shadow: none;
+}
+
+.xpbar i {
+  border-image-source: url('./assets/ui/fill_blue.webp');
+  border-image-width: 0 4px;
+}
+
+.wavebox.boss .bar i {
+  border-image-source: url('./assets/ui/fill_red.webp');
+  border-image-width: 0 6px;
+  background: none;
+}
+
+.squadbox .hp i {
+  border-image-source: url('./assets/ui/fill_green.webp');
+  background: none;
+}
+
+.squadbox .hp i.low {
+  border-image-source: url('./assets/ui/fill_red.webp');
+  background: none;
+}
+
+.r-next .bar i {
+  border-image-source: url('./assets/ui/fill_blue.webp');
+  background: none;
+}
+
+.panel h2,
+.lu h2 {
+  align-self: center;
+  padding: 0.12em 1.9em 0.42em;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('./assets/ui/ribbon.webp') 0 110 fill / 0 1.5em stretch;
+  line-height: 1.2;
+}
+
+.hud .joy {
+  border: 0;
+  background: url('./assets/ui/joy_base.webp') center / 100% 100% no-repeat;
+  opacity: 0.85;
+}
+
+.hud .joy i {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  background: url('./assets/ui/joy_knob.webp') center / 100% 100% no-repeat;
+}
+
+/* Пройдений етап: зелена галочка на темній крапці (зелене на зеленому зливалось) */
+.track .done {
+  background-image: url('./assets/ui/dot_dark.webp');
+  padding: 0;
+}
+
+.track .done img.ico {
+  width: 72%;
+  height: 72%;
+}
