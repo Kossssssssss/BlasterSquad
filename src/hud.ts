@@ -87,12 +87,12 @@ export class Hud {
     this.q('.wave-n').textContent = `${T.stage} ${g.stage}`;
     if (g.phase === 'boss' && boss) {
       box.classList.add('boss');
-      this.q('.wave-sub').textContent = T.bossName[boss.kind];
+      this.setSub(`${ico(`boss_${boss.kind}`)}${T.bossName[boss.kind]}`);
       bar.style.width = `${Math.max(0, boss.hp / boss.maxHp) * 100}%`;
     } else {
       box.classList.remove('boss');
       const won = g.phase === 'won' || g.phase === 'done';
-      this.q('.wave-sub').textContent = won ? T.bossDown : T.kind[g.waveKind];
+      this.setSub(won ? T.bossDown : `${ico(`en_${g.waveKind}`)}${T.kind[g.waveKind]}`);
       const k = g.phase === 'wave' ? 1 - g.waveT / CFG.wave.duration : 1;
       bar.style.width = `${Math.min(1, Math.max(0, k)) * 100}%`;
     }
@@ -183,6 +183,14 @@ export class Hud {
       this.hintT -= dt;
       if (this.hintT <= 0) this.q('.hint').classList.remove('on');
     }
+  }
+
+  /** Підпис етапу з портретом ворога: міняємо DOM лише коли змінився */
+  private subHtml = '';
+  private setSub(html: string): void {
+    if (html === this.subHtml) return;
+    this.subHtml = html;
+    this.q('.wave-sub').innerHTML = html;
   }
 
   msg(text: string, sub = '', icon = ''): void {

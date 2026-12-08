@@ -1652,3 +1652,29 @@ img.ico {
   margin: 0 auto;
   pointer-events: none;
 }
+
+/* Портрети ворогів і босів, значки світу й звань */
+.h-wave img.ico,
+.wave-sub img.ico {
+  width: 1.7em;
+  height: 1.7em;
+  margin: -0.3em 0.15em -0.3em 0;
+}
+
+.h-title img.ico {
+  width: 1.6em;
+  height: 1.6em;
+  margin: -0.3em 0;
+}
+
+.c-up img.ico {
+  width: 1.4em;
+  height: 1.4em;
+  margin: -0.2em 0;
+}
+
+.hud .msg b img.ico {
+  width: 1.2em;
+  height: 1.2em;
+  margin: -0.15em 0;
+}

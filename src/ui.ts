@@ -207,19 +207,19 @@ export class Ui {
     home.querySelector('.h-coins b')!.textContent = fmt(save.coins);
     const world = stageWorld(save.stage);
     const wave = stageWave(save.stage);
-    home.querySelector('.h-title')!.textContent = `${T.world} ${world} · ${T.biome[(world - 1) % 4]}`;
+    home.querySelector('.h-title')!.innerHTML = `${ico(`world_${((world - 1) % 4) + 1}`)} ${T.world} ${world} · ${T.biome[(world - 1) % 4]}`;
     const track = home.querySelector('.track')!;
     track.innerHTML = '';
     for (let i = 1; i <= CFG.wavesPerWorld; i++) {
       const d = el('span', i < wave ? 'done' : i === wave ? 'now' : '');
-      if (i === CFG.wavesPerWorld) d.innerHTML = ico('skull');
+      if (i === CFG.wavesPerWorld) d.innerHTML = ico(`boss_${CFG.worlds[(world - 1) % 4][i - 1]}`);
       else d.textContent = i < wave ? '✓' : String((world - 1) * CFG.wavesPerWorld + i);
       track.appendChild(d);
     }
     const kind = stageKind(save.stage);
     const last = wave === CFG.wavesPerWorld;
-    home.querySelector('.h-wave')!.innerHTML = `${T.stage} ${save.stage} · <span>${T.kind[kind]}</span>${
-      last ? `<em>${T.finalBoss}: ${T.bossName[kind]}</em>` : ''
+    home.querySelector('.h-wave')!.innerHTML = `${T.stage} ${save.stage} · <span>${ico(`en_${kind}`)}${T.kind[kind]}</span>${
+      last ? `<em>${ico(`boss_${kind}`)}${T.finalBoss}: ${T.bossName[kind]}</em>` : ''
     }`;
     // Сила загону проти рекомендованої: видно, що прокачка робить сильнішим
     const pw = squadPower();
@@ -254,7 +254,8 @@ export class Ui {
       } else if (id === 'squad') {
         color = RANK_COLORS[Math.min(m.rank, RANK_COLORS.length - 1)];
         face = `${ico('up_squad', 'c-img')}<span class="n">${CFG.soldier.start + lvl}</span><i class="dot" style="background:${hex(color)}"></i>`;
-        up = `+1 👤 · ${T.rank[Math.min(m.rank, T.rank.length - 1)]}`;
+        const rk = Math.min(m.rank, T.rank.length - 1);
+        up = `+1 ${ico('squad')} · ${ico(`rank_${rk}`)}${T.rank[rk]}`;
       } else {
         color = COIN_COLORS[Math.min(m.coinTier, COIN_COLORS.length - 1)];
         face = `${ico('up_income', 'c-img')}<i class="dot" style="background:${hex(color)}"></i>`;

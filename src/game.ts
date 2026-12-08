@@ -279,7 +279,7 @@ export interface Num {
 }
 
 export type GameEvent =
-  | { type: 'msg'; text: string; sub?: string }
+  | { type: 'msg'; text: string; sub?: string; icon?: string }
   | { type: 'sfx'; name: string }
   | { type: 'levelup' }
   | { type: 'power'; id: PowerId }
@@ -2066,7 +2066,7 @@ export class Game {
   private startWave(): void {
     this.phase = 'wave';
     this.waveT = CFG.wave.duration;
-    this.events.push({ type: 'msg', text: `${T.stage} ${this.stage}`, sub: T.kind[this.waveKind] });
+    this.events.push({ type: 'msg', text: `${T.stage} ${this.stage}`, sub: T.kind[this.waveKind], icon: `en_${this.waveKind}` });
     this.sfx('wave');
   }
 
@@ -2086,7 +2086,7 @@ export class Game {
       e.y = 32;
       this.pushWarning({ x, z, r: e.scale * 0.8 + 3, dur: D.time, dmg: CFG.boss.slamDmg * this.dmgMul * D.dmg, kind: 'drop' });
     }
-    this.events.push({ type: 'msg', text: `${T.boss}!`, sub: T.bossName[this.waveKind] });
+    this.events.push({ type: 'msg', text: `${T.boss}!`, sub: T.bossName[this.waveKind], icon: `boss_${this.waveKind}` });
     this.sfx('boss');
     this.shake = 0.4;
   }

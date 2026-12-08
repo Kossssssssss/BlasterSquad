@@ -419,3 +419,213 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: —
 - промпт: Single mobile game icon of three golden bullets pointing upward and spreading apart in a V fan shape, the left one tilted left, the middle one straight up, the right one tilted right, all coming from one small orange muzzle flash at the bottom, representing triple shot. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_grunt_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_grunt.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a round purple one-eyed blob monster with two small cream horns on top, one big eye, a toothy grin and stubby feet. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_splitter_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_splitter.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a round light blue slime blob with two thin antennae with pink balls on the tips, two eyes and a happy smile, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_brute_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_brute.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a hulking brown gorilla-like brute monster with huge arms, small angry eyes and two white tusks. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_grunt_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_grunt.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a round purple one-eyed blob monster with two small cream horns on top, one big eye, a toothy grin and stubby feet, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_runner_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_runner.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a round red imp monster with two pointed horns, two big eyes, a toothy grin and short little legs, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_splitter_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_splitter.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a round light blue slime blob with two thin antennae with pink balls on the tips, two eyes and a happy smile. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_brute_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_brute.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a hulking brown gorilla-like brute monster with huge arms, small angry eyes and two white tusks, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_spitter_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_spitter.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a round magenta blob monster with three eyes and a short tube mouth dripping green acid, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_runner_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_runner.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a round red imp monster with two pointed horns, two big eyes, a toothy grin and short little legs. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_spitter_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_spitter.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a round magenta blob monster with three eyes and a short tube mouth dripping green acid. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_bomber_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_bomber.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a round black bomb creature with an orange belt stripe, a fuse with a yellow spark on top, angry eyes and little orange feet. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_charger_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_charger.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a blue-grey cartoon rhino with a white horn and a dark metal armor plate on its back, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_bomber_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_bomber.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a round black bomb creature with an orange belt stripe, a fuse with a yellow spark on top, angry eyes and little orange feet, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_charger_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_charger.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a blue-grey cartoon rhino with a white horn and a dark metal armor plate on its back. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_turtle_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_turtle.png
+- промпт: Single mobile game icon of the boss version of the monster from the second reference image: a green cartoon turtle with a big teal dome shell and a cute determined face, bigger and meaner with an angry face and a shiny golden crown on its head. Keep its shape and colors. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/en_turtle_v1.png
+- дата: 2026-12-08 11:13
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_turtle.png
+- промпт: Single mobile game icon of the cute monster from the second reference image: a green cartoon turtle with a big teal dome shell and a cute determined face. Keep its shape, colors and features. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_0_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a plain round olive green military badge with a single small dot in the center, representing a recruit. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_2_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an olive green military rank badge with two gold chevron stripes. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_1_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an olive green military rank badge with one gold chevron stripe. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_3_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an olive green military rank badge with three gold chevron stripes. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_4_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an olive green military rank badge with three gold chevron stripes and a small curved rocker stripe below. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_6_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a red military rank shield badge with a big gold star and two laurel leaves. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_5_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a blue military rank badge with three silver chevron stripes and a small silver star above. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_7_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a dark military rank shield badge with a skull and two crossed golden daggers behind it. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/world_1_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a round badge showing a green grassy meadow with a small tree under a blue sky. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/world_2_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a round badge showing a hot sandy desert with a cactus and a blazing sun. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/world_4_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a round badge showing a volcano erupting with glowing orange lava. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/world_3_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a round badge showing a frozen icy tundra with snowy peaks and ice crystals. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_8_v1.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of a shiny golden legendary rank emblem with wings and a big star in the center. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/rank_1_v2.png
+- дата: 2026-12-08 11:14
+- модель: runware flux-2-klein-9b, 1024x1024, seed 21, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Single mobile game icon of an olive green military shield rank badge with exactly ONE single gold chevron stripe in the middle, only one stripe, representing a private. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight on top, centered with generous padding, plain flat solid white background, no text, no drop shadow

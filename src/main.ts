@@ -234,7 +234,7 @@ async function boot() {
       const play = state === 'play';
       game.update(dt, play ? dir.x : 0, play ? dir.z : 0);
       for (const ev of game.events) {
-        if (ev.type === 'msg') hud.msg(ev.text, ev.sub);
+        if (ev.type === 'msg') hud.msg(ev.text, ev.sub, ev.icon);
         else if (ev.type === 'sfx') {
           audio.play(ev.name);
           if (ev.name === 'bossDown') {
