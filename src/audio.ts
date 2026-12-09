@@ -1,6 +1,34 @@
-/** Звуки й музика синтезом на WebAudio — без файлів, легка збірка. */
+/** Музика — петлі з Runware (src/assets/audio, scripts/loop_music.py). Звуки — CC0-файли (src/assets/sfx),
+ *  поки файл не декодовано (або його немає) — синтез WebAudio. */
 
 type Snd = Record<string, number>;
+export type Track = 'menu' | 'meadow' | 'desert' | 'tundra' | 'lava' | 'boss';
+
+/** Петлі: кросфейд уже запечено, тож loop = true без шва. Вантажиться лише потрібний трек. */
+const MUSIC = import.meta.glob<string>('./assets/audio/music_*.mp3', { query: '?url', import: 'default', eager: true });
+/** Звуки: <назва>.mp3 або варіанти <назва>_1.mp3, <назва>_2.mp3… */
+const SFX_URL = import.meta.glob<string>('./assets/sfx/*.mp3', { query: '?url', import: 'default', eager: true });
+/** Гучність окремих звуків (1 — як є) */
+const SFX_VOL: Record<string, number> = {
+  shoot: 0.3,
+  hit: 0.35,
+  die: 0.55,
+  coin: 0.45,
+  blade: 0.45,
+  flame: 0.45,
+  zap: 0.45,
+  snipe: 0.5,
+  rocket: 0.55,
+  spit: 0.5,
+  hurt: 0.55,
+  boom: 0.7,
+  click: 0.6,
+  medic: 0.6,
+  warn: 0.6,
+  charge: 0.6,
+};
+/** Звуки, яким не треба змінювати висоту (джинґли) */
+const NO_PITCH = new Set(['gate', 'bossDown', 'over', 'unlock', 'levelup', 'warn', 'combo', 'chest', 'power', 'pick', 'buy']);
 
 /** Мінімальний інтервал між однаковими звуками, с */
 const GAP: Record<string, number> = {
@@ -19,13 +47,8 @@ const GAP: Record<string, number> = {
   blade: 0.08,
   charge: 0.3,
 };
-const MUSIC_VOL = 0.18;
-const BPM = 128;
-/** Бас (мі-мінор пентатоніка) — 16 вісімок, 0 — пауза */
-const BASS = [40, 0, 40, 43, 0, 40, 45, 0, 38, 0, 38, 43, 0, 38, 47, 45];
-const LEAD = [64, 0, 67, 0, 69, 0, 67, 64, 62, 0, 64, 0, 67, 0, 0, 0, 64, 0, 67, 0, 71, 0, 69, 67, 69, 0, 67, 0, 64, 0, 0, 0];
-
-const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
+const MUSIC_VOL = 0.45;
+const FADE = 0.8;
 
 class Audio {
   private ctx: AudioContext | null = null;
@@ -38,11 +61,10 @@ class Audio {
   private userMuted = false;
   private portalMuted = false;
   private paused = false;
-  private musicOn = false;
-  private nextNote = 0;
-  private step = 0;
-  /** Напруга музики: 1 — бос (додається барабан щільніше) */
-  intensity = 0;
+  private want: Track | null = null;
+  private cur: { name: Track; src: AudioBufferSourceNode; g: GainNode } | null = null;
+  private bufs = new Map<string, Promise<AudioBuffer | null>>();
+  private sfx = new Map<string, AudioBuffer[]>();
 
   /** Створити контекст після першого жесту (вимога браузерів) */
   unlock(): void {
@@ -66,6 +88,8 @@ class Audio {
       const d = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.applyMute();
+      this.loadSfx();
+      if (this.want) this.startTrack(this.want);
     }
     if (this.ctx.state === 'suspended' && !this.paused) void this.ctx.resume();
   }
@@ -88,30 +112,82 @@ class Audio {
     if (this.master) this.master.gain.value = this.userMuted || this.portalMuted ? 0 : 1;
   }
 
-  music(on: boolean): void {
-    this.musicOn = on;
-    if (on && this.ctx) this.nextNote = this.ctx.currentTime + 0.1;
+  /** Яка музика має грати (null — тиша). Перемикання — плавний кросфейд. */
+  music(t: Track | null): void {
+    if (t === this.want) return;
+    this.want = t;
+    if (this.ctx) this.startTrack(t);
   }
 
-  /** Викликати щокадру: планує ноти музики трохи наперед */
-  tick(): void {
-    const c = this.ctx;
-    if (!c || !this.musicOn || this.paused) return;
-    const eighth = 60 / BPM / 2;
-    if (this.nextNote < c.currentTime) this.nextNote = c.currentTime + 0.05;
-    while (this.nextNote < c.currentTime + 0.2) {
-      const t = this.nextNote;
-      const s = this.step;
-      const b = BASS[s % 16];
-      if (b) this.note(midi(b), t, eighth * 0.9, 'triangle', 0.5, this.musicBus!);
-      if (s % 4 === 0) this.kick(t);
-      if (s % 2 === 1) this.hat(t, 0.08);
-      if (this.intensity > 0 && s % 8 === 4) this.snare(t);
-      const l = LEAD[s % 32];
-      if (l && (this.intensity > 0 || s % 64 >= 32)) this.note(midi(l), t, eighth * 0.8, 'square', 0.1, this.musicBus!);
-      this.nextNote += eighth;
-      this.step++;
+  private load(url: string): Promise<AudioBuffer | null> {
+    let p = this.bufs.get(url);
+    if (!p) {
+      const c = this.ctx!;
+      p = fetch(url)
+        .then((r) => r.arrayBuffer())
+        .then((b) => c.decodeAudioData(b))
+        .catch(() => null);
+      this.bufs.set(url, p);
     }
+    return p;
+  }
+
+  private startTrack(t: Track | null): void {
+    const c = this.ctx!;
+    const now = c.currentTime;
+    const old = this.cur;
+    if (old && old.name === t) return;
+    if (old) {
+      old.g.gain.cancelScheduledValues(now);
+      old.g.gain.setValueAtTime(old.g.gain.value, now);
+      old.g.gain.linearRampToValueAtTime(0, now + FADE);
+      old.src.stop(now + FADE + 0.05);
+      this.cur = null;
+    }
+    const url = t && MUSIC[`./assets/audio/music_${t}.mp3`];
+    if (!url) return;
+    void this.load(url).then((buf) => {
+      // Поки вантажилось, гра могла вже попросити інший трек
+      if (!buf || this.want !== t || this.cur) return;
+      const n = c.currentTime;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0, n);
+      g.gain.linearRampToValueAtTime(1, n + FADE);
+      src.connect(g).connect(this.musicBus!);
+      src.start(n);
+      this.cur = { name: t, src, g };
+    });
+  }
+
+  private loadSfx(): void {
+    for (const [path, url] of Object.entries(SFX_URL)) {
+      const name = path.slice(path.lastIndexOf('/') + 1, -4).replace(/_\d+$/, '');
+      void this.load(url).then((buf) => {
+        if (!buf) return;
+        const list = this.sfx.get(name) ?? [];
+        list.push(buf);
+        this.sfx.set(name, list);
+      });
+    }
+  }
+
+  /** Звук із файлу; false — файлу немає, грає синтез */
+  private file(name: string, now: number): boolean {
+    const list = this.sfx.get(name);
+    if (!list) return false;
+    const c = this.ctx!;
+    const src = c.createBufferSource();
+    src.buffer = list[Math.floor(Math.random() * list.length)];
+    // Монети вище й вище в серії, решта — трохи різна висота, щоб часті звуки не «стріляли» однаково
+    src.playbackRate.value = name === 'coin' ? Math.pow(2, this.coinCombo / 24) : NO_PITCH.has(name) ? 1 : 0.92 + Math.random() * 0.16;
+    const g = c.createGain();
+    g.gain.value = SFX_VOL[name] ?? 1;
+    src.connect(g).connect(this.sfxBus!);
+    src.start(now);
+    return true;
   }
 
   /** Звуки з лічильників гри за кадр */
@@ -130,6 +206,7 @@ class Audio {
     if (gap && now - (this.last[name] ?? -1) < gap) return;
     if (name === 'coin') this.coinCombo = now - (this.last.coin ?? -1) < 0.4 ? Math.min(12, this.coinCombo + 1) : 0;
     this.last[name] = now;
+    if (this.file(name, now)) return;
     const o = this.sfxBus!;
     switch (name) {
       case 'shoot':
@@ -303,16 +380,6 @@ class Audio {
     src.connect(f).connect(g).connect(out);
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.02);
-  }
-
-  private kick(t: number): void {
-    this.sweep(150, 45, t, 0.18, 'sine', 0.7, this.musicBus!);
-  }
-  private hat(t: number, vol: number): void {
-    this.noise(t, 0.04, vol, 7000, 'highpass', this.musicBus!);
-  }
-  private snare(t: number): void {
-    this.noise(t, 0.12, 0.3, 2500, 'bandpass', this.musicBus!);
   }
 }
 

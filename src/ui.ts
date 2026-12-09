@@ -6,9 +6,11 @@ import {
   fmt,
   GUN_IDS,
   gunAt,
+  GUNS,
   PERKS,
   RANK_COLORS,
   SHOP_IDS,
+  stageBosses,
   stageKind,
   stageWave,
   stageWorld,
@@ -26,6 +28,26 @@ import { buy, canBuy, evolving, meta, resetAll, save, squadPower, stagePower, up
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 const SHOP_ICON: Record<UpgId, string> = { gun: 'ico_dmg', fire: 'up_fire', squad: 'up_squad', coin: 'up_income' };
+/** Тесла б'є першого й стрибає ще 3 рази (game.ts: chain(first, dmg, 3 + mods.multi)) */
+const TESLA_HITS = 4;
+
+/** Чим пушка особлива — з її характеристик: [іконка, текст] */
+function gunTraits(g: GunId): [string, string][] {
+  const D = GUNS[g];
+  const n = (s: string, v: number) => s.replace('{n}', String(v));
+  const out: [string, string][] = [];
+  if (D.attack === 'rocket') out.push(['gun_bazooka', T.trait.rockets]);
+  if (D.attack === 'plasma') out.push(['gun_plasma', T.trait.plasma]);
+  if (D.attack === 'flame') out.push(['gun_flamer', T.trait.burn]);
+  if (D.attack === 'zap') out.push(['perk_storm', n(T.trait.chain, TESLA_HITS)]);
+  if (D.fireCd <= 0.35) out.push(['perk_rapid', T.trait.rapid]);
+  if (D.fireCd >= 1 && D.pellets === 1) out.push(['ico_dmg', T.trait.heavy]);
+  if (D.pellets > 1) out.push(['perk_multi', n(T.trait.pellets, D.pellets)]);
+  if (D.pierce > 0) out.push(['perk_pierce', n(T.trait.pierce, D.pierce)]);
+  if (D.splash > 0) out.push(['perk_boom', T.trait.splash]);
+  if (D.range >= 11) out.push(['perk_crit', T.trait.range]);
+  return out;
+}
 
 export interface UiActions {
   resume(): void;
@@ -123,19 +145,14 @@ export class Ui {
         </div>
         <div class="h-world">
           <img class="logo" src="${logoUrl}" alt="Blaster Squad" draggable="false">
-          <b class="h-title"></b>
           <div class="track"></div>
+          <div class="h-sub"><b class="h-wave"></b><span class="h-power"></span></div>
         </div>
         <span class="pill h-coins"><i class="coin"></i><b></b><em class="gain"></em></span>
       </div>
-      <div class="h-mid">
-        <div class="h-power"></div>
-        <div class="h-wave"></div>
-        <div class="tap">${ico('ico_tap')} ${T.tap}</div>
-      </div>
       <div class="h-bottom">
-        <div class="guns"></div>
-        <div class="cards"></div>
+        <div class="tap">${ico('ico_tap')} ${T.tap}</div>
+        <div class="cards"><span class="h-hint">${ico('ico_up')} ${T.weak}</span></div>
       </div>`;
     this.scr.pause.innerHTML = `
       <div class="panel">
@@ -203,15 +220,6 @@ export class Ui {
     }
     // Ширина картки залежить від екрана — після зміни розміру назви підганяються знову
     new ResizeObserver(() => box.querySelectorAll<HTMLElement>('.c-name').forEach(fitName)).observe(box);
-    // Лінійка зброї: відкриті — кольорові, поточна — підсвічена, наступні — силуети
-    const guns = home.querySelector('.guns')!;
-    for (const g of GUN_IDS) {
-      const u = el('div', 'gun');
-      u.dataset.g = g;
-      u.innerHTML = img(this.icons[g]);
-      u.title = `${T.gun[g][0]} — ${T.gun[g][1]}`;
-      guns.appendChild(u);
-    }
     this.refresh();
   }
 
@@ -231,29 +239,32 @@ export class Ui {
     home.querySelector('.h-coins b')!.textContent = fmt(save.coins);
     const world = stageWorld(save.stage);
     const wave = stageWave(save.stage);
-    home.querySelector('.h-title')!.innerHTML = `${ico(`world_${((world - 1) % 4) + 1}`)} ${T.world} ${world} · ${T.biome[(world - 1) % 4]}`;
-    const track = home.querySelector('.track')!;
-    track.innerHTML = '';
+    // Шлях світу одним рядком: значок світу, пройдені етапи, поточний — портрет ворога, останній — бос
+    const track = home.querySelector('.track') as HTMLElement;
+    const kinds = CFG.worlds[(world - 1) % 4];
+    track.innerHTML = `<i class="t-world">${ico(`world_${((world - 1) % 4) + 1}`)}</i>`;
+    track.title = `${T.world} ${world} · ${T.biome[(world - 1) % 4]}`;
     for (let i = 1; i <= CFG.wavesPerWorld; i++) {
-      const d = el('span', i < wave ? 'done' : i === wave ? 'now' : '');
-      if (i === CFG.wavesPerWorld) d.innerHTML = ico(`boss_${CFG.worlds[(world - 1) % 4][i - 1]}`);
-      else if (i < wave) d.innerHTML = ico('ico_check');
+      const boss = i === CFG.wavesPerWorld;
+      const d = el('span', `${i < wave ? 'done' : i === wave ? 'now' : ''}${boss ? ' boss' : ''}`);
+      if (i < wave) d.innerHTML = ico('ico_check');
+      else if (boss) d.innerHTML = ico(`boss_${stageBosses((world - 1) * CFG.wavesPerWorld + i)[0]}`);
+      else if (i === wave) d.innerHTML = ico(`en_${kinds[i - 1]}`);
       else d.textContent = String((world - 1) * CFG.wavesPerWorld + i);
       track.appendChild(d);
     }
     const kind = stageKind(save.stage);
     const last = wave === CFG.wavesPerWorld;
-    home.querySelector('.h-wave')!.innerHTML = `${T.stage} ${save.stage} · <span>${ico(`en_${kind}`)}${T.kind[kind]}</span>${
-      last ? `<em>${ico(`boss_${kind}`)}${T.finalBoss}: ${T.bossName[kind]}</em>` : ''
-    }`;
-    // Сила загону проти рекомендованої: видно, що прокачка робить сильнішим
+    home.querySelector('.h-wave')!.textContent = `${T.stage} ${save.stage} · ${last ? stageBosses(save.stage).map((b) => T.bossName[b]).join(' & ') : T.kind[kind]}`;
+    // Сила загону проти потрібної: видно, що прокачка робить сильнішим
     const pw = squadPower();
     const need = stagePower(save.stage);
     const ok = pw >= need;
     const pe = home.querySelector('.h-power') as HTMLElement;
     pe.className = `h-power ${ok ? 'ok' : pw >= need * 0.75 ? 'close' : 'weak'}`;
-    pe.innerHTML = `${ico('power')}<b>${fmt(pw)}</b><i>/ ${fmt(need)}</i><small>${ok ? T.ready : T.weak}</small>`;
+    pe.innerHTML = `${ico('power')}<b>${fmt(pw)}</b><i>/${fmt(need)}</i>`;
     pe.title = `${T.power} / ${T.recommended}`;
+    (home.querySelector('.h-hint') as HTMLElement).hidden = ok;
 
     const m = meta();
     home.querySelectorAll<HTMLElement>('.card').forEach((c) => {
@@ -287,7 +298,9 @@ export class Ui {
         up = `x${m.coin.toFixed(1)} → +${Math.round(UPG.coin.per * 100)}%`;
       }
       c.querySelector('.c-ico')!.innerHTML = face;
-      c.querySelector('.c-up')!.innerHTML = up;
+      // На картці лише еволюція пушки; цифри прокачки — у підказці
+      c.querySelector('.c-up')!.innerHTML = evo ? up : '';
+      c.title = `${c.querySelector('.c-name')!.textContent} · ${up.replace(/<[^>]+>/g, '').trim()}`;
       let pips = '';
       for (let k = 0; k < per; k++) pips += `<i class="${k < inTier ? 'on' : ''}"></i>`;
       const pe = c.querySelector('.c-pips') as HTMLElement;
@@ -298,11 +311,6 @@ export class Ui {
       c.classList.toggle('evo', evo);
       c.classList.toggle('can', canBuy(id));
       fitName(c.querySelector<HTMLElement>('.c-name')!);
-    });
-    const cur = gunAt(save.upg.gun).idx;
-    home.querySelectorAll<HTMLElement>('.gun').forEach((u, i) => {
-      u.classList.toggle('locked', i > cur);
-      u.classList.toggle('now', i === cur);
     });
   }
 
@@ -444,12 +452,17 @@ export class Ui {
   /** Пушка еволюціонувала: велика картинка, назва, що вміє */
   newGun(g: GunId, onClose: () => void): void {
     const s = this.scr.unlock;
+    // Плашки особливостей замінюють короткий опис — інакше «Швидка стрільба» й «Дуже швидка стрільба» поспіль
+    const traits = gunTraits(g);
     s.innerHTML = `
       <div class="panel unlock-p">
         <h2>${T.newGun}</h2>
         <div class="u-big">${img(this.icons[g], 'g-big')}</div>
         <b class="u-name">${T.gun[g][0]}</b>
-        <p>${T.gun[g][1]}</p>
+        ${traits.length ? '' : `<p>${T.gun[g][1]}</p>`}
+        <div class="u-traits">${traits
+          .map(([icon, text], i) => `<span style="animation-delay:${0.5 + i * 0.12}s">${ico(icon)}${text}</span>`)
+          .join('')}</div>
         <button class="btn big ok">${T.continue}</button>
       </div>`;
     s.querySelector('.ok')!.addEventListener('click', () => {

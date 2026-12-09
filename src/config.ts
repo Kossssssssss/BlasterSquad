@@ -193,6 +193,16 @@ export const CFG = {
     pool: { r: 2, dur: 4.5, dps: 8 },
     /** Поява боса: падає з неба */
     drop: { time: 1.5, dmg: 0.5 },
+    /** Віяло: куль у віялі, розкид (рад), залпів і пауза між ними */
+    fan: { n: 5, spread: 0.6, bursts: 3, every: 0.32 },
+    /** Нова: кілець поспіль і пауза між ними */
+    nova: { rings: 3, every: 0.45 },
+    /** Метеори з неба: скільки, час падіння, радіус, частка шкоди */
+    meteor: { n: 5, time: 1.4, r: 2, dmg: 0.7 },
+    /** Вир: скільки триває, швидкість затягування загону (лідер біжить 5.8) */
+    vortex: { time: 2.4, pull: 3.2 },
+    /** Підкоп: пірнає, сидить під землею (місце виходу позначене), радіус і частка шкоди виходу */
+    burrow: { sink: 0.45, wait: 0.95, r: 3.4, dmg: 0.9 },
   },
   /** Еліта: золота аура, міцніша, після смерті лишає скриню (монети + вміння). at — на якій секунді до боса */
   elite: { hp: 6, dmg: 1.5, scale: 1.45, coin: 8, at: [15] },
@@ -204,7 +214,7 @@ export const CFG = {
   /** Досвід за забіг: рівень → вибір 1 з 3 умінь (рідко: ~1–2 за хвилю) */
   xp: { base: 30, step: 25, growth: 0.2 },
   combo: { window: 2, marks: [25, 50, 100, 200, 400] },
-  limits: { units: 256, enemies: 800, bullets: 1500, eBullets: 300, coins: 600, hearts: 8, fx: 96, pickups: 4, warnings: 8 },
+  limits: { units: 256, enemies: 800, bullets: 1500, eBullets: 300, coins: 600, hearts: 8, fx: 96, pickups: 4, warnings: 16 },
 };
 
 /** Уміння за забіг (вибір 1 з 3 на новому рівні) — приємні, але не вирішальні */
@@ -233,6 +243,149 @@ export const POWERS: Record<PowerId, { icon: string; dur: number; color: number;
   shield: { icon: '🛡️', dur: 5, color: 0x5fb0ff, weight: 22 },
   gold: { icon: '💰', dur: 0, color: 0xffd23f, weight: 19 },
 };
+
+/**
+ * Боси. Перші 8 — «королі» звичайних ворогів (ід = тип ворога), далі 12 нових персонажів.
+ * Кожен етап 1–20 — свій бос (BOSS_ORDER); після 20-го коло повторюється, і часом виходять 2–3 боси разом.
+ */
+export type BossId =
+  | 'grunt'
+  | 'runner'
+  | 'splitter'
+  | 'bomber'
+  | 'brute'
+  | 'phantom'
+  | 'spitter'
+  | 'charger'
+  | 'twins'
+  | 'turtle'
+  | 'frost'
+  | 'baron'
+  | 'glacier'
+  | 'hydra'
+  | 'mammoth'
+  | 'bull'
+  | 'magma'
+  | 'witch'
+  | 'volcano'
+  | 'titan';
+/**
+ * Вміння боса (по черзі зі списку):
+ *  ring — кільце плювків; nova — три кільця поспіль; fan — віяло плювків у загін (тричі);
+ *  slam — удар по землі під загоном; stomp — тупіт довкола себе; meteor — дощ із неба на загін;
+ *  guard — підмога вилазить колом довкола загону; brood — підмога біля себе;
+ *  dash — ривок крізь загін; ram — таранить серією, потім оглушений;
+ *  leap — стрибок на загін; burrow — пірнає під землю й вистрибує під загоном;
+ *  rock / bomb / acid — закидає загін; spiral — кислотна спіраль; shell — панцир гасає;
+ *  vortex — затягує загін до себе, потім тупає.
+ */
+export type BossMove =
+  | 'ring'
+  | 'nova'
+  | 'fan'
+  | 'slam'
+  | 'stomp'
+  | 'meteor'
+  | 'guard'
+  | 'brood'
+  | 'dash'
+  | 'ram'
+  | 'leap'
+  | 'burrow'
+  | 'rock'
+  | 'bomb'
+  | 'acid'
+  | 'spiral'
+  | 'shell'
+  | 'vortex';
+/** Що в боса на голові/спині (окрема модель поверх тіла) */
+export type Gear = 'crown' | 'tiara' | 'horns' | 'spikes' | 'ice' | 'flame' | 'hat';
+export interface BossDef {
+  /** Тіло (модель ворога) і підмога за замовчуванням */
+  kind: EKind;
+  color: number;
+  gear: Gear;
+  moves: BossMove[];
+  /** Множники здоров'я, швидкості й розміру */
+  hp?: number;
+  speed?: number;
+  size?: number;
+  /** Кого кличе на підмогу (інакше — свій тип) */
+  minion?: EKind;
+  /** Слід під час ривка, калюжа після стрибка, колір метеорів */
+  trail?: 'fire' | 'acid' | 'slime';
+  pool?: 'fire' | 'acid' | 'slime';
+  rock?: number;
+  /** На половині здоров'я ділиться навпіл */
+  split?: boolean;
+  /** Частинки довкола (колір) */
+  aura?: number;
+}
+export const BOSSES: Record<BossId, BossDef> = {
+  // Галявина
+  grunt: { kind: 'grunt', color: 0x7a45b8, gear: 'crown', moves: ['ring', 'slam', 'guard'] },
+  runner: { kind: 'runner', color: 0xe0384f, gear: 'crown', moves: ['dash'], trail: 'fire', hp: 0.9 },
+  splitter: { kind: 'splitter', color: 0x2fb4e0, gear: 'crown', moves: ['leap'], pool: 'slime', minion: 'mini' },
+  bomber: { kind: 'bomber', color: 0xff7a1a, gear: 'crown', moves: ['bomb', 'bomb', 'brood'] },
+  brute: { kind: 'brute', color: 0x9a5a2a, gear: 'crown', moves: ['rock', 'stomp'] },
+  // Пустеля
+  phantom: { kind: 'runner', color: 0xe0b050, gear: 'horns', moves: ['burrow', 'fan', 'dash'], hp: 0.9, aura: 0xf0d890 },
+  spitter: { kind: 'spitter', color: 0xe04fc8, gear: 'crown', moves: ['spiral', 'acid'] },
+  charger: { kind: 'charger', color: 0x6a7fa8, gear: 'crown', moves: ['ram'] },
+  twins: { kind: 'splitter', color: 0xff7ab0, gear: 'tiara', moves: ['leap', 'fan'], pool: 'acid', minion: 'mini', split: true, hp: 1.1 },
+  turtle: { kind: 'turtle', color: 0x2a9a7a, gear: 'crown', moves: ['shell', 'ring'] },
+  // Тундра
+  frost: { kind: 'grunt', color: 0x7fd8ff, gear: 'ice', moves: ['nova', 'meteor', 'guard'], rock: 0xbfefff, aura: 0xe0f8ff },
+  baron: { kind: 'bomber', color: 0xe8f0ff, gear: 'hat', moves: ['meteor', 'brood', 'bomb'], rock: 0xffffff },
+  glacier: { kind: 'turtle', color: 0x9ad8f0, gear: 'ice', moves: ['shell', 'vortex', 'nova'], hp: 1.1, aura: 0xe0f8ff },
+  hydra: { kind: 'spitter', color: 0x4ac83a, gear: 'spikes', moves: ['fan', 'spiral', 'acid'], pool: 'acid' },
+  mammoth: { kind: 'charger', color: 0x8a6a4a, gear: 'horns', moves: ['ram', 'vortex', 'stomp'], hp: 1.1, size: 1.1 },
+  // Лава
+  bull: { kind: 'charger', color: 0xff5a1a, gear: 'flame', moves: ['ram', 'meteor'], trail: 'fire', aura: 0xff8a2a },
+  magma: { kind: 'splitter', color: 0xff8a2a, gear: 'flame', moves: ['leap', 'nova', 'meteor'], pool: 'fire', minion: 'mini', aura: 0xffb040 },
+  witch: { kind: 'spitter', color: 0xb03aff, gear: 'tiara', moves: ['vortex', 'spiral', 'burrow', 'fan'], aura: 0xd890ff },
+  volcano: { kind: 'bomber', color: 0x8a1a1a, gear: 'horns', moves: ['meteor', 'bomb', 'brood', 'nova'], rock: 0xff6a2a, aura: 0xff5020 },
+  titan: { kind: 'brute', color: 0x4a4a62, gear: 'spikes', moves: ['rock', 'vortex', 'stomp', 'meteor', 'guard', 'nova'], hp: 1.15, size: 1.15, minion: 'grunt', rock: 0xff6a2a, aura: 0xff5020 },
+};
+/** Бос кожного етапу 1–20 */
+export const BOSS_ORDER: BossId[] = [
+  'grunt', 'runner', 'splitter', 'bomber', 'brute',
+  'phantom', 'spitter', 'charger', 'twins', 'turtle',
+  'frost', 'baron', 'glacier', 'hydra', 'mammoth',
+  'bull', 'magma', 'witch', 'volcano', 'titan',
+];
+/** Скільки босів разом: 1, 2 чи 3 — здоров'я кожного (сумарно трохи більше за одного) */
+export const MULTI_HP = [1, 0.62, 0.46];
+
+/** Хеш етапу: стабільний «випадок» для складу босів */
+const hashStage = (s: number) => {
+  let h = Math.imul(s ^ 0x9e3779b9, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+
+/**
+ * Боси етапу. 1–20 — по одному, кожен свій. Далі коло повторюється з тим самим головним,
+ * але часом до нього приходять 1–2 інші: завжди на останньому етапі світу, і що далі — то частіше.
+ */
+export function stageBosses(stage: number): BossId[] {
+  const main = BOSS_ORDER[(stage - 1) % BOSS_ORDER.length];
+  const loop = Math.floor((stage - 1) / BOSS_ORDER.length);
+  if (loop === 0) return [main];
+  const h = hashStage(stage);
+  const fin = stageWave(stage) === CFG.wavesPerWorld;
+  let n = 1;
+  if (fin) n = loop >= 2 ? 3 : 2;
+  else if (h % 100 < Math.min(70, 25 + loop * 15)) n = loop >= 3 && h % 7 < 3 ? 3 : 2;
+  const out = [main];
+  let k = h >>> 8;
+  while (out.length < n) {
+    const b = BOSS_ORDER[k % BOSS_ORDER.length];
+    if (!out.includes(b)) out.push(b);
+    k += 7;
+  }
+  return out;
+}
 
 export const stageWorld = (stage: number) => Math.floor((stage - 1) / CFG.wavesPerWorld) + 1;
 export const stageWave = (stage: number) => ((stage - 1) % CFG.wavesPerWorld) + 1;

@@ -87,8 +87,12 @@ export class Hud {
     this.q('.wave-n').textContent = `${T.stage} ${g.stage}`;
     if (g.phase === 'boss' && boss) {
       box.classList.add('boss');
-      this.setSub(`${ico(`boss_${boss.kind}`)}${T.bossName[boss.kind]}`);
-      bar.style.width = `${Math.max(0, boss.hp / boss.maxHp) * 100}%`;
+      // Кілька босів — усі портрети й імена, смужка — їхнє спільне здоров'я
+      const bs = g.bosses;
+      const ids = [...new Set(bs.map((b) => b.bossId!))];
+      const many = bs.length > ids.length ? ` ×${bs.length}` : '';
+      this.setSub(`${ids.map((id) => ico(`boss_${id}`)).join('')}${ids.map((id) => T.bossName[id]).join(' & ')}${many}`);
+      bar.style.width = `${Math.max(0, g.bossFrac) * 100}%`;
     } else {
       box.classList.remove('boss');
       const won = g.phase === 'won' || g.phase === 'done';

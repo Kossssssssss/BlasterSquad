@@ -1,4 +1,4 @@
-import type { EKind, GunId, PerkId, PowerId, UpgId } from '../config';
+import type { BossId, EKind, GunId, PerkId, PowerId, UpgId } from '../config';
 
 /** Англійська — основна мова й запасна, вбудована в бандл. Решта мов перевіряються за типом Dict. */
 const en = {
@@ -44,6 +44,19 @@ const en = {
   weak: 'Upgrade your squad!',
   ready: 'Ready to fight!',
   newGun: 'NEW WEAPON!',
+  /** Особливості пушки на екрані нової зброї; {n} — число */
+  trait: {
+    rapid: 'Very fast fire',
+    heavy: 'Heavy hits',
+    pellets: '{n} pellets per shot',
+    pierce: 'Goes through ×{n}',
+    splash: 'Area blast',
+    burn: 'Sets enemies on fire',
+    chain: 'Chains to {n} enemies',
+    range: 'Long range',
+    rockets: 'Fires rockets',
+    plasma: 'Fires plasma',
+  },
   evolve: 'EVOLVE',
   nextGun: 'Next weapon',
   toNext: 'Upgrades left',
@@ -67,13 +80,24 @@ const en = {
     grunt: 'Grunt King',
     runner: 'Speed Demon',
     splitter: 'Mother Blob',
-    mini: 'Blob',
     brute: 'Mega Brute',
     spitter: 'Acid Queen',
     bomber: 'Boom Lord',
     charger: 'Rampage Rhino',
     turtle: 'Iron Shell',
-  } satisfies Record<EKind, string>,
+    phantom: 'Dune Phantom',
+    twins: 'Jelly Twins',
+    frost: 'Frost Tyrant',
+    baron: 'Avalanche Baron',
+    glacier: 'Glacier Shell',
+    hydra: 'Venom Hydra',
+    mammoth: 'Tusk Mammoth',
+    bull: 'Magma Bull',
+    magma: 'Lava Blob',
+    witch: 'Inferno Witch',
+    volcano: 'Volcano Lord',
+    titan: 'Doom Titan',
+  } satisfies Record<BossId, string>,
   biome: ['Green Meadow', 'Hot Desert', 'Frozen Tundra', 'Lava Land'],
   shop: {
     gun: 'Weapon',

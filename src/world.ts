@@ -543,8 +543,8 @@ export class World {
             if (Math.random() < 0.12) G.emit(x, 0.3 + Math.random(), z, rnd(0.2), 0.3, rnd(0.2), 2.5, 0.08, 0xfff27a);
             break;
           case 'desert':
-            // Пісок, що несе вітер, низько над землею
-            if (Math.random() < 0.4) S.emit(x - wx * 3, 0.1 + Math.random() * 0.4, z - wz * 3, wx * 2.5, 0.1, wz * 2.5, 1.4, 0.22 + Math.random() * 0.25, 0xf3e2b8, { grow: 1.5 });
+            // Пісок, що несе вітер, низько над землею: дрібний і в колір ґрунту, щоб не здавався білими плямами
+            if (Math.random() < 0.15) S.emit(x - wx * 3, 0.1 + Math.random() * 0.3, z - wz * 3, wx * 2.5, 0.1, wz * 2.5, 1.2, 0.08 + Math.random() * 0.08, 0xd2b37a, { grow: 0.6 });
             break;
           case 'snow':
             for (let j = 0; j < 2; j++) S.emit(cx + rnd(r), 7 + Math.random() * 3, cz + rnd(r), wx * 0.6 + rnd(0.3), -1.6 - Math.random(), wz * 0.6 + rnd(0.3), 5.5, 0.07 + Math.random() * 0.06, 0xffffff);

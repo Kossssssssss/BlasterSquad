@@ -1,5 +1,5 @@
 import './style.css';
-import { audio } from './audio';
+import { audio, type Track } from './audio';
 import { CFG, UPG } from './config';
 import { Game } from './game';
 import { Hud } from './hud';
@@ -18,6 +18,8 @@ const num = (k: string) => (DEV && params.has(k) ? Number(params.get(k)) : undef
 const debug = DEV && params.has('debug');
 
 /** home — головний екран з прокачкою; levelup — вибір уміння; dying — загін упав, кілька секунд до підсумку */
+const WORLD_MUSIC: Track[] = ['meadow', 'desert', 'tundra', 'lava'];
+
 type State = 'home' | 'play' | 'pause' | 'levelup' | 'dying' | 'revive' | 'result';
 
 async function boot() {
@@ -97,6 +99,13 @@ async function boot() {
     view.menu = s === 'home';
     hud.visible = s !== 'home';
     platform.gameplay(s === 'play' || s === 'levelup' || s === 'dying');
+    syncMusic();
+  }
+
+  /** Меню — своя музика, бій — трек світу, бос — окремий; після падіння загону — тиша під джингл */
+  function syncMusic() {
+    const fight = state === 'play' || state === 'levelup' || state === 'pause';
+    audio.music(state === 'home' ? 'menu' : fight ? (game.phase === 'boss' ? 'boss' : WORLD_MUSIC[game.biome]) : null);
   }
 
   async function startRun() {
@@ -109,7 +118,6 @@ async function boot() {
     ui.show(null);
     setState('play');
     audio.unlock();
-    audio.music(true);
   }
 
   function openLevelup() {
@@ -124,7 +132,6 @@ async function boot() {
 
   /** Загін упав: воскресіння за рекламу (раз за спробу) або підсумок */
   function onOver() {
-    audio.music(false);
     dyingT = 1.4;
     setState('dying');
   }
@@ -136,8 +143,7 @@ async function boot() {
       game.revive();
       ui.show(null);
       setState('play');
-      audio.music(true);
-      hud.flash();
+        hud.flash();
       return;
     }
     showResult(false);
@@ -154,7 +160,6 @@ async function boot() {
     if (won) world = stageCleared() === 'world';
     persist();
     setState('result');
-    audio.music(false);
     audio.play(won ? (world ? 'bossDown' : 'gate') : 'over');
     if (won) platform.happytime();
     ui.result({
@@ -195,14 +200,12 @@ async function boot() {
     if (state !== 'play') return;
     setState('pause');
     ui.show('pause');
-    audio.music(false);
   }
 
   function resume() {
     if (state !== 'pause') return;
     ui.show(null);
     setState('play');
-    audio.music(true);
   }
 
   /** Вийти з паузи на головний екран: зібрані монети лишаються, етап — той самий */
@@ -223,6 +226,8 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
   });
+  // Меню-музика заграє з першим жестом (до нього браузер не дає звуку)
+  syncMusic();
   platform.onAdPause((p) => {
     adPaused = p;
     audio.setPaused(p);
@@ -250,7 +255,7 @@ async function boot() {
       }
       game.events.length = 0;
       audio.consume(game.snd);
-      audio.intensity = game.phase === 'boss' ? 1 : 0;
+      syncMusic();
       hud.update(game, dt);
       if (state === 'play' && game.pendingLevels > 0) openLevelup();
       if (state === 'dying') {
@@ -265,7 +270,6 @@ async function boot() {
     } else if (state === 'home') game.formation(dt, 0, 0);
     view.sync(game, state === 'pause' || state === 'levelup' ? 0 : dt);
     view.render();
-    audio.tick();
   }
 
   // Для налагодження з консолі (лише dev): game() — стан, step(n, mx, mz) — прокрутити n кадрів вручну

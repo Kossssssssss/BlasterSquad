@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type GunId } from './config';
-import { deathStyle, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
-import { blade, chest, chevron, coin, crate, crown, heart, merge, monster, rocket, soldier, weapon, type CharGeo } from './models';
+import { BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type Gear, type GunId } from './config';
+import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
+import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, weapon, type CharGeo } from './models';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool } from './particles';
 import { Decals, World } from './world';
 
@@ -24,6 +24,21 @@ const BAR_ELITE = new THREE.Color(0xffc21a);
 /** mini малюється тим самим мешем, що й splitter */
 const MESH_KINDS: EKind[] = ['grunt', 'runner', 'splitter', 'brute', 'spitter', 'bomber', 'charger', 'turtle'];
 const meshKind = (k: EKind): EKind => (k === 'mini' ? 'splitter' : k);
+/** Куди на тілі ставити аксесуар боса: висота маківки, зсув уперед, розмір */
+const GEAR_AT: Record<EKind, [number, number, number]> = {
+  grunt: [0.98, 0, 1],
+  runner: [0.84, 0.05, 0.85],
+  splitter: [0.92, -0.05, 0.95],
+  mini: [0.92, -0.05, 0.95],
+  brute: [1.0, 0, 1],
+  spitter: [0.92, 0, 0.9],
+  bomber: [0.94, 0, 0.85],
+  charger: [0.84, 0.45, 0.8],
+  turtle: [0.78, 0, 1.15],
+};
+const GEARS: Gear[] = ['crown', 'tiara', 'horns', 'spikes', 'ice', 'flame', 'hat'];
+/** Скільки босів одночасно може бути на екрані (з поділом) */
+const MAX_BOSSES = 6;
 const RAINBOW = [0xff5a7a, 0xffd23f, 0x7cff6b, 0x4fd8ff, 0xb08cff];
 const N_PICK = 4;
 
@@ -88,8 +103,8 @@ const SHOT: Record<GunId, ShotLook> = {
   tesla: { len: 0, w: 0, halo: 0, shell: 0, flash: 0.5, smoke: 0 },
   plasma: { len: 0, w: 0, halo: 1.2, shell: 0, flash: 0.7, smoke: 0 },
 };
-const WARN_COL: Record<Warning['kind'], number> = { slam: 0xff2a2a, drop: 0xff2a2a, rock: 0xff6a2a, bomb: 0xff7a1a, acid: 0x7fe03a, lane: 0xff2a2a };
-const LOB_COL: Partial<Record<Warning['kind'], number>> = { rock: 0x8a6a4a, bomb: 0x2b2b33, acid: 0x9cff3a };
+const WARN_COL: Record<Warning['kind'], number> = { slam: 0xff2a2a, drop: 0xff2a2a, rock: 0xff6a2a, bomb: 0xff7a1a, acid: 0x7fe03a, meteor: 0xff4a1a, lane: 0xff2a2a };
+const LOB_COL: Partial<Record<Warning['kind'], number>> = { rock: 0x8a6a4a, bomb: 0x2b2b33, acid: 0x9cff3a, meteor: 0xff6a2a };
 const HAZ_COL: Record<Hazard['kind'], number> = { acid: 0x8cf03a, slime: 0x5ac8ff, fire: 0xff7a1a };
 const STEEL = new THREE.Color(0xa8b8c8);
 /** Колір розпеченої кулі — до нього тягнеться колір вогню з прокачки */
@@ -150,9 +165,10 @@ export class View {
   private hazMesh: THREE.InstancedMesh;
   private hazAlpha: THREE.InstancedBufferAttribute;
   private arrows: THREE.InstancedMesh;
-  private ring: THREE.Mesh;
-  private bossRing: THREE.Mesh;
-  private crown: THREE.Mesh;
+  private bossRings: THREE.InstancedMesh;
+  private gears = {} as Record<Gear, { mesh: THREE.InstancedMesh; n: number }>;
+  private m2 = new THREE.Matrix4();
+  private biomeNow = 0;
   private bubble: THREE.Mesh;
   /** Уламки (падають і відскакують), краплі слизу, сяйво (м'які плями), спалахи (additive), дим, кільця-хвилі */
   private debris: Particles;
@@ -211,8 +227,6 @@ export class View {
     for (const k of MESH_KINDS) this.foes[k] = this.charMesh(monster(k), CFG.limits.enemies, k === 'grunt');
     this.foes.mini = this.foes.splitter;
 
-    this.crown = new THREE.Mesh(crown(), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x553300 }));
-    this.scene.add(this.crown);
     const NB = CFG.limits.bullets;
     this.shots = this.instanced(new THREE.SphereGeometry(0.13, 8, 6).translate(0, 0.55, 0), new THREE.MeshBasicMaterial(), NB, true);
     // Трасер: голова кулі в (0,0,0), хвіст тягнеться назад
@@ -275,18 +289,16 @@ export class View {
       true,
     );
 
-    this.ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.55, 0.75, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.85 }),
+    this.bossRings = this.instanced(
+      new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2).translate(0, 0.04, 0),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.7, depthWrite: false }),
+      MAX_BOSSES,
+      true,
     );
-    this.ring.position.y = 0.03;
-    this.scene.add(this.ring);
-    this.bossRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.7, depthWrite: false }),
-    );
-    this.bossRing.position.y = 0.04;
-    this.scene.add(this.bossRing);
+    for (const k of GEARS) {
+      const glow = k === 'flame' ? 0x993300 : k === 'ice' ? 0x225566 : k === 'crown' ? 0x332200 : 0;
+      this.gears[k] = { mesh: this.instanced(gear(k), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: glow, flatShading: k === 'ice' }), MAX_BOSSES, false), n: 0 };
+    }
     this.bubble = new THREE.Mesh(
       new THREE.SphereGeometry(1, 24, 14),
       new THREE.MeshBasicMaterial({ color: 0x5fb0ff, transparent: true, opacity: 0.2, depthWrite: false }),
@@ -402,10 +414,12 @@ export class View {
   }
 
   sync(g: Game, dt: number): void {
-    const L = g.units[0];
+    // Центр загону (окремого ватажка немає)
+    const L = g.leader;
     this.t += dt;
     const t = this.t;
     this.world.setBiome(g.biome, this.scene, this.hemi);
+    this.biomeNow = g.biome;
     this.nShadow = 0;
     this.nBar = 0;
     const frozen = g.buffs.freeze > 0;
@@ -441,21 +455,15 @@ export class View {
       if (!this.menu) g.viewRadius = Math.hypot(halfH * Math.max(1, this.camera.aspect), halfH) + 2;
       this.camera.updateMatrixWorld();
       this.right.setFromMatrixColumn(this.camera.matrixWorld, 0);
-      this.ring.position.x = L.x;
-      this.ring.position.z = L.z;
-      this.ring.scale.setScalar(1.15 + Math.sin(t * 4) * 0.04);
-      (this.ring.material as THREE.MeshBasicMaterial).color.set(rage ? 0xff4a3a : 0xffe14a);
       this.world.update(dt, t, L.x, L.z, Math.max(14, g.viewRadius));
     }
-    this.ring.visible = !!L;
 
     // --- бійці: перевалюються з ноги на ногу, дивляться на ціль, віддача від пострілу
     for (const k of GUN_IDS) this.squads[k].n = 0;
     const uniform = RANK_COLORS[Math.min(g.rank, RANK_COLORS.length - 1)];
     const sq = this.squads[g.gun];
-    g.units.forEach((u, i) => {
-      const leader = i === 0;
-      let s = leader ? 1.15 : 1;
+    g.units.forEach((u) => {
+      let s = 1;
       if (u.pop > 0) s *= 1 + Math.sin((u.pop / 0.35) * Math.PI) * 0.45;
       const ph = t * 12 + u.seed;
       const bob = g.moving ? Math.abs(Math.sin(ph)) * 0.1 * s : 0;
@@ -471,15 +479,9 @@ export class View {
       this.place(sq, x, bob, z, u.face, tilt, s, s * squash, this.c, -kick * 0.8);
       if (u.hp < u.maxHp && !this.menu) {
         const f = Math.max(0, u.hp / u.maxHp);
-        this.bar(u.x, 1.8 * s + (leader ? 0.3 : 0), u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
-      }
-      if (leader) {
-        this.crown.position.set(x, bob + 1.27 * s, z);
-        this.crown.rotation.set(0, u.face, tilt);
-        this.crown.scale.setScalar(s);
+        this.bar(u.x, 1.8 * s, u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
       }
     });
-    this.crown.visible = !!L;
     for (const k of GUN_IDS) {
       this.finish(this.squads[k].tinted, this.squads[k].n);
       this.finish(this.squads[k].fixed, this.squads[k].n);
@@ -487,7 +489,8 @@ export class View {
 
     // --- вороги
     for (const k of MESH_KINDS) this.foes[k].n = 0;
-    let boss = null as Enemy | null;
+    let nBoss = 0;
+    for (const k of GEARS) this.gears[k].n = 0;
     let nElite = 0;
     for (const e of g.enemies) {
       if (!e.alive) {
@@ -504,10 +507,9 @@ export class View {
       let lean = 0;
       let tilt = frozen ? 0 : Math.sin(t * 7 + e.seed) * 0.12;
       let ox = 0;
-      this.c.set(CFG.enemy[e.kind].color);
+      this.c.set(foeColor(e));
       if (e.boss) {
         this.c.lerp(RED, (1 - e.hp / e.maxHp) * 0.5);
-        boss = e;
         this.bossLook(e, t, live);
         switch (e.act) {
           case 'windup':
@@ -534,7 +536,21 @@ export class View {
             lean = -0.35;
             break;
           case 'spiral':
+          case 'nova':
             face = t * 9;
+            break;
+          case 'vortex':
+            face = t * 14;
+            sx = 1.1;
+            sy = 0.92;
+            break;
+          case 'fan':
+            lean = -0.2;
+            break;
+          case 'sink':
+          case 'under':
+          case 'rise':
+            ox = Math.sin(t * 50) * 0.1;
             break;
           case 'shell':
             sy = 0.7;
@@ -588,9 +604,17 @@ export class View {
         sx *= 1 + k * 0.12;
         sy *= 1 - k * 0.1;
       }
-      const shadow = 1 / (1 + e.y * 0.08);
+      const shadow = e.y < 0 ? 0 : 1 / (1 + e.y * 0.08);
       this.place(this.foes[meshKind(e.kind)], e.x + ox, e.y, e.z, face, tilt, s * wob * sx, (s / wob) * sy, this.c, lean, shadow);
-      if (e.hp < e.maxHp || e.boss || e.elite) {
+      if (e.bossId && nBoss < MAX_BOSSES) {
+        this.bossGear(e, e.x + ox, face, tilt, s * wob * sx, (s / wob) * sy, lean, t);
+        const r = e.scale * 0.75 * (1 + Math.sin(t * 6 + e.seed) * 0.05);
+        this.m.makeScale(r, 1, r).setPosition(e.x, 0, e.z);
+        this.bossRings.setMatrixAt(nBoss, this.m);
+        const col = e.act === 'stun' ? 0xffe14a : e.act === 'shell' ? 0x9ab8d8 : e.act === 'vortex' ? 0xb08cff : 0xff2a2a;
+        this.bossRings.setColorAt(nBoss++, this.c2.set(e.y < -0.5 || e.y > 1 ? 0x000000 : col));
+      }
+      if ((e.hp < e.maxHp || e.boss || e.elite) && e.y > -0.5) {
         const w = e.boss ? e.scale * 0.9 : Math.max(1, e.scale);
         this.bar(e.x, e.y + e.scale * 1.45 + 0.15, e.z, w, Math.max(0, e.hp / e.maxHp), this.c.copy(e.boss ? BAR_BOSS : e.elite ? BAR_ELITE : BAR_FOE));
       }
@@ -600,13 +624,8 @@ export class View {
       this.finish(this.foes[k].fixed, this.foes[k].n);
     }
     this.finish(this.eliteRings, nElite);
-    this.bossRing.visible = !!boss && boss.y < 1;
-    if (boss) {
-      this.bossRing.position.x = boss.x;
-      this.bossRing.position.z = boss.z;
-      this.bossRing.scale.setScalar(boss.scale * 0.75 * (1 + Math.sin(t * 6) * 0.05));
-      (this.bossRing.material as THREE.MeshBasicMaterial).color.set(boss.act === 'stun' ? 0xffe14a : boss.act === 'shell' ? 0x9ab8d8 : 0xff2a2a);
-    }
+    this.finish(this.bossRings, nBoss);
+    for (const k of GEARS) this.finish(this.gears[k].mesh, this.gears[k].n);
     this.finish(this.shadows, this.nShadow);
     this.finish(this.barBg, this.nBar);
     this.finish(this.barFill, this.nBar);
@@ -837,13 +856,47 @@ export class View {
     this.finish(this.halos, nh);
   }
 
+  /** Аксесуар боса — та сама поза, що й тіло, плюс зсув на маківку */
+  private bossGear(e: Enemy, x: number, face: number, tilt: number, sx: number, sy: number, lean: number, t: number): void {
+    const k = BOSSES[e.bossId!].gear;
+    const G = this.gears[k];
+    const [ay, az, gs] = GEAR_AT[e.kind];
+    this.e.set(lean, face, tilt, 'YXZ');
+    this.q.setFromEuler(this.e);
+    this.m.compose(this.p.set(x, e.y, e.z), this.q, this.s.set(sx, sy, sx));
+    const fl = k === 'flame' ? 1 + Math.sin(t * 18 + e.seed) * 0.15 : 1;
+    this.m2.makeScale(gs, gs * fl, gs).setPosition(0, ay, az);
+    this.m.multiply(this.m2);
+    G.mesh.setMatrixAt(G.n++, this.m);
+  }
+
   /** Вигляд боса: лють парує, оглушений — зірочки над головою, у панцирі — іскри, у ривку — пил і «тіні» */
   private bossLook(e: Enemy, t: number, live: boolean): void {
     if (!live) return;
     const top = e.y + e.scale * 1.25;
     if (e.enraged && Math.random() < 0.3)
       this.glow.emit(e.x + (Math.random() - 0.5) * e.scale, top * 0.8, e.z + (Math.random() - 0.5) * e.scale, 0, 2, 0, 0.5, 0.25, 0xff3a2a, { grow: 1.5 });
+    // Своя аура: іскри, сніжинки, пісок
+    const aura = BOSSES[e.bossId!].aura;
+    if (aura && e.y > -0.5 && Math.random() < 0.35) {
+      const a = Math.random() * Math.PI * 2;
+      const r = e.scale * 0.6;
+      this.glow.emit(e.x + Math.cos(a) * r, e.y + Math.random() * top * 0.7, e.z + Math.sin(a) * r, 0, 1.2, 0, 0.7, 0.14, aura, { grow: 0.6 });
+    }
     switch (e.act) {
+      case 'vortex':
+        // Вихор затягує: частинки летять до боса по спіралі
+        for (let i = 0; i < 2; i++) {
+          const a = t * 3 + Math.random() * Math.PI * 2;
+          const r = e.scale * 0.5 + 6 + Math.random() * 3;
+          this.smoke.emit(e.x + Math.cos(a) * r, 0.3, e.z + Math.sin(a) * r, -Math.cos(a) * r * 1.2 + Math.sin(a) * 4, 0.3, -Math.sin(a) * r * 1.2 - Math.cos(a) * 4, 0.7, 0.3, 0xd8c8ff, { grow: 0.5 });
+        }
+        break;
+      case 'sink':
+      case 'under':
+      case 'rise':
+        this.smoke.emit(e.x + (Math.random() - 0.5) * e.scale, 0.15, e.z + (Math.random() - 0.5) * e.scale, 0, 1.2, 0, 0.6, 0.4, this.dustColor(this.biomeNow), { grow: 2 });
+        break;
       case 'stun':
         for (let i = 0; i < 4; i++) {
           const a = t * 5 + (i / 4) * Math.PI * 2;
@@ -851,7 +904,7 @@ export class View {
         }
         break;
       case 'dash':
-        this.glow.emit(e.x, e.scale * 0.5, e.z, 0, 0, 0, 0.25, e.scale * 0.45, CFG.enemy[e.kind].color);
+        this.glow.emit(e.x, e.scale * 0.5, e.z, 0, 0, 0, 0.25, e.scale * 0.45, foeColor(e));
         this.smoke.emit(e.x + (Math.random() - 0.5) * e.scale, 0.2, e.z + (Math.random() - 0.5) * e.scale, 0, 1, 0, 0.6, 0.4, 0xd8c8b0, { grow: 2 });
         break;
       case 'windup':
@@ -875,7 +928,7 @@ export class View {
   private dying(e: Enemy, L: { x: number; z: number } | undefined, t: number, live: boolean): void {
     const st = deathStyle(e);
     const k = Math.min(1, 1 - Math.max(0, e.deathT) / e.dieMax);
-    const base = CFG.enemy[e.kind].color;
+    const base = foeColor(e);
     let s = e.scale;
     let sx = 1;
     let sy = 1;
@@ -1055,15 +1108,19 @@ export class View {
         const H = 3 + d * 0.25;
         const ox = w.fx + (w.x - w.fx) * k;
         const oz = w.fz + (w.z - w.fz) * k;
-        const oy = 1.5 * (1 - k) + 4 * H * k * (1 - k) + 0.3;
+        // Метеор падає з неба майже прямовисно, решта летить дугою з рук боса
+        const oy = w.kind === 'meteor' ? 18 * (1 - k) + 0.4 : 1.5 * (1 - k) + 4 * H * k * (1 - k) + 0.3;
         this.e.set(t * 6, t * 4, 0);
         this.q.setFromEuler(this.e);
-        const sc = w.kind === 'rock' ? 1.4 : 1.1;
+        const sc = w.kind === 'rock' || w.kind === 'meteor' ? 1.4 : 1.1;
         this.m.compose(this.p.set(ox, oy, oz), this.q, this.s.set(sc, sc, sc));
         this.lobMesh.setMatrixAt(no, this.m);
-        this.lobMesh.setColorAt(no++, this.c.set(lob));
+        this.lobMesh.setColorAt(no++, this.c.set(w.col ?? lob));
         if (live) {
-          if (w.kind === 'bomb') this.add.emit(ox, oy + 0.45, oz, 0, 0.5, 0, 0.12, 0.18, 0xffd23f);
+          if (w.kind === 'meteor') {
+            this.glow.emit(ox, oy, oz, 0, 1, 0, 0.45, 0.45, w.col ?? lob, { grow: 1 });
+            if (Math.random() < 0.5) this.smoke.emit(ox, oy + 0.3, oz, 0, 0.5, 0, 0.6, 0.35, 0x8a8080, { grow: 1.5 });
+          } else if (w.kind === 'bomb') this.add.emit(ox, oy + 0.45, oz, 0, 0.5, 0, 0.12, 0.18, 0xffd23f);
           else if (w.kind === 'acid') this.glow.emit(ox, oy, oz, 0, -1, 0, 0.4, 0.18, 0x9cff3a);
           else if (Math.random() < 0.4) this.smoke.emit(ox, oy, oz, 0, 0, 0, 0.4, 0.2, 0xb8a890, { grow: 1 });
         }

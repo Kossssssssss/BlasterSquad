@@ -1,4 +1,4 @@
-import { CFG, COIN_COLORS, FIRE_COLORS, GUN_IDS, GUNS, PERKS, POWERS, stageKind, stageWave, stageWorld, type EKind, type GunId, type PerkId, type PowerId } from './config';
+import { BOSSES, CFG, COIN_COLORS, FIRE_COLORS, GUN_IDS, GUNS, MULTI_HP, PERKS, POWERS, stageBosses, stageKind, stageWave, stageWorld, type BossId, type BossMove, type EKind, type GunId, type PerkId, type PowerId } from './config';
 import { Grid } from './grid';
 import { T } from './i18n';
 import type { Meta } from './save';
@@ -28,6 +28,11 @@ export interface Enemy {
   z: number;
   kind: EKind;
   boss: boolean;
+  /** Який це бос (null — звичайний ворог); поточне вміння; частка нагороди; вже поділився */
+  bossId: BossId | null;
+  move: BossMove | null;
+  share: number;
+  halved: boolean;
   elite: boolean;
   hp: number;
   maxHp: number;
@@ -85,7 +90,26 @@ export interface Enemy {
   poof: boolean;
 }
 
-export type BossAct = 'idle' | 'intro' | 'windup' | 'dash' | 'crouch' | 'leap' | 'throw' | 'spiral' | 'shell' | 'stun';
+export type BossAct =
+  | 'idle'
+  | 'intro'
+  | 'windup'
+  | 'dash'
+  | 'crouch'
+  | 'leap'
+  | 'throw'
+  | 'spiral'
+  | 'shell'
+  | 'stun'
+  | 'fan'
+  | 'nova'
+  | 'vortex'
+  | 'sink'
+  | 'under'
+  | 'rise';
+
+/** Колір ворога: у боса — свій */
+export const foeColor = (e: Enemy): number => (e.bossId ? BOSSES[e.bossId].color : CFG.enemy[e.kind].color);
 export type Cause = 'hit' | 'fire' | 'zap' | 'blast';
 
 /** Як помирає ворог: кожен тип по-своєму, а вогонь, блискавка й вибух — по-особливому */
@@ -200,8 +224,10 @@ export interface Warning {
   t: number;
   dur: number;
   dmg: number;
-  /** slam — удар; rock/bomb/acid — летить з (fx, fz) дугою; drop — бос падає; lane — смуга ривка (без шкоди) */
-  kind: 'slam' | 'rock' | 'bomb' | 'acid' | 'drop' | 'lane';
+  /** slam — удар; rock/bomb/acid — летить з (fx, fz) дугою; meteor — падає з неба; drop — бос падає; lane — смуга ривка (без шкоди) */
+  kind: 'slam' | 'rock' | 'bomb' | 'acid' | 'meteor' | 'drop' | 'lane';
+  /** Колір снаряда (метеори) */
+  col?: number;
   fx?: number;
   fz?: number;
   /** Смуга: кут і довжина */
@@ -289,6 +315,8 @@ export type GameEvent =
 
 type Buff = 'freeze' | 'rage' | 'shield';
 
+type Pt = { x: number; z: number };
+
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const CRIT = 2.5;
@@ -349,6 +377,8 @@ export class Game {
   /** won — бос упав, монети злітаються; done — подію перемоги вже віддано */
   phase: 'wave' | 'boss' | 'won' | 'done' | 'over' = 'wave';
   private prevPhase: 'wave' | 'boss' = 'wave';
+  /** Сумарне здоров'я босів етапу на старті */
+  private bossMax = 0;
   private winT = 0;
   kills = 0;
   /** Монет зібрано за спробу */
@@ -376,12 +406,12 @@ export class Game {
   star = 0;
   /** Радіус видимої області — задає view, вороги з'являються за ним */
   viewRadius = 20;
-  /** Радіус строю навколо ватажка */
+  /** Радіус строю навколо центру загону */
   squadR = 1;
   events: GameEvent[] = [];
   /** Лічильники звуків за кадр (audio сам обмежує частоту) */
   snd = { shoot: 0, rocket: 0, hit: 0, die: 0, coin: 0, boom: 0, hurt: 0, spit: 0, snipe: 0, flame: 0, zap: 0, blade: 0, charge: 0 };
-  /** Чи рухається ватажок (для анімації ходи) і куди */
+  /** Чи рухається загін (для анімації ходи) і куди */
   moving = false;
   moveAngle = Math.PI;
 
@@ -402,7 +432,9 @@ export class Game {
   private stormT = 2;
   private metaSquad = 0;
   private maxScale = 1;
-  /** Остання позиція ватажка (для воскресіння) */
+  /** Центр загону, яким керує гравець */
+  private ctr = { x: 0, z: 0 };
+  /** Остання позиція загону (для воскресіння) */
   private lx = 0;
   private lz = 0;
   private eGrid = new Grid<Enemy>(2);
@@ -433,12 +465,14 @@ export class Game {
     this.prefill();
   }
 
-  /** Ватажок і стартовий загін з прокачки «Загін» */
+  /** Стартовий загін з прокачки «Загін» — навколо центру, без окремого ватажка */
   private spawnSquad(x: number, z: number): void {
-    this.addUnit(x, z);
-    for (let i = 1; i < CFG.soldier.start + this.metaSquad; i++) {
+    this.ctr.x = this.lx = x;
+    this.ctr.z = this.lz = z;
+    for (let i = 0; i < CFG.soldier.start + this.metaSquad; i++) {
       const a = i * GOLDEN;
-      this.addUnit(x + Math.cos(a) * Math.sqrt(i), z + Math.sin(a) * Math.sqrt(i));
+      const r = CFG.slotSpacing * Math.sqrt(i + 0.5);
+      this.addUnit(x + Math.cos(a) * r, z + Math.sin(a) * r);
     }
   }
 
@@ -460,8 +494,10 @@ export class Game {
     return this.wave >= CFG.wavesPerWorld;
   }
 
-  get leader(): Unit {
-    return this.units[0];
+  /** Центр загону: ним керує гравець, бійці тримають стрій навколо (окремого ватажка немає) */
+  get leader(): Pt {
+    // Як і раніше units[0]: без бійців — undefined (місця, де це можливо, перевіряють `if (!L)`)
+    return (this.units.length ? this.ctr : undefined) as Pt;
   }
 
   /** Номер місцевості (0..3): кожен світ — своя */
@@ -477,6 +513,23 @@ export class Game {
   get boss(): Enemy | null {
     for (const e of this.enemies) if (e.boss && e.alive) return e;
     return null;
+  }
+
+  /** Живі боси */
+  get bosses(): Enemy[] {
+    return this.enemies.filter((e) => e.boss && e.alive);
+  }
+
+  /** Боси етапу (1–3) */
+  get bossIds(): BossId[] {
+    return stageBosses(this.stage);
+  }
+
+  /** Скільки здоров'я лишилось у всіх босів разом (0..1) */
+  get bossFrac(): number {
+    let hp = 0;
+    for (const e of this.enemies) if (e.boss && e.alive) hp += Math.max(0, e.hp);
+    return this.bossMax > 0 ? hp / this.bossMax : 0;
   }
 
   /** Урон бійця за секунду (без бонусів ящиків) — від нього б'ють леза й гроза */
@@ -507,7 +560,7 @@ export class Game {
 
   addUnit(x?: number, z?: number): Unit | null {
     if (this.units.length >= CFG.limits.units) return null;
-    const L = this.units[0];
+    const L = this.leader;
     const u: Unit = {
       x: x ?? (L ? L.x + rnd(-1.5, 1.5) : 0),
       z: z ?? (L ? L.z + rnd(-1.5, 1.5) : 0),
@@ -517,7 +570,7 @@ export class Game {
       pop: 0.35,
       flash: 0,
       seed: Math.random() * 100,
-      face: L?.face ?? 0,
+      face: this.units[0]?.face ?? this.moveAngle,
       aim: 0,
       aimT: 0,
       shotT: 1,
@@ -656,7 +709,7 @@ export class Game {
     }
   }
 
-  /** Рух ватажка й стрій загону (і на головному екрані, без бою) */
+  /** Рух центру загону й стрій навколо нього (і на головному екрані, без бою) */
   formation(dt: number, mx: number, mz: number): void {
     const L = this.leader;
     if (!L) return;
@@ -674,12 +727,12 @@ export class Game {
       }
     }
 
-    // --- стрій: слоти — спіраль соняшника
+    // --- стрій: слоти — спіраль соняшника навколо центру, кожен боєць іде до свого
     const fs = CFG.followSpeed * this.mods.speed;
     let r = 0;
-    for (let i = 1; i < this.units.length; i++) {
+    for (let i = 0; i < this.units.length; i++) {
       const u = this.units[i];
-      r = CFG.slotSpacing * Math.sqrt(i + 1);
+      r = CFG.slotSpacing * Math.sqrt(i + 0.5);
       const a = i * GOLDEN;
       const dx = L.x + Math.cos(a) * r - u.x;
       const dz = L.z + Math.sin(a) * r - u.z;
@@ -712,7 +765,7 @@ export class Game {
   }
 
   private updateEnemies(dt: number): void {
-    const L = this.units[0];
+    const L = this.leader;
     const frozen = this.buffs.freeze > 0;
     for (const e of this.enemies) {
       e.flash = Math.max(0, e.flash - dt);
@@ -795,7 +848,7 @@ export class Game {
       } else if (e.kind === 'charger' && !e.boss) {
         this.chargerMove(e, dx, dz, dist, dt, slow);
       } else {
-        // Плювака тримається на відстані, решта йде на ватажка
+        // Плювака тримається на відстані, решта йде на загін
         const keep = e.kind === 'spitter' && dist < this.squadR + CFG.spit.range - 1;
         if (!keep) {
           e.x += (dx / dist) * e.speed * slow * dt;
@@ -893,7 +946,7 @@ export class Game {
     if (e.actT > 0) return;
     e.y = 0;
     e.act = 'idle';
-    e.moveT = 2.2;
+    e.moveT = Math.max(e.moveT, 2.2);
     // Удар об землю: дрібноту розкидає
     const R = e.scale * 0.8 + 3;
     for (const o of this.enemies) {
@@ -909,7 +962,7 @@ export class Game {
     this.shake = Math.max(this.shake, 0.7);
     this.hitStop = 0.08;
     this.punch = 1;
-    this.vfxAdd({ k: 'land', x: e.x, z: e.z, r: R, color: CFG.enemy[e.kind].color });
+    this.vfxAdd({ k: 'land', x: e.x, z: e.z, r: R, color: foeColor(e) });
   }
 
   /**
@@ -934,7 +987,8 @@ export class Game {
       this.sfx('boss');
       this.shake = 0.5;
       this.hitStop = 0.12;
-      this.vfxAdd({ k: 'enrage', x: e.x, z: e.z, r: e.scale, color: CFG.enemy[e.kind].color });
+      this.vfxAdd({ k: 'enrage', x: e.x, z: e.z, r: e.scale, color: foeColor(e) });
+      if (e.bossId && BOSSES[e.bossId].split && !e.halved) this.splitBoss(e);
     }
     e.actT -= dt;
     switch (e.act) {
@@ -953,28 +1007,28 @@ export class Game {
           const d = Math.hypot(e.tx - e.x, e.tz - e.z) || 1;
           e.dx = (e.tx - e.x) / d;
           e.dz = (e.tz - e.z) / d;
-          e.actT = d / (M.dash.speed * (e.kind === 'charger' ? 0.85 : 1));
+          e.actT = d / (M.dash.speed * (e.move === 'ram' ? 0.85 : 1));
           this.snd.charge++;
           this.shake = Math.max(this.shake, 0.2);
         }
         return true;
       case 'dash': {
-        const sp = M.dash.speed * (e.kind === 'charger' ? 0.85 : 1);
+        const sp = M.dash.speed * (e.move === 'ram' ? 0.85 : 1);
         e.x = clamp(e.x + e.dx * sp * dt, -CFG.bound, CFG.bound);
         e.z = clamp(e.z + e.dz * sp * dt, -CFG.bound, CFG.bound);
         this.contact(e, M.dash.dmg, 0.4);
-        // Демон лишає вогняний слід
-        if (e.kind === 'runner' && Math.floor(e.actT / 0.09) !== Math.floor((e.actT + dt) / 0.09)) this.addHazard(e.x, e.z, 'fire', 1.1, 2.6);
+        // Демон і магмовий бик лишають вогняний слід
+        const trail = BOSSES[e.bossId!].trail;
+        if (trail && Math.floor(e.actT / 0.09) !== Math.floor((e.actT + dt) / 0.09)) this.addHazard(e.x, e.z, trail, 1.1, 2.6);
         if (e.actT <= 0) {
-          e.step++;
           // У люті — серія ривків
-          const chain = e.enraged ? (e.kind === 'charger' ? 3 : 2) : 1;
+          const chain = e.enraged ? (e.move === 'ram' ? 3 : 2) : 1;
           e.combo++;
           this.vfxAdd({ k: 'slam', x: e.x, z: e.z, r: e.scale });
           if (e.combo < chain) this.bossDash(e, 0.45);
           else {
             e.combo = 0;
-            if (e.kind === 'charger') this.bossStun(e, M.stun);
+            if (e.move === 'ram') this.bossStun(e, M.stun);
             else e.act = 'idle';
           }
         }
@@ -1020,7 +1074,7 @@ export class Game {
         return true;
       }
       case 'shell': {
-        // Гасає панцирем: повільно доводиться на ватажка, відбивається від меж
+        // Гасає панцирем: повільно доводиться на загін, відбивається від меж
         const want = Math.atan2(L.x - e.x, L.z - e.z);
         let cur = Math.atan2(e.dx, e.dz);
         let d = want - cur;
@@ -1043,72 +1097,215 @@ export class Game {
       case 'stun':
         if (e.actT <= 0) e.act = 'idle';
         return true;
+      case 'fan': {
+        // Залпи віялом у загін
+        const F = M.fan;
+        if (e.actT <= 0) {
+          const n = F.n + (e.enraged ? 2 : 0);
+          const a = Math.atan2(L.x - e.x, L.z - e.z);
+          for (let k = 0; k < n; k++) this.spit(e, a + (k / (n - 1) - 0.5) * F.spread * 2);
+          this.snd.spit++;
+          e.combo++;
+          e.actT = F.every;
+          if (e.combo >= F.bursts) {
+            e.combo = 0;
+            e.act = 'idle';
+          }
+        }
+        return true;
+      }
+      case 'nova':
+        if (e.actT <= 0) {
+          this.ringVolley(e, e.combo * 0.21);
+          e.combo++;
+          e.actT = M.nova.every;
+          if (e.combo >= M.nova.rings + (e.enraged ? 1 : 0)) {
+            e.combo = 0;
+            e.act = 'idle';
+          }
+        }
+        return true;
+      case 'vortex': {
+        // Затягує загін до себе; наприкінці — тупіт
+        const dx = e.x - L.x;
+        const dz = e.z - L.z;
+        const d = Math.hypot(dx, dz) || 1;
+        if (d > e.scale * 0.5 + 1.5) {
+          const pull = M.vortex.pull * (e.enraged ? 1.2 : 1) * dt;
+          L.x = clamp(L.x + (dx / d) * pull, -CFG.bound, CFG.bound);
+          L.z = clamp(L.z + (dz / d) * pull, -CFG.bound, CFG.bound);
+        }
+        if (e.actT <= 0) {
+          e.act = 'idle';
+          this.slamAt(e.x, e.z, e.scale * 0.5 + 3.6, e.enraged ? 'fire' : undefined);
+        }
+        return true;
+      }
+      case 'sink':
+        e.y = -e.scale * 1.4 * Math.min(1, 1 - e.actT / M.burrow.sink);
+        if (e.actT <= 0) {
+          // Під землею: пересувається під загін, місце виходу позначене
+          e.act = 'under';
+          e.actT = M.burrow.wait * (e.enraged ? 0.8 : 1);
+          e.x = clamp(L.x, -CFG.bound, CFG.bound);
+          e.z = clamp(L.z, -CFG.bound, CFG.bound);
+          this.pushWarning({ x: e.x, z: e.z, r: M.burrow.r + (e.enraged ? 0.6 : 0), dur: e.actT, dmg: CFG.boss.slamDmg * this.dmgMul * M.burrow.dmg, kind: 'slam' });
+          this.sfx('warn');
+        }
+        return true;
+      case 'under':
+        if (e.actT <= 0) {
+          e.act = 'rise';
+          e.actT = 0.3;
+          this.vfxAdd({ k: 'land', x: e.x, z: e.z, r: M.burrow.r, color: foeColor(e) });
+          this.shake = Math.max(this.shake, 0.4);
+        }
+        return true;
+      case 'rise':
+        e.y = -e.scale * 1.4 * Math.max(0, e.actT / 0.3);
+        if (e.actT <= 0) {
+          e.y = 0;
+          e.act = 'idle';
+          if (e.enraged) this.ringVolley(e);
+        }
+        return true;
       default:
         return false;
     }
   }
 
-  /** Почати наступне вміння боса (по черзі) */
+  /** Бос ділиться навпіл: друга половина вистрибує поруч, здоров'я — порівну */
+  private splitBoss(e: Enemy): void {
+    e.halved = true;
+    const hp = e.hp / 2;
+    e.hp = hp;
+    e.maxHp /= 2;
+    e.scale *= 0.82;
+    e.share /= 2;
+    const a = Math.random() * Math.PI * 2;
+    const o = this.spawnEnemy(e.kind, clamp(e.x + Math.cos(a) * e.scale, -CFG.bound, CFG.bound), clamp(e.z + Math.sin(a) * e.scale, -CFG.bound, CFG.bound), e.bossId!);
+    if (!o) return;
+    Object.assign(o, { hp, maxHp: e.maxHp, scale: e.scale, share: e.share, halved: true, enraged: true, moveT: 1.2, step: e.step + 1 });
+    o.kx = Math.cos(a) * 18;
+    o.kz = Math.sin(a) * 18;
+    e.kx = -o.kx;
+    e.kz = -o.kz;
+    this.vfxAdd({ k: 'spawn', x: o.x, z: o.z, r: o.scale, color: foeColor(o) });
+  }
+
+  /** Почати наступне вміння боса (по черзі зі списку BOSSES[id].moves) */
   private bossStart(e: Enemy): void {
     const M = CFG.moves;
     const L = this.leader;
-    const step = e.step++;
+    const def = BOSSES[e.bossId!];
+    const move = def.moves[e.step++ % def.moves.length];
     const rage = e.enraged;
-    switch (e.kind) {
-      case 'grunt':
-        if (step % 3 === 0) this.ringVolley(e);
-        else if (step % 3 === 1) this.slamAt(L.x, L.z, CFG.boss.slamR + this.squadR * 0.5);
-        else this.royalGuard(rage ? 9 : 6);
+    e.move = move;
+    e.combo = 0;
+    switch (move) {
+      case 'ring':
+        this.ringVolley(e);
         break;
-      case 'runner':
+      case 'nova':
+        e.act = 'nova';
+        e.actT = 0;
+        break;
+      case 'fan':
+        e.act = 'fan';
+        e.actT = 0.25;
+        this.sfx('warn');
+        break;
+      case 'slam':
+        this.slamAt(L.x, L.z, CFG.boss.slamR + this.squadR * 0.5);
+        break;
+      case 'stomp':
+        this.slamAt(e.x, e.z, e.scale * 0.5 + 3.2, def.pool === 'fire' || rage ? def.pool : undefined);
+        break;
+      case 'meteor':
+        this.meteors(e, M.meteor.n + (rage ? 2 : 0));
+        break;
+      case 'guard':
+        this.royalGuard(def.minion ?? e.kind, rage ? 9 : 6);
+        break;
+      case 'brood':
+        for (let k = 0; k < (rage ? 6 : 4); k++) {
+          const a = Math.random() * Math.PI * 2;
+          const kind = def.minion ?? e.kind;
+          const o = this.spawnEnemy(kind, e.x + Math.cos(a) * e.scale * 0.7, e.z + Math.sin(a) * e.scale * 0.7);
+          if (o) this.vfxAdd({ k: 'spawn', x: o.x, z: o.z, r: o.scale, color: CFG.enemy[kind].color });
+        }
+        break;
+      case 'dash':
         this.bossDash(e, M.dash.windup);
         break;
-      case 'charger':
+      case 'ram':
         this.bossDash(e, M.dash.windup * 1.15);
         break;
-      case 'splitter':
-      case 'mini': {
+      case 'leap':
         e.act = 'crouch';
         e.actT = M.leap.crouch;
         e.tx = clamp(L.x, -CFG.bound, CFG.bound);
         e.tz = clamp(L.z, -CFG.bound, CFG.bound);
-        this.pushWarning({ x: e.tx, z: e.tz, r: M.leap.r + (rage ? 0.8 : 0), dur: M.leap.crouch + M.leap.time, dmg: CFG.boss.slamDmg * this.dmgMul, kind: 'slam', pool: 'slime' });
+        this.pushWarning({ x: e.tx, z: e.tz, r: M.leap.r + (rage ? 0.8 : 0), dur: M.leap.crouch + M.leap.time, dmg: CFG.boss.slamDmg * this.dmgMul, kind: 'slam', pool: def.pool ?? 'slime' });
         this.sfx('warn');
         break;
+      case 'burrow':
+        e.act = 'sink';
+        e.actT = M.burrow.sink;
+        this.vfxAdd({ k: 'spawn', x: e.x, z: e.z, r: e.scale, color: foeColor(e) });
+        break;
+      case 'rock':
+      case 'bomb':
+      case 'acid':
+        this.lobVolley(e, move, rage ? (move === 'bomb' ? 7 : 6) : 4);
+        break;
+      case 'spiral':
+        e.act = 'spiral';
+        e.actT = M.spiral.time;
+        break;
+      case 'shell': {
+        e.act = 'shell';
+        e.actT = M.shell.time;
+        e.hits = new Set();
+        const d = Math.hypot(L.x - e.x, L.z - e.z) || 1;
+        e.dx = (L.x - e.x) / d;
+        e.dz = (L.z - e.z) / d;
+        this.sfx('warn');
+        this.vfxAdd({ k: 'shellHit', x: e.x, z: e.z, r: e.scale });
+        break;
       }
-      case 'brute':
-        if (step % 2 === 0) this.lobVolley(e, 'rock', rage ? 6 : 4);
-        else this.slamAt(e.x, e.z, e.scale * 0.5 + 3.2);
-        break;
-      case 'spitter':
-        if (step % 2 === 0) {
-          e.act = 'spiral';
-          e.actT = M.spiral.time;
-        } else this.lobVolley(e, 'acid', rage ? 6 : 4);
-        break;
-      case 'bomber':
-        if (step % 3 !== 2) this.lobVolley(e, 'bomb', rage ? 7 : 4);
-        else {
-          for (let k = 0; k < (rage ? 6 : 4); k++) {
-            const a = Math.random() * Math.PI * 2;
-            const o = this.spawnEnemy('bomber', e.x + Math.cos(a) * e.scale * 0.7, e.z + Math.sin(a) * e.scale * 0.7);
-            if (o) this.vfxAdd({ k: 'spawn', x: o.x, z: o.z, r: o.scale, color: CFG.enemy.bomber.color });
-          }
-        }
-        break;
-      case 'turtle':
-        if (step % 2 === 0) {
-          e.act = 'shell';
-          e.actT = M.shell.time;
-          e.hits = new Set();
-          const d = Math.hypot(L.x - e.x, L.z - e.z) || 1;
-          e.dx = (L.x - e.x) / d;
-          e.dz = (L.z - e.z) / d;
-          this.sfx('warn');
-          this.vfxAdd({ k: 'shellHit', x: e.x, z: e.z, r: e.scale });
-        } else this.ringVolley(e);
+      case 'vortex':
+        e.act = 'vortex';
+        e.actT = M.vortex.time;
+        this.sfx('warn');
         break;
     }
+  }
+
+  /** Метеори: падають з неба на загін і довкола нього */
+  private meteors(e: Enemy, n: number): void {
+    const M = CFG.moves.meteor;
+    const L = this.leader;
+    const def = BOSSES[e.bossId!];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = i === 0 ? 0 : rnd(1.5, this.squadR + 5);
+      const x = clamp(L.x + Math.cos(a) * d, -CFG.bound, CFG.bound);
+      const z = clamp(L.z + Math.sin(a) * d, -CFG.bound, CFG.bound);
+      this.pushWarning({
+        x,
+        z,
+        r: M.r,
+        dur: M.time + i * 0.18,
+        dmg: CFG.boss.slamDmg * this.dmgMul * M.dmg,
+        kind: 'meteor',
+        fx: x + rnd(-4, 4),
+        fz: z - 6,
+        col: def.rock ?? 0xff6a2a,
+        pool: def.pool === 'fire' || (e.enraged && def.rock === 0xff6a2a) ? 'fire' : undefined,
+      });
+    }
+    this.sfx('warn');
   }
 
   /** Ривок: смуга-попередження, потім мчить крізь загін і далі */
@@ -1149,31 +1346,30 @@ export class Game {
     });
   }
 
-  /** Кільце плювків довкола */
-  private ringVolley(e: Enemy): void {
+  /** Кільце плювків довкола (a0 — поворот кільця; без нього — випадковий) */
+  private ringVolley(e: Enemy, a0 = Math.random() * Math.PI * 2): void {
     const n = CFG.boss.burstN + Math.min(8, Math.floor(this.stage / 3)) + (e.enraged ? 4 : 0);
-    const a0 = Math.random() * Math.PI * 2;
     for (let k = 0; k < n; k++) this.spit(e, a0 + (k / n) * Math.PI * 2);
     this.snd.spit++;
     this.shake = Math.max(this.shake, 0.2);
     this.vfxAdd({ k: 'ring', x: e.x, z: e.z, r: e.scale * 1.5, color: 0x9cff3a });
   }
 
-  private slamAt(x: number, z: number, r: number): void {
+  private slamAt(x: number, z: number, r: number, pool?: Hazard['kind']): void {
     const B = CFG.boss;
-    this.pushWarning({ x, z, r, dur: B.slamWindup, dmg: B.slamDmg * this.dmgMul, kind: 'slam' });
+    this.pushWarning({ x, z, r, dur: B.slamWindup, dmg: B.slamDmg * this.dmgMul, kind: 'slam', pool });
     this.sfx('warn');
   }
 
-  /** Королівська варта: рогачі вилазять із землі колом довкола загону */
-  private royalGuard(n: number): void {
+  /** Королівська варта: підмога вилазить із землі колом довкола загону */
+  private royalGuard(kind: EKind, n: number): void {
     const L = this.leader;
     const r = this.squadR + 5;
     const a0 = Math.random() * Math.PI;
     for (let i = 0; i < n; i++) {
       const a = a0 + (i / n) * Math.PI * 2;
-      const o = this.spawnEnemy('grunt', L.x + Math.cos(a) * r, L.z + Math.sin(a) * r);
-      if (o) this.vfxAdd({ k: 'spawn', x: o.x, z: o.z, r: o.scale, color: CFG.enemy.grunt.color });
+      const o = this.spawnEnemy(kind, L.x + Math.cos(a) * r, L.z + Math.sin(a) * r);
+      if (o) this.vfxAdd({ k: 'spawn', x: o.x, z: o.z, r: o.scale, color: CFG.enemy[kind].color });
     }
     this.sfx('horde');
   }
@@ -1185,7 +1381,7 @@ export class Game {
     e.act = 'throw';
     e.actT = 0.5;
     for (let i = 0; i < n; i++) {
-      // Перший — точно у ватажка, решта — навколо загону
+      // Перший — точно в центр загону, решта — навколо загону
       const a = Math.random() * Math.PI * 2;
       const d = i === 0 ? 0 : rnd(1, this.squadR + 3.5);
       this.pushWarning({
@@ -1234,7 +1430,7 @@ export class Game {
     e.summonT -= dt;
     if (e.summonT <= 0) {
       e.summonT = B.summonEvery;
-      const kind = e.kind === 'splitter' ? 'mini' : e.kind;
+      const kind = BOSSES[e.bossId!].minion ?? e.kind;
       for (let k = 0; k < B.summonN; k++) {
         const a = Math.random() * Math.PI * 2;
         const o = this.spawnEnemy(kind, e.x + Math.cos(a) * e.scale * 0.7, e.z + Math.sin(a) * e.scale * 0.7);
@@ -1261,7 +1457,7 @@ export class Game {
     let best: Enemy | null = null;
     let bd = Infinity;
     this.eGrid.query(x, z, range + 0.5 * this.maxScale, (e) => {
-      if (!e.alive) return;
+      if (!e.alive || e.y < -0.5) return;
       const d2 = sq(e.x - x) + sq(e.z - z);
       const reach = range + 0.5 * e.scale;
       if (d2 < reach * reach && d2 - sq(0.5 * e.scale) < bd) {
@@ -1453,7 +1649,7 @@ export class Game {
   }
 
   private damage(e: Enemy, dmg: number, crit = false, show = 0.3, cause: Cause = 'hit'): void {
-    if (!e.alive || e.y > 1.2) return;
+    if (!e.alive || e.y > 1.2 || e.y < -0.5) return;
     // Бос у панцирі майже невразливий, оглушений — вразливіший
     if (e.boss) {
       if (e.act === 'shell') {
@@ -1478,15 +1674,17 @@ export class Game {
     this.addCombo();
     const def = CFG.enemy[e.kind];
     const cv = this.coinVal;
-    this.vfxAdd({ k: e.boss ? 'bossDie' : 'die', x: e.x, z: e.z, color: def.color, r: e.scale, a: Math.atan2(e.kx, e.kz), kind: e.kind, cause: e.cause, elite: e.elite });
+    this.vfxAdd({ k: e.boss ? 'bossDie' : 'die', x: e.x, z: e.z, color: foeColor(e), r: e.scale, a: Math.atan2(e.kx, e.kz), kind: e.kind, cause: e.cause, elite: e.elite });
     if (e.boss) {
       this.shake = 0.7;
       this.slowmo = 1.1;
       this.addFx(e.x, e.z, e.scale * 1.6, 0xffffff, 0.6);
-      const total = CFG.boss.coin * cv * (this.finalWave ? 2.5 : 1);
+      const total = CFG.boss.coin * cv * (this.finalWave ? 2.5 : 1) * e.share;
       for (let k = 0; k < 16; k++) this.dropCoin(e.x, e.z, total / 16, 7);
       this.dropHeart(e.x, e.z);
-      this.events.push({ type: 'msg', text: T.bossDown });
+      // Останній бос — «переможено», інакше — скільки лишилось
+      const left = this.bosses.length;
+      this.events.push({ type: 'msg', text: left ? `${T.bossName[e.bossId!]} ✖` : T.bossDown });
       this.sfx('bossDown');
     } else {
       const v = def.coin * cv * (e.elite ? CFG.elite.coin : 1);
@@ -1752,6 +1950,10 @@ export class Game {
       } else if (w.kind === 'rock') {
         this.vfxAdd({ k: 'rock', x: w.x, z: w.z, r: w.r });
         this.shake = Math.max(this.shake, 0.25);
+      } else if (w.kind === 'meteor') {
+        this.vfxAdd({ k: 'rock', x: w.x, z: w.z, r: w.r });
+        this.addFx(w.x, w.z, w.r, w.col ?? 0xff7a1a, 0.35);
+        this.shake = Math.max(this.shake, 0.3);
       } else if (w.kind === 'acid') {
         this.vfxAdd({ k: 'ring', x: w.x, z: w.z, r: w.r * 1.5, color: 0x9cff3a });
       } else if (w.kind === 'slam') {
@@ -1801,7 +2003,7 @@ export class Game {
       const d = Math.hypot(dx, dz) || 1e-3;
       if (c.t > c.delay) c.pull = true;
       if (c.pull) {
-        // Летить до ватажка, розганяючись; піднімається на висоту грудей
+        // Летить до центру загону, розганяючись; піднімається на висоту грудей
         const sp = CFG.coin.pull * Math.min(1, 0.35 + (c.t - c.delay) * 3) + c.t * 6;
         c.x += (dx / d) * Math.min(d, sp * dt);
         c.z += (dz / d) * Math.min(d, sp * dt);
@@ -1836,8 +2038,8 @@ export class Game {
     });
   }
 
-  /** Магніт підтягує річ до ватажка */
-  private pull(o: { x: number; z: number }, L: Unit, d: number, dt: number): void {
+  /** Магніт підтягує річ до загону */
+  private pull(o: { x: number; z: number }, L: Pt, d: number, dt: number): void {
     const k = Math.min(d, 9 * dt) / (d || 1);
     o.x += (L.x - o.x) * k;
     o.z += (L.z - o.z) * k;
@@ -1933,25 +2135,33 @@ export class Game {
     this.events.push({ type: 'sfx', name });
   }
 
-  private spawnEnemy(kind: EKind, x?: number, z?: number, boss = false): Enemy | null {
+  /** bossId — це бос (його здоров'я ділиться, якщо босів кілька) */
+  private spawnEnemy(kind: EKind, x?: number, z?: number, bossId: BossId | null = null): Enemy | null {
     if (this.enemies.length >= CFG.limits.enemies) return null;
     const base = CFG.enemy[kind];
     const P = x === undefined || z === undefined ? this.spawnPoint() : null;
+    const boss = bossId !== null;
     const B = boss ? CFG.boss : null;
+    const D = bossId ? BOSSES[bossId] : null;
     const fin = B && this.finalWave;
-    // Здоров'я боса не залежить від типу — кожна хвиля має однаково міцного боса
-    const hp = (B ? B.hp * (fin ? B.finalHp : 1) * (this.stage === 1 ? B.firstHp : 1) : base.hp) * this.hpMul;
+    const many = boss ? this.bossIds.length : 1;
+    // Здоров'я боса майже не залежить від типу — кожна хвиля має однаково міцного боса; кілька — кожен слабший
+    const hp = (B ? B.hp * (fin ? B.finalHp : 1) * (this.stage === 1 ? B.firstHp : 1) * (D!.hp ?? 1) * MULTI_HP[many - 1] : base.hp) * this.hpMul;
     const e: Enemy = {
       x: P ? P.x : x!,
       z: P ? P.z : z!,
       kind,
       boss,
+      bossId,
+      move: null,
+      share: boss ? (1 + 0.35 * (many - 1)) / many : 1,
+      halved: false,
       elite: false,
       hp,
       maxHp: hp,
-      speed: B ? B.speed * (fin ? 1.2 : 1) : base.speed * rnd(0.9, 1.1),
+      speed: B ? B.speed * (fin ? 1.2 : 1) * (D!.speed ?? 1) : base.speed * rnd(0.9, 1.1),
       dmg: base.dmg * this.dmgMul * (B ? B.dmg : 1),
-      scale: base.scale * (B ? B.scale * (fin ? B.finalScale : 1) : 1),
+      scale: base.scale * (B ? B.scale * (fin ? B.finalScale : 1) * (D!.size ?? 1) * (many > 1 ? 0.88 : 1) : 1),
       cd: 0,
       flash: 0,
       alive: true,
@@ -1993,7 +2203,7 @@ export class Game {
 
   /** Звідки йде наступний ворог: зграйками з випадкових боків (частіше — назустріч руху), на різній відстані */
   private spawnPoint(): { x: number; z: number } {
-    const L = this.units[0];
+    const L = this.leader;
     const cx = L?.x ?? 0;
     const cz = L?.z ?? 0;
     if (this.packN <= 0) {
@@ -2072,21 +2282,29 @@ export class Game {
 
   private startBoss(): void {
     this.phase = 'boss';
-    // Бос падає з неба неподалік загону — місце позначене колом
+    this.bossMax = 0;
+    // Боси падають з неба неподалік загону — місця позначені колами; кілька — по черзі з різних боків
     const L = this.leader;
-    const a = Math.random() * Math.PI * 2;
-    const d = 8 + this.squadR;
-    const x = clamp((L?.x ?? 0) + Math.cos(a) * d, -CFG.bound + 3, CFG.bound - 3);
-    const z = clamp((L?.z ?? 0) + Math.sin(a) * d, -CFG.bound + 3, CFG.bound - 3);
-    const e = this.spawnEnemy(this.waveKind, x, z, true);
-    if (e) {
+    const ids = this.bossIds;
+    const a0 = Math.random() * Math.PI * 2;
+    ids.forEach((id, i) => {
+      const a = a0 + (i / ids.length) * Math.PI * 2;
+      const d = 8 + this.squadR + i * 1.5;
+      const x = clamp((L?.x ?? 0) + Math.cos(a) * d, -CFG.bound + 3, CFG.bound - 3);
+      const z = clamp((L?.z ?? 0) + Math.sin(a) * d, -CFG.bound + 3, CFG.bound - 3);
+      const e = this.spawnEnemy(BOSSES[id].kind, x, z, id);
+      if (!e) return;
       const D = CFG.moves.drop;
+      this.bossMax += e.maxHp;
       e.act = 'intro';
-      e.actT = D.time;
+      e.actT = D.time + i * 0.7;
       e.y = 32;
-      this.pushWarning({ x, z, r: e.scale * 0.8 + 3, dur: D.time, dmg: CFG.boss.slamDmg * this.dmgMul * D.dmg, kind: 'drop' });
-    }
-    this.events.push({ type: 'msg', text: `${T.boss}!`, sub: T.bossName[this.waveKind], icon: `boss_${this.waveKind}` });
+      // Різні боси — різні вміння не одночасно
+      e.moveT = 2.2 + i * 1.7;
+      this.pushWarning({ x, z, r: e.scale * 0.8 + 3, dur: e.actT, dmg: CFG.boss.slamDmg * this.dmgMul * D.dmg, kind: 'drop' });
+    });
+    const sub = ids.map((id) => T.bossName[id]).join(' & ');
+    this.events.push({ type: 'msg', text: ids.length > 1 ? `${T.boss} ×${ids.length}!` : `${T.boss}!`, sub, icon: `boss_${ids[0]}` });
     this.sfx('boss');
     this.shake = 0.4;
   }
@@ -2102,7 +2320,7 @@ export class Game {
       e.cause = 'hit';
       e.dieMax = e.deathT = DEATH_TIME[deathStyle(e)];
       e.poof = false;
-      this.vfxAdd({ k: 'die', x: e.x, z: e.z, color: CFG.enemy[e.kind].color, r: e.scale, kind: e.kind, cause: 'hit' });
+      this.vfxAdd({ k: 'die', x: e.x, z: e.z, color: foeColor(e), r: e.scale, kind: e.kind, cause: 'hit' });
     }
     this.eBullets.length = 0;
     this.warnings.length = 0;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { EKind, GunId } from './config';
+import type { EKind, Gear, GunId } from './config';
 
 /**
  * Мультяшні персонажі з примітивів. Кожен — дві злиті геометрії з кольорами вершин:
@@ -439,12 +439,52 @@ export function monster(kind: EKind): CharGeo {
   }
 }
 
-/** Корона ватажка */
-export function crown(): THREE.BufferGeometry {
-  const parts = [p(new THREE.CylinderGeometry(0.17, 0.15, 0.1, 10, 1, true), 0xffd23f, 0, 0, 0)];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    parts.push(p(cone(0.045, 0.12, 4), 0xffd23f, Math.sin(a) * 0.15, 0.1, Math.cos(a) * 0.15));
+/**
+ * Що в боса на голові/спині. Основа — y = 0 (ставиться на маківку тіла, див. GEAR_AT у view), ширина ~0.6.
+ */
+export function gear(g: Gear): THREE.BufferGeometry {
+  const GOLD = 0xffc21a;
+  const parts: THREE.BufferGeometry[] = [];
+  switch (g) {
+    case 'crown':
+      parts.push(p(cyl(0.27, 0.25, 0.14, 12), GOLD, 0, 0.07, 0));
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        parts.push(p(cone(0.07, 0.2, 4), GOLD, Math.sin(a) * 0.23, 0.22, Math.cos(a) * 0.23));
+        parts.push(p(sphere(0.035, 5, 4), 0xff3b6a, Math.sin(a) * 0.23, 0.33, Math.cos(a) * 0.23));
+      }
+      parts.push(p(sphere(0.06, 6, 4), 0x3fa8ff, 0, 0.08, 0.27));
+      break;
+    case 'tiara':
+      parts.push(p(new THREE.TorusGeometry(0.22, 0.03, 5, 16).rotateX(Math.PI / 2), 0xe8e8ff, 0, 0.03, 0));
+      parts.push(p(cone(0.09, 0.3, 4), 0xe8e8ff, 0, 0.17, 0.2));
+      parts.push(p(cone(0.06, 0.18, 4), 0xe8e8ff, 0.13, 0.1, 0.16), p(cone(0.06, 0.18, 4), 0xe8e8ff, -0.13, 0.1, 0.16));
+      parts.push(p(sphere(0.07, 6, 4), 0xff5ad8, 0, 0.12, 0.24));
+      break;
+    case 'horns':
+      for (const sx of [-1, 1]) {
+        parts.push(p(cone(0.1, 0.34, 6).rotateZ(-sx * 0.9), 0x3a1418, sx * 0.3, 0.1, 0));
+        parts.push(p(cone(0.06, 0.2, 5).rotateZ(-sx * 0.15), 0x3a1418, sx * 0.44, 0.3, 0));
+      }
+      break;
+    case 'spikes':
+      for (let i = 0; i < 5; i++) parts.push(p(cone(0.09 - i * 0.008, 0.34 - i * 0.04, 5).rotateX(-0.5), 0xf4e7c8, 0, 0.12 - i * 0.07, -0.05 - i * 0.17));
+      break;
+    case 'ice':
+      for (const [x, z, h, r] of [[0, 0, 0.46, 0.09], [0.17, 0.05, 0.3, 0.07], [-0.17, 0.05, 0.32, 0.07], [0.09, -0.15, 0.26, 0.06], [-0.1, -0.14, 0.28, 0.06]]) {
+        parts.push(p(cone(r, h, 4).rotateZ(x * 1.2).rotateX(-z * 1.2), x === 0 ? 0xe8fbff : 0x9fe6ff, x, h * 0.45, z));
+      }
+      break;
+    case 'flame':
+      parts.push(p(cone(0.22, 0.42, 7), 0xff5a1a, 0, 0.21, 0));
+      parts.push(p(cone(0.14, 0.4, 6), 0xffa020, 0.04, 0.3, 0.02));
+      parts.push(p(cone(0.07, 0.3, 5), 0xfff27a, -0.02, 0.36, 0.04));
+      break;
+    case 'hat':
+      parts.push(p(cyl(0.36, 0.36, 0.04, 14), 0x22222a, 0, 0.02, 0));
+      parts.push(p(cyl(0.21, 0.23, 0.38, 12), 0x22222a, 0, 0.21, 0));
+      parts.push(p(cyl(0.235, 0.235, 0.07, 12), 0xe0384f, 0, 0.08, 0));
+      break;
   }
   return merge(parts);
 }

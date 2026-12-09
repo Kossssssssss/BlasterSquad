@@ -14,7 +14,7 @@ export interface Meta {
   dmg: number;
   /** Множник темпу */
   fire: number;
-  /** Бійців понад ватажка */
+  /** Бійців понад стартових */
   squad: number;
   /** Множник життя бійців */
   hp: number;

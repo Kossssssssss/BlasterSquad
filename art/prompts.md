@@ -874,3 +874,164 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: —
 - промпт: Empty blank mobile game UI element: a round glossy joystick thumb knob, a dome in white to light blue gradient with a big white highlight on top and a darker blue bottom lip giving 3D depth. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/audio/music_meadow_s11.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 11, ціна $0.009
+- промпт: upbeat energetic battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a green sunny meadow, 128 BPM, driving drums and claps, funky bass, bright synth brass melody, palm-muted electric guitar, fun and heroic, major key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_lava_s22.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 22, ціна $0.009
+- промпт: intense fun battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a volcanic lava land, 132 BPM, rock drums, crunchy distorted guitar riffs, epic brass hits, low synth bass, fiery and heroic, minor key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_desert_s11.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 11, ціна $0.009
+- промпт: upbeat adventurous battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a hot sandy desert, 124 BPM, catchy plucked oud and flute melody, punchy drums with darbuka hand percussion, deep bass, fun and daring, phrygian mode, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_menu_s22.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 22, ціна $0.0111
+- промпт: cheerful bouncy menu music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game, 112 BPM, playful marching snare, pizzicato strings, bright brass stabs, glockenspiel melody, light tuba bass, heroic but cute, major key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_lava_s11.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 11, ціна $0.009
+- промпт: intense fun battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a volcanic lava land, 132 BPM, rock drums, crunchy distorted guitar riffs, epic brass hits, low synth bass, fiery and heroic, minor key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_boss_s11.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 11, ціна $0.009
+- промпт: intense boss fight music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game, 140 BPM, pounding taiko and rock drums, urgent string ostinato, heavy guitar riff, dramatic brass, exciting and epic but playful, minor key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_desert_s22.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 22, ціна $0.009
+- промпт: upbeat adventurous battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a hot sandy desert, 124 BPM, catchy plucked oud and flute melody, punchy drums with darbuka hand percussion, deep bass, fun and daring, phrygian mode, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_tundra_s22.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 22, ціна $0.0111
+- промпт: upbeat cool battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a snowy frozen tundra, 126 BPM, sparkling sleigh bells and celesta, icy synth arpeggios, punchy electronic drums, warm bass, brave and frosty, minor key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_tundra_s11.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 11, ціна $0.0111
+- промпт: upbeat cool battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a snowy frozen tundra, 126 BPM, sparkling sleigh bells and celesta, icy synth arpeggios, punchy electronic drums, warm bass, brave and frosty, minor key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_meadow_s22.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 22, ціна $0.0111
+- промпт: upbeat energetic battle music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game set in a green sunny meadow, 128 BPM, driving drums and claps, funky bass, bright synth brass melody, palm-muted electric guitar, fun and heroic, major key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_boss_s22.mp3
+- дата: 2026-12-09 10:46
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 22, ціна $0.0111
+- промпт: intense boss fight music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game, 140 BPM, pounding taiko and rock drums, urgent string ostinato, heavy guitar riff, dramatic brass, exciting and epic but playful, minor key, steady even energy from start to end, seamless loopable background music
+
+## art/raw/audio/music_menu_s11.mp3
+- дата: 2026-12-09 10:47
+- модель: runware runware:ace-step@v1.5-xl-base, 75 с, seed 11, ціна $0.0111
+- промпт: cheerful bouncy menu music instrumental, no vocals, for a colorful cartoon toy-soldier arcade shooter game, 112 BPM, playful marching snare, pizzicato strings, bright brass stabs, glockenspiel melody, light tuba bass, heroic but cute, major key, steady even energy from start to end, seamless loopable background music
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## art/raw/boss_phantom_v1.png
+- дата: 2026-12-09 15:03
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_runner.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a sandy golden yellow imp monster in desert sand colors, with two big dark curved demon horns, glowing angry eyes, a toothy grin, short little legs and swirling sand dust around its feet, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_twins_v1.png
+- дата: 2026-12-09 15:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_splitter.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: two identical angry pink jelly slime blobs side by side, each with thin antennae with pink balls on the tips and a small silver tiara with a pink gem, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_frost_v1.png
+- дата: 2026-12-09 15:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_grunt.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: an icy light blue one-eyed blob monster with two small cream horns, one big angry eye, a toothy grin, a crown of sharp pale blue ice crystals on its head and frosty sparkles, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_baron_v1.png
+- дата: 2026-12-09 15:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_bomber.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a round snow white bomb creature with an orange belt stripe, a fuse with a yellow spark, angry eyes, little orange feet and a fancy black top hat with a red band, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_glacier_v1.png
+- дата: 2026-12-09 15:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_turtle.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a cartoon turtle with a big pale icy blue dome shell covered in frost, sharp ice crystals growing on top of the shell and an angry face, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_hydra_v1.png
+- дата: 2026-12-09 15:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_spitter.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a round bright green venom blob monster with three angry eyes, a short tube mouth dripping green poison and a row of bone white spikes along its back, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_mammoth_v1.png
+- дата: 2026-12-09 15:04
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_charger.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a woolly brown cartoon mammoth rhino with a white horn, a dark metal armor plate on its back, two big dark curved horns on its head and an angry face, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_bull_v1.png
+- дата: 2026-12-09 15:05
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_charger.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a fiery orange red magma rhino bull with a white horn, a dark armor plate with glowing lava cracks, flames burning on its head and an angry face, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_magma_v1.png
+- дата: 2026-12-09 15:05
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_splitter.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a glowing orange lava slime blob with two thin antennae, angry eyes, molten drips and a flame burning on top of its head, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_witch_v1.png
+- дата: 2026-12-09 15:05
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_spitter.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a round purple witch blob monster with three angry eyes, a short tube mouth breathing fire and a silver tiara with a pink gem on its head, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_volcano_v1.png
+- дата: 2026-12-09 15:05
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_bomber.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a round dark red volcanic bomb creature with glowing lava cracks, a fuse with a yellow spark, angry eyes, little feet and two big dark curved demon horns, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/boss_titan_v1.png
+- дата: 2026-12-09 15:05
+- модель: runware flux-2-klein-9b, 1024x1024, seed 5, ціна $0.00273
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: art/ref/enemy_brute.png
+- промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a huge dark steel grey gorilla-like brute titan with huge arms, glowing angry eyes, two white tusks and a row of bone white spikes along its back and shoulders, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
