@@ -26,6 +26,7 @@ const nl: Dict = {
   reset: 'Alle voortgang wissen',
   resetAsk: 'Zeker?',
   hint: 'Sleep of WASD om te bewegen — je squad schiet zelf',
+  hintTouch: 'Sleep om te bewegen — je squad schiet zelf',
   hintCrate: 'Pak kratten voor power-ups!',
   levelUp: 'LEVEL OMHOOG!',
   choose: 'Kies een vaardigheid',

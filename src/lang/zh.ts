@@ -26,6 +26,7 @@ const zh: Dict = {
   reset: '重置所有进度',
   resetAsk: '确定吗？',
   hint: '拖动或用 WASD 移动——小队会自动射击',
+  hintTouch: '拖动即可移动——小队会自动射击',
   hintCrate: '拾取箱子获得强化！',
   levelUp: '升级了！',
   choose: '选择一项技能',

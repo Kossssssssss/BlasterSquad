@@ -27,6 +27,7 @@ const en = {
   reset: 'Reset all progress',
   resetAsk: 'Sure?',
   hint: 'Drag or WASD to move — your squad shoots by itself',
+  hintTouch: 'Drag to move — your squad shoots by itself',
   hintCrate: 'Grab crates for power-ups!',
   levelUp: 'LEVEL UP!',
   choose: 'Choose a skill',

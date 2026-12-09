@@ -26,6 +26,7 @@ const vi: Dict = {
   reset: 'Xóa toàn bộ tiến trình',
   resetAsk: 'Chắc chưa?',
   hint: 'Kéo hoặc WASD để di chuyển — đội tự bắn',
+  hintTouch: 'Kéo để di chuyển — đội tự bắn',
   hintCrate: 'Nhặt thùng để nhận tăng sức mạnh!',
   levelUp: 'LÊN CẤP!',
   choose: 'Chọn một kỹ năng',

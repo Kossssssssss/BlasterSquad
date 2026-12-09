@@ -26,6 +26,7 @@ const ko: Dict = {
   reset: '모든 진행 상황 초기화',
   resetAsk: '정말?',
   hint: '드래그 또는 WASD로 이동 — 분대는 자동으로 사격',
+  hintTouch: '드래그로 이동 — 분대는 자동으로 사격',
   hintCrate: '상자를 주워 파워업!',
   levelUp: '레벨 업!',
   choose: '스킬을 고르세요',

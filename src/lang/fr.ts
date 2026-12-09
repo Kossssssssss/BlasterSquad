@@ -26,6 +26,7 @@ const fr: Dict = {
   reset: 'Effacer toute la progression',
   resetAsk: 'Sûr ?',
   hint: 'Glisse ou WASD pour bouger — ton escouade tire seule',
+  hintTouch: 'Glisse pour bouger — ton escouade tire seule',
   hintCrate: 'Ramasse des caisses pour des bonus !',
   levelUp: 'NIVEAU SUPÉRIEUR !',
   choose: 'Choisis une compétence',

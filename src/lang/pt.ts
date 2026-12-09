@@ -26,6 +26,7 @@ const pt: Dict = {
   reset: 'Apagar todo o progresso',
   resetAsk: 'Certeza?',
   hint: 'Arraste ou use WASD — o esquadrão atira sozinho',
+  hintTouch: 'Arraste para mover — o esquadrão atira sozinho',
   hintCrate: 'Pegue caixas para ganhar bônus!',
   levelUp: 'SUBIU DE NÍVEL!',
   choose: 'Escolha uma habilidade',

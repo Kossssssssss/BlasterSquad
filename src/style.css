@@ -11,6 +11,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Арабська: макет не дзеркалимо, але напрям тексту в кожному блоці — за першою літерою (RTL),
+   інакше розділові знаки й числа стають не на своє місце */
+html[lang='ar'] body * {
+  unicode-bidi: plaintext;
+}
+
 #app,
 canvas {
   position: fixed;

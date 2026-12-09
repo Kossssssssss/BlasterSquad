@@ -26,6 +26,7 @@ const tr: Dict = {
   reset: 'Tüm ilerlemeyi sıfırla',
   resetAsk: 'Emin misin?',
   hint: 'Sürükle veya WASD — timin kendi ateş eder',
+  hintTouch: 'Sürükleyerek hareket et — timin kendi ateş eder',
   hintCrate: 'Güçlendirme için sandıkları kap!',
   levelUp: 'SEVİYE ATLADIN!',
   choose: 'Bir yetenek seç',

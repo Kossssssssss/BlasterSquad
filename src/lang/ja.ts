@@ -26,6 +26,7 @@ const ja: Dict = {
   reset: '進行状況をすべてリセット',
   resetAsk: '本当に？',
   hint: 'ドラッグかWASDで移動 — 部隊は自動で撃つ',
+  hintTouch: 'ドラッグで移動 — 部隊は自動で撃つ',
   hintCrate: '箱を拾ってパワーアップ！',
   levelUp: 'レベルアップ！',
   choose: 'スキルを選ぼう',

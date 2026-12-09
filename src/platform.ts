@@ -18,7 +18,7 @@ interface CrazySDK {
       cb: { adStarted?: () => void; adFinished?: () => void; adError?: (e: unknown) => void },
     ): void;
   };
-  user?: { systemInfo?: { locale?: string } };
+  user?: { systemInfo?: { locale?: string; device?: { type?: 'desktop' | 'tablet' | 'mobile' } } };
   data?: {
     getItem(k: string): string | null;
     setItem(k: string, v: string): void;
@@ -139,6 +139,8 @@ export const platform = {
       sdk = s;
       useData = true;
       watchMute(s);
+      // loadingStart() з boot() прийшов ще до init — тепер SDK готовий його прийняти
+      if (loading) s.game.loadingStart();
       return;
     }
     // Не встиг: граємо без SDK, але реклама й gameplay запрацюють, щойно він підніметься
@@ -159,6 +161,19 @@ export const platform = {
     } catch {
       return null;
     }
+  },
+
+  /** Телефон чи планшет: на CrazyGames — з системної інформації SDK (так вимагає портал), деінде — за типом вказівника. */
+  touch(): boolean {
+    if (sdk?.environment === 'crazygames') {
+      try {
+        const t = sdk.user?.systemInfo?.device?.type;
+        if (t) return t !== 'desktop';
+      } catch {
+        /* немає systemInfo — фолбек нижче */
+      }
+    }
+    return matchMedia('(pointer: coarse)').matches;
   },
 
   onAdPause(fn: (paused: boolean) => void): void {

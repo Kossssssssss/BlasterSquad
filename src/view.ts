@@ -134,6 +134,13 @@ export class View {
   readonly renderer: THREE.WebGLRenderer;
   /** Меню: камера повільно кружляє навколо загону */
   menu = true;
+  /** Роздільність рендеру: не вище 1.5 (на око як 2, а пікселів на ~44% менше); на слабкому GPU знижується далі */
+  private pr = Math.min(devicePixelRatio, 1.5);
+  private frameSum = 0;
+  private frameN = 0;
+  private slowN = 0;
+  /** Перші секунди не міряємо: компіляція шейдерів і підвантаження дають разові провали */
+  private warmup = 3;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(50, 1, 0.5, 300);
   private hemi = new THREE.HemisphereLight(0xeaf6ff, 0x4a6a35, 1.4);
@@ -198,7 +205,7 @@ export class View {
 
   constructor(root: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(this.pr);
     root.appendChild(this.renderer.domElement);
     this.nums = new FloatNums(root);
     this.flies = new CoinFly(root);
@@ -1452,6 +1459,26 @@ export class View {
 
   render(): void {
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Підлаштувати роздільність під швидкість; ms — реальний час між кадрами */
+  adapt(ms: number): void {
+    if (document.hidden || ms > 250) return; // фонова вкладка чи разова затримка — не показник
+    if (this.warmup > 0) {
+      this.warmup -= ms / 1000;
+      return;
+    }
+    this.frameSum += ms;
+    if (++this.frameN < 90) return;
+    const avg = this.frameSum / this.frameN;
+    this.frameSum = this.frameN = 0;
+    // Двічі поспіль < 45 fps — крок униз (до 0.75)
+    this.slowN = avg > 22 ? this.slowN + 1 : 0;
+    if (this.slowN >= 2 && this.pr > 0.75) {
+      this.slowN = 0;
+      this.pr = Math.max(0.75, this.pr - 0.25);
+      this.renderer.setPixelRatio(this.pr);
+    }
   }
 }
 

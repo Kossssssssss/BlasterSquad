@@ -2,6 +2,7 @@ import { CFG, fmt, POWERS, type PerkId } from './config';
 import type { Game } from './game';
 import { T } from './i18n';
 import { ico } from './icons';
+import { platform } from './platform';
 
 /** Ігровий HUD: етап/бос, досвід, монети, комбо, бонуси, загін, повідомлення, джойстик. */
 export class Hud {
@@ -69,7 +70,7 @@ export class Hud {
     this.perkSig = '';
     this.q('.perks').innerHTML = '';
     this.q('.combo').classList.remove('on');
-    if (hints) this.hint(T.hint, 6);
+    if (hints) this.hint(platform.touch() ? T.hintTouch : T.hint, 6);
     else this.q('.hint').classList.remove('on');
   }
 

@@ -26,6 +26,7 @@ const de: Dict = {
   reset: 'Gesamten Fortschritt löschen',
   resetAsk: 'Sicher?',
   hint: 'Ziehen oder WASD zum Bewegen — dein Trupp schießt selbst',
+  hintTouch: 'Ziehen zum Bewegen — dein Trupp schießt selbst',
   hintCrate: 'Schnapp dir Kisten für Power-ups!',
   levelUp: 'STUFE AUFGESTIEGEN!',
   choose: 'Wähle eine Fähigkeit',

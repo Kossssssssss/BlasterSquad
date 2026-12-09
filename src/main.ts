@@ -161,7 +161,8 @@ async function boot() {
     persist();
     setState('result');
     audio.play(won ? (world ? 'bossDown' : 'gate') : 'over');
-    if (won) platform.happytime();
+    // happytime — рідко: лише за пройдений світ (і еволюцію пушки), не за кожен етап
+    if (world) platform.happytime();
     ui.result({
       won,
       world,
@@ -217,7 +218,8 @@ async function boot() {
   }
 
   addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' || e.code === 'KeyP') {
+    // Escape не чіпаємо: на CrazyGames він виходить із повного екрана
+    if (e.code === 'KeyP') {
       if (state === 'play') pause();
       else if (state === 'pause') resume();
     } else if ((e.code === 'Space' || e.code === 'Enter') && state === 'home') void startRun();
@@ -242,10 +244,7 @@ async function boot() {
         if (ev.type === 'msg') hud.msg(ev.text, ev.sub, ev.icon);
         else if (ev.type === 'sfx') {
           audio.play(ev.name);
-          if (ev.name === 'bossDown') {
-            platform.happytime();
-            hud.flash();
-          }
+          if (ev.name === 'bossDown') hud.flash();
         } else if (ev.type === 'power') {
           hud.msg(T.powers[ev.id][0], T.powers[ev.id][1], `pw_${ev.id}`);
           if (ev.id === 'nuke') hud.flash();
@@ -304,8 +303,10 @@ async function boot() {
 
   let last = performance.now();
   function frame(now: number) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const ms = now - last;
+    const dt = Math.min(0.05, ms / 1000);
     last = now;
+    view.adapt(ms);
     tick(dt, input.read());
     requestAnimationFrame(frame);
   }

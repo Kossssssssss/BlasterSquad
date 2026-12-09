@@ -26,6 +26,7 @@ const pl: Dict = {
   reset: 'Zresetuj cały postęp',
   resetAsk: 'Na pewno?',
   hint: 'Przeciągnij lub WASD — oddział strzela sam',
+  hintTouch: 'Przeciągnij palcem — oddział strzela sam',
   hintCrate: 'Zbieraj skrzynki z bonusami!',
   levelUp: 'NOWY POZIOM!',
   choose: 'Wybierz umiejętność',

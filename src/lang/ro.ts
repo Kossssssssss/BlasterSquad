@@ -26,6 +26,7 @@ const ro: Dict = {
   reset: 'Șterge tot progresul',
   resetAsk: 'Sigur?',
   hint: 'Trage sau WASD — echipa trage singură',
+  hintTouch: 'Trage cu degetul — echipa trage singură',
   hintCrate: 'Ia lăzi pentru bonusuri!',
   levelUp: 'NIVEL NOU!',
   choose: 'Alege o abilitate',

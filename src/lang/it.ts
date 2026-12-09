@@ -26,6 +26,7 @@ const it: Dict = {
   reset: 'Cancella tutti i progressi',
   resetAsk: 'Sicuro?',
   hint: 'Trascina o usa WASD — la squadra spara da sola',
+  hintTouch: 'Trascina per muoverti — la squadra spara da sola',
   hintCrate: 'Prendi le casse per i potenziamenti!',
   levelUp: 'LIVELLO SUPERIORE!',
   choose: "Scegli un'abilità",

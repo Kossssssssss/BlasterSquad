@@ -26,6 +26,7 @@ const cs: Dict = {
   reset: 'Smazat veškerý postup',
   resetAsk: 'Opravdu?',
   hint: 'Táhni nebo WASD — četa střílí sama',
+  hintTouch: 'Táhni prstem — četa střílí sama',
   hintCrate: 'Sbírej bedny s bonusy!',
   levelUp: 'NOVÁ ÚROVEŇ!',
   choose: 'Vyber dovednost',

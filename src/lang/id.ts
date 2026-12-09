@@ -26,6 +26,7 @@ const id: Dict = {
   reset: 'Hapus semua progres',
   resetAsk: 'Yakin?',
   hint: 'Geser atau WASD untuk bergerak — pasukanmu menembak sendiri',
+  hintTouch: 'Geser untuk bergerak — pasukanmu menembak sendiri',
   hintCrate: 'Ambil peti untuk power-up!',
   levelUp: 'NAIK LEVEL!',
   choose: 'Pilih kemampuan',

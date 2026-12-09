@@ -26,6 +26,7 @@ const es: Dict = {
   reset: 'Borrar todo el progreso',
   resetAsk: '¿Seguro?',
   hint: 'Arrastra o usa WASD — tu escuadrón dispara solo',
+  hintTouch: 'Arrastra para moverte — tu escuadrón dispara solo',
   hintCrate: '¡Coge cajas para obtener potenciadores!',
   levelUp: '¡SUBES DE NIVEL!',
   choose: 'Elige una habilidad',
