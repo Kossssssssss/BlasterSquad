@@ -416,6 +416,8 @@ export class Game {
   moveAngle = Math.PI;
 
   private spawnAcc = 0;
+  /** Передих на старті: вороги ще не йдуть, гравець встигає роздивитися керування */
+  private graceT: number = CFG.wave.startDelay;
   /** Поточна зграйка: скільки ще, кут і відстань від загону */
   private packN = 0;
   private packA = 0;
@@ -462,7 +464,6 @@ export class Game {
     this.spawnSquad(0, 0);
     for (const u of this.units) u.pop = 0;
     this.startWave();
-    this.prefill();
   }
 
   /** Стартовий загін з прокачки «Загін» — навколо центру, без окремого ватажка */
@@ -667,6 +668,11 @@ export class Game {
   /** Хвиля: темп появи, еліта, оточення → бос → перемога */
   private updateWave(dt: number): void {
     const W = CFG.wave;
+    if (this.graceT > 0 && this.phase === 'wave') {
+      this.graceT -= dt;
+      if (this.graceT <= 0) this.prefill();
+      return;
+    }
     if (this.phase === 'wave' || this.phase === 'boss') {
       this.groupT -= dt;
       if (this.groupT <= 0) {
@@ -2226,8 +2232,11 @@ export class Game {
     return { x, z };
   }
 
-  /** На старті карта вже жива: зграйки ворогів уже бродять неподалік */
+  /** Після передиху карта оживає: зграйки ворогів з'являються навколо загону */
   private prefill(): void {
+    const L = this.leader;
+    const cx = L ? L.x : this.ctr.x;
+    const cz = L ? L.z : this.ctr.z;
     const n = Math.round((10 + this.stage * 2) * Math.sqrt(this.countMul));
     for (let i = 0; i < n; ) {
       const pack = 1 + Math.floor(Math.random() * 3);
@@ -2235,7 +2244,9 @@ export class Game {
       const d = rnd(13, this.viewRadius + 3);
       for (let k = 0; k < pack && i < n; k++, i++) {
         const kind = this.pickKind();
-        this.spawnEnemy(kind, Math.sin(a) * d + rnd(-1.5, 1.5), Math.cos(a) * d + rnd(-1.5, 1.5));
+        const B = CFG.bound - 1;
+        const o = this.spawnEnemy(kind, clamp(cx + Math.sin(a) * d + rnd(-1.5, 1.5), -B, B), clamp(cz + Math.cos(a) * d + rnd(-1.5, 1.5), -B, B));
+        if (o) this.vfxAdd({ k: 'spawn', x: o.x, z: o.z, r: o.scale, color: CFG.enemy[kind].color });
       }
     }
   }
