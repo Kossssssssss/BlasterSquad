@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type Gear, type GunId } from './config';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
 import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, weapon, type CharGeo } from './models';
-import { alphaAttr, fadeable, Particles, softTexture, spritePool } from './particles';
+import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 import { Decals, World } from './world';
 
 /** Персонаж з інстансів: tinted фарбується кольором, fixed — ні. */
@@ -134,13 +134,6 @@ export class View {
   readonly renderer: THREE.WebGLRenderer;
   /** Меню: камера повільно кружляє навколо загону */
   menu = true;
-  /** Роздільність рендеру: не вище 1.5 (на око як 2, а пікселів на ~44% менше); на слабкому GPU знижується далі */
-  private pr = Math.min(devicePixelRatio, 1.5);
-  private frameSum = 0;
-  private frameN = 0;
-  private slowN = 0;
-  /** Перші секунди не міряємо: компіляція шейдерів і підвантаження дають разові провали */
-  private warmup = 3;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(50, 1, 0.5, 300);
   private hemi = new THREE.HemisphereLight(0xeaf6ff, 0x4a6a35, 1.4);
@@ -197,6 +190,8 @@ export class View {
   private nBar = 0;
   private right = new THREE.Vector3();
   private m = new THREE.Matrix4();
+  private pv = new THREE.Matrix4();
+  private frustum = new THREE.Frustum();
   private c = new THREE.Color();
   private c2 = new THREE.Color();
   private nShadow = 0;
@@ -205,7 +200,7 @@ export class View {
 
   constructor(root: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(this.pr);
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     root.appendChild(this.renderer.domElement);
     this.nums = new FloatNums(root);
     this.flies = new CoinFly(root);
@@ -463,6 +458,8 @@ export class View {
       this.camera.updateMatrixWorld();
       this.right.setFromMatrixColumn(this.camera.matrixWorld, 0);
       this.world.update(dt, t, L.x, L.z, Math.max(14, g.viewRadius));
+      this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
+      this.world.cull(this.frustum);
     }
 
     // --- бійці: перевалюються з ноги на ногу, дивляться на ціль, віддача від пострілу
@@ -1453,32 +1450,12 @@ export class View {
 
   private finish(mesh: THREE.InstancedMesh, count: number): void {
     mesh.count = count;
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    upload(mesh.instanceMatrix, count);
+    upload(mesh.instanceColor, count);
   }
 
   render(): void {
     this.renderer.render(this.scene, this.camera);
-  }
-
-  /** Підлаштувати роздільність під швидкість; ms — реальний час між кадрами */
-  adapt(ms: number): void {
-    if (document.hidden || ms > 250) return; // фонова вкладка чи разова затримка — не показник
-    if (this.warmup > 0) {
-      this.warmup -= ms / 1000;
-      return;
-    }
-    this.frameSum += ms;
-    if (++this.frameN < 90) return;
-    const avg = this.frameSum / this.frameN;
-    this.frameSum = this.frameN = 0;
-    // Двічі поспіль < 45 fps — крок униз (до 0.75)
-    this.slowN = avg > 22 ? this.slowN + 1 : 0;
-    if (this.slowN >= 2 && this.pr > 0.75) {
-      this.slowN = 0;
-      this.pr = Math.max(0.75, this.pr - 0.25);
-      this.renderer.setPixelRatio(this.pr);
-    }
   }
 }
 

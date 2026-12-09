@@ -303,10 +303,8 @@ async function boot() {
 
   let last = performance.now();
   function frame(now: number) {
-    const ms = now - last;
-    const dt = Math.min(0.05, ms / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    view.adapt(ms);
     tick(dt, input.read());
     requestAnimationFrame(frame);
   }

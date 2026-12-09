@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { CFG } from './config';
 import { box, cone, cyl, merge, p, sphere } from './models';
-import { alphaAttr, fadeable, Particles, spritePool } from './particles';
+import { alphaAttr, fadeable, Particles, spritePool, upload } from './particles';
 
 interface Biome {
   ground: [number, number];
@@ -352,10 +352,21 @@ interface Weed {
   s: number;
 }
 
+/** Один вид декору: усі екземпляри зберігаємо окремо, а в меш щокадру кладемо лише видимі */
+interface Decor {
+  mesh: THREE.InstancedMesh;
+  n: number;
+  mats: Float32Array;
+  cols: Float32Array | null;
+  /** Сфера кожного екземпляра для відсікання: x, y, z, радіус (з запасом на гойдання) */
+  sph: Float32Array;
+}
+
 export class World {
   readonly root = new THREE.Group();
   private ground: THREE.Mesh;
   private sets: THREE.Group[] = [];
+  private decor: Decor[][] = [];
   private noiseVals: Float32Array;
   private pulseMats: { mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial; basic: boolean }[][] = [];
   private uCloud = { value: 0.22 };
@@ -399,6 +410,8 @@ export class World {
     const gm = new THREE.MeshLambertMaterial({ vertexColors: true, map: detailTexture() });
     groundShader(gm, this.uCloud, this.uLava);
     this.ground = new THREE.Mesh(geo, gm);
+    // Земля — останньою з непрозорих: під декором і бійцями її пікселі відкине тест глибини, а не дорогий шейдер з хмарами
+    this.ground.renderOrder = 1;
     this.root.add(this.ground);
 
     const m = this.m;
@@ -412,14 +425,26 @@ export class World {
       const set = new THREE.Group();
       set.visible = false;
       const pulses: { mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial; basic: boolean }[] = [];
+      const decor: Decor[] = [];
       for (const d of bio.decor) {
         const mat = d.basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
         if (d.sway) windy(mat, d.sway);
         if (d.pulse) pulses.push({ mat, basic: !!d.basic });
         // Межа арени — щільне кільце великого декору
         const border = d.border ? Math.round((B * 8) / 2.2) : 0;
-        const mesh = new THREE.InstancedMesh(d.geo(), mat, d.count + border);
-        for (let i = 0; i < d.count + border; i++) {
+        const n = d.count + border;
+        const geo = d.geo();
+        geo.computeBoundingSphere();
+        geo.computeBoundingBox();
+        const gs = geo.boundingSphere!;
+        const reach = Math.hypot(gs.center.x, gs.center.z) + gs.radius;
+        const top = Math.max(0, geo.boundingBox!.max.y);
+        const mesh = new THREE.InstancedMesh(geo, mat, n);
+        // Відсікаємо самі, поштучно (cull): вбудоване відсікання бачило б лише сферу на всю мапу
+        mesh.frustumCulled = false;
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        const sph = new Float32Array(n * 4);
+        for (let i = 0; i < n; i++) {
           let x: number;
           let z: number;
           if (i < d.count) {
@@ -443,9 +468,23 @@ export class World {
           mesh.setMatrixAt(i, m);
           if (d.tint) mesh.setColorAt(i, c.set(d.tint[i % d.tint.length]));
           if (d.geo === ashVent) this.vents.push({ x, z });
+          // Вітер зсуває верхівку до 2 · sway · висота² (див. windy) — сфера з цим запасом
+          sph[i * 4] = x;
+          sph[i * 4 + 1] = gs.center.y * s;
+          sph[i * 4 + 2] = z;
+          sph[i * 4 + 3] = reach * s + 2 * (d.sway ?? 0) * (top * s) ** 2;
         }
+        mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
+        decor.push({
+          mesh,
+          n,
+          mats: (mesh.instanceMatrix.array as Float32Array).slice(),
+          cols: mesh.instanceColor ? (mesh.instanceColor.array as Float32Array).slice() : null,
+          sph,
+        });
         set.add(mesh);
       }
+      this.decor.push(decor);
       this.pulseMats.push(pulses);
       this.sets.push(set);
       this.root.add(set);
@@ -511,6 +550,40 @@ export class World {
     hemi.color.set(bio.hemi[0]);
     hemi.groundColor.set(bio.hemi[1]);
     this.weeds.length = 0;
+  }
+
+  /** Покласти в меші декору лише те, що в кадрі: камера бачить ~10% мапи, а вершин у декору — сотні тисяч */
+  cull(fr: THREE.Frustum): void {
+    const P = fr.planes;
+    for (const d of this.decor[this.current] ?? []) {
+      const { sph, mats, cols } = d;
+      const dm = d.mesh.instanceMatrix.array as Float32Array;
+      const dc = d.mesh.instanceColor?.array as Float32Array | undefined;
+      let k = 0;
+      next: for (let i = 0; i < d.n; i++) {
+        const j = i * 4;
+        const x = sph[j];
+        const y = sph[j + 1];
+        const z = sph[j + 2];
+        const r = sph[j + 3];
+        for (let q = 0; q < 6; q++) {
+          const pl = P[q];
+          if (pl.normal.x * x + pl.normal.y * y + pl.normal.z * z + pl.constant < -r) continue next;
+        }
+        const a = i * 16;
+        const b = k * 16;
+        for (let t = 0; t < 16; t++) dm[b + t] = mats[a + t];
+        if (cols && dc) {
+          dc[k * 3] = cols[i * 3];
+          dc[k * 3 + 1] = cols[i * 3 + 1];
+          dc[k * 3 + 2] = cols[i * 3 + 2];
+        }
+        k++;
+      }
+      d.mesh.count = k;
+      upload(d.mesh.instanceMatrix, k);
+      upload(d.mesh.instanceColor, k);
+    }
   }
 
   /** Жива мапа: вітер, атмосфера біля камери (cx, cz — центр огляду, r — радіус) */
@@ -694,9 +767,9 @@ export class Decals {
     if (this.items.length > 0 && n === 0) this.clear();
     // Відмерлі лишаються в масиві, поки їх не витіснять — порядок не важливий
     this.mesh.count = n;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
-    this.alpha.needsUpdate = true;
+    upload(this.mesh.instanceMatrix, n);
+    upload(this.mesh.instanceColor, n);
+    upload(this.alpha, n);
   }
 }
 

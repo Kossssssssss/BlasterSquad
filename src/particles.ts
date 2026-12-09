@@ -1,6 +1,17 @@
 /** Частинки на InstancedMesh: тисяча штук — один draw call. Дані — плаский Float32Array. */
 import * as THREE from 'three';
 
+/**
+ * Залити в GPU лише перші n елементів. Просто needsUpdate вантажить увесь буфер, а він розрахований
+ * на ліміт (сотні-тисячі інстансів) — це мегабайти щокадру навіть із п'ятьма ворогами на екрані.
+ */
+export function upload(attr: THREE.BufferAttribute | null | undefined, n: number): void {
+  if (!attr || n <= 0) return;
+  attr.clearUpdateRanges();
+  attr.addUpdateRange(0, n * attr.itemSize);
+  attr.needsUpdate = true;
+}
+
 /** Прозорість на інстанс: атрибут aAlpha множить альфу фрагмента */
 export function fadeable<M extends THREE.Material>(mat: M): M {
   mat.onBeforeCompile = (sh) => {
@@ -197,9 +208,9 @@ export class Particles {
       a[j] = life < 0.5 ? life * 2 : 1;
     }
     this.mesh.count = this.n;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
-    this.alpha.needsUpdate = true;
+    upload(this.mesh.instanceMatrix, this.n);
+    upload(this.mesh.instanceColor, this.n);
+    upload(this.alpha, this.n);
   }
 
   get count(): number {
