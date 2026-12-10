@@ -11,6 +11,7 @@
     "db:schema": "wrangler d1 execute blaster-squad --remote --file worker/schema.sql"
   },
   "dependencies": {
+    "@sentry/browser": "^11.26.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

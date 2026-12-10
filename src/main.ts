@@ -8,6 +8,7 @@ import { Input } from './input';
 import { platform } from './platform';
 import { loadSave, meta, persist, save, squadPower, stageCleared, stagePower, upgCost } from './save';
 import { telemetry } from './telemetry';
+import { initSentry, reportError } from './sentry';
 import { firstMin } from './firstmin';
 import { Ui } from './ui';
 import { View } from './view';
@@ -32,6 +33,7 @@ async function boot() {
   const sdkAt = performance.now();
   const touch = platform.touch();
   telemetry.init({ plat: platform.env, touch });
+  initSentry({ env: platform.env, tags: () => ({ stage: String(save.stage) }) });
   /** Новий гравець — збереження ще не було */
   const newbie = !loadSave();
   if (num('stage')) save.stage = num('stage')!;
@@ -409,6 +411,7 @@ async function boot() {
 
 boot().catch((e: unknown) => {
   telemetry.track('boot_fail', { msg: String(e).slice(0, 200) });
+  reportError(e);
   telemetry.flush();
   throw e;
 });
