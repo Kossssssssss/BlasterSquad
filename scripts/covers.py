@@ -21,5 +21,5 @@ def make(src, w, h, lw, top, out):
     print(out, bg.size)
 
 make('art/raw/cover_land_a.png', 1920, 1080, 860, 20, 'art/covers/cover_1920x1080.jpg')
-make('art/raw/cover_port_a.png', 800, 1200, 700, 40, 'art/covers/cover_800x1200.jpg')
+make('art/raw/cover_port_back_23.png', 800, 1200, 700, 40, 'art/covers/cover_800x1200.jpg')
 make('art/raw/cover_sq_a.png', 800, 800, 560, 10, 'art/covers/cover_800x800.jpg')
