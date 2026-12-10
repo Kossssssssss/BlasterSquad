@@ -17,5 +17,8 @@
       "database_id": "54c7316e-96ba-4dbb-966b-d71b2e575b55"
     }
   ],
-  "observability": { "enabled": true }
+  // Щодня о 03:00 UTC — видалити події, старші за 90 днів (worker/index.ts, scheduled)
+  "triggers": { "crons": ["0 3 * * *"] },
+  // Workers Logs вимкнено: вони пишуть заголовки запитів (з IP гравця), а політика обіцяє, що IP не зберігається
+  "observability": { "enabled": false }
 }

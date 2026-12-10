@@ -17,6 +17,8 @@ interface Env {
 const MAX_BODY = 32_000;
 const MAX_EVENTS = 100;
 const EV = /^[a-z][a-z0-9_]{0,31}$/;
+/** Скільки днів зберігаємо події (політика: 3 місяці). */
+const RETENTION_DAYS = 90;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -82,5 +84,10 @@ export default {
     }
     if (url.pathname === '/report' && req.method === 'GET') return report(req, env);
     return env.ASSETS.fetch(req);
+  },
+
+  /** Щодня (cron у wrangler.jsonc): події, старші за RETENTION_DAYS, видаляємо — так обіцяє політика конфіденційності (3 місяці). */
+  async scheduled(_ev: unknown, env: Env): Promise<void> {
+    await env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(Date.now() - RETENTION_DAYS * 86_400_000).all();
   },
 };
