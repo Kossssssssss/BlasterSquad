@@ -1285,3 +1285,31 @@
 - input_image_0: art/ref/style_toy.png
 - input_image_1: art/ref/enemies_sheet.jpg
 - промпт: Mobile game key art illustration, no text, no letters, no logo. Wide landscape composition, three quarter view. On the left a squad of five big cute chunky cartoon toy army soldiers in green helmets pushed up high and teal uniforms, faces fully visible under the helmets with big expressive angry determined eyes and open shouting mouths, facing right toward the viewer three quarter, firing glowing yellow blaster bullets with bright muzzle flashes at a horde of big round cute angry cartoon monsters from the second reference image on the right (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle), all with big clear faces and eyes. Bullets hitting the monsters with explosion puffs and flying gold coins. Sunny green grass meadow with round cartoon trees and blue sky with soft clouds. All characters stand in the upper and middle part of the image; the bottom 35 percent of the image is empty smooth short green grass with nothing on it. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_sq_62.png
+- дата: 2026-12-10 18:39
+- модель: runware flux-2-klein-9b, 1024x1024, seed 62, ціна $0.00273
+- input_image_0: art/ref/cover_land_62_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as a square image: exactly the same scene, same characters and same style. On the left three big chunky cartoon toy army soldiers in green helmets and teal uniforms with the same fully visible angry shouting faces and big eyes, firing glowing yellow blaster bullets with bright muzzle flashes at the same horde of big cute angry cartoon monsters on the right (pink blob, brown gorilla brute, red horned devil, black bomb, pink pig blob, blue rhino, purple one-eyed horned blob, green turtle) with big clear faces, explosion puffs and flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. Characters fill the upper and middle part of the image, the bottom 30 percent is empty smooth short green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_sq_71.png
+- дата: 2026-12-10 18:39
+- модель: runware flux-2-klein-9b, 1024x1024, seed 71, ціна $0.00273
+- input_image_0: art/ref/cover_land_62_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as a square image: exactly the same scene, same characters and same style. On the left three big chunky cartoon toy army soldiers in green helmets and teal uniforms with the same fully visible angry shouting faces and big eyes, firing glowing yellow blaster bullets with bright muzzle flashes at the same horde of big cute angry cartoon monsters on the right (pink blob, brown gorilla brute, red horned devil, black bomb, pink pig blob, blue rhino, purple one-eyed horned blob, green turtle) with big clear faces, explosion puffs and flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. Characters fill the upper and middle part of the image, the bottom 30 percent is empty smooth short green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_sq_73.png
+- дата: 2026-12-10 18:39
+- модель: runware flux-2-klein-9b, 1024x1024, seed 73, ціна $0.00273
+- input_image_0: art/ref/cover_land_62_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as a square image: exactly the same scene, same characters and same style. On the left three big chunky cartoon toy army soldiers in green helmets and teal uniforms with the same fully visible angry shouting faces and big eyes, firing glowing yellow blaster bullets with bright muzzle flashes at the same horde of big cute angry cartoon monsters on the right (pink blob, brown gorilla brute, red horned devil, black bomb, pink pig blob, blue rhino, purple one-eyed horned blob, green turtle) with big clear faces, explosion puffs and flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. Characters fill the upper and middle part of the image, the bottom 30 percent is empty smooth short green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_sq_72.png
+- дата: 2026-12-10 18:39
+- модель: runware flux-2-klein-9b, 1024x1024, seed 72, ціна $0.00273
+- input_image_0: art/ref/cover_land_62_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as a square image: exactly the same scene, same characters and same style. On the left three big chunky cartoon toy army soldiers in green helmets and teal uniforms with the same fully visible angry shouting faces and big eyes, firing glowing yellow blaster bullets with bright muzzle flashes at the same horde of big cute angry cartoon monsters on the right (pink blob, brown gorilla brute, red horned devil, black bomb, pink pig blob, blue rhino, purple one-eyed horned blob, green turtle) with big clear faces, explosion puffs and flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. Characters fill the upper and middle part of the image, the bottom 30 percent is empty smooth short green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.

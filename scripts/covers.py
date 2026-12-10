@@ -24,4 +24,4 @@ def make(src, w, h, lw, bottom, out):
 
 make('art/raw/cover6_land_62.png', 1920, 1080, 720, 16, 'art/covers/cover_1920x1080.jpg')
 make('art/raw/cover3_port_42.png', 800, 1200, 720, 110, 'art/covers/cover_800x1200.jpg')
-make('art/raw/cover2_sq_32.png', 800, 800, 520, 20, 'art/covers/cover_800x800.jpg')
+make('art/raw/cover6_sq_71.png', 800, 800, 540, 10, 'art/covers/cover_800x800.jpg')
