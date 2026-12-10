@@ -24,7 +24,7 @@ import { el } from './hud';
 import { T } from './i18n';
 import { ico } from './icons';
 import logoUrl from './assets/logo.webp';
-import { buy, canBuy, evolving, meta, resetAll, save, squadPower, stagePower, upgCost } from './save';
+import { buy, canBuy, evolving, meta, save, squadPower, stagePower, upgCost } from './save';
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 const SHOP_ICON: Record<UpgId, string> = { gun: 'ico_dmg', fire: 'up_fire', squad: 'up_squad', coin: 'up_income' };
@@ -55,8 +55,6 @@ export interface UiActions {
   toggleSound(): void;
   /** Куплено рівень — оновити загін на екрані; evolved — пушка еволюціонувала в нову */
   bought(id: UpgId, evolved: boolean): void;
-  /** Прогрес скинуто — новий загін і перша місцевість */
-  reset(): void;
   sfx(name: string): void;
   /** Обрано вміння на новому рівні */
   pick(id: PerkId): void;
@@ -144,7 +142,6 @@ export class Ui {
       <div class="h-top">
         <div class="h-left">
           <button class="btn small sound"></button>
-          <button class="btn small reset" title="${T.reset}">${ico('reset')}</button>
         </div>
         <div class="h-world">
           <img class="logo" src="${logoUrl}" alt="Blaster Squad" draggable="false">
@@ -156,7 +153,8 @@ export class Ui {
       <div class="h-bottom">
         <div class="tap">${ico('ico_tap')} ${T.tap}</div>
         <div class="cards"><span class="h-hint">${ico('ico_up')} ${T.weak}</span></div>
-      </div>`;
+      </div>
+      <a class="h-privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>`;
     this.scr.pause.innerHTML = `
       <div class="panel">
         <h2>${T.paused}</h2>
@@ -176,25 +174,6 @@ export class Ui {
     on('.to-home', () => this.a.home());
     on('.sound', () => {
       this.a.toggleSound();
-      this.refresh();
-    });
-    // Скидання всього прогресу: перше натискання питає «Точно?», друге — скидає
-    const reset = home.querySelector('.reset') as HTMLButtonElement;
-    let armT = 0;
-    reset.addEventListener('click', () => {
-      if (!reset.classList.contains('arm')) {
-        this.a.sfx('click');
-        reset.classList.add('arm');
-        reset.innerHTML = `${ico('reset')} ${T.resetAsk}`;
-        clearTimeout(armT);
-        armT = window.setTimeout(() => this.disarm(), 2500);
-        return;
-      }
-      clearTimeout(armT);
-      this.disarm();
-      resetAll();
-      this.a.sfx('merge');
-      this.a.reset();
       this.refresh();
     });
 
@@ -239,7 +218,6 @@ export class Ui {
   refresh(): void {
     const home = this.scr.home;
     this.root.querySelectorAll('.sound').forEach((e) => (e.innerHTML = ico(save.muted ? 'sound_off' : 'sound_on')));
-    (home.querySelector('.reset') as HTMLElement).hidden = save.coins === 0 && save.stage === 1 && !Object.values(save.upg).some((v) => v > 0);
     home.querySelector('.h-coins b')!.textContent = fmt(save.coins);
     const world = stageWorld(save.stage);
     const wave = stageWave(save.stage);
@@ -316,12 +294,6 @@ export class Ui {
       c.classList.toggle('can', canBuy(id));
       fitName(c.querySelector<HTMLElement>('.c-name')!);
     });
-  }
-
-  private disarm(): void {
-    const r = this.scr.home.querySelector('.reset') as HTMLElement;
-    r.classList.remove('arm');
-    r.innerHTML = ico('reset');
   }
 
   show(s: Screen): void {

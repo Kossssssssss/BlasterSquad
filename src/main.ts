@@ -93,13 +93,6 @@ async function boot() {
         ui.newGun(game.gun, () => ui.show('home'));
       }
     },
-    reset: () => {
-      telemetry.track('reset');
-      telemetry.flush();
-      game = fresh();
-      lastBiome = game.biome;
-      hud.flash();
-    },
     sfx: (n) => audio.play(n),
     pick: (id) => {
       telemetry.track('perk', { id, lvl: game.level, t: Math.round(game.time) });

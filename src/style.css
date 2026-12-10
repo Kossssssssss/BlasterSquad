@@ -701,19 +701,25 @@ button {
   align-items: flex-start;
   gap: 8px;
 }
-
-.h-top .reset {
-  height: 40px;
-  padding: 0 12px;
-  font-size: 20px;
-  white-space: nowrap;
+.h-privacy {
+  position: absolute;
+  right: 10px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  pointer-events: auto;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000;
+  text-decoration: none;
 }
-
-.h-top .reset.arm {
-  font-size: 15px;
-  background: linear-gradient(#ff8a7a, #e8343a);
-  color: #fff;
-  text-shadow: 0 2px 0 #1b2440;
+.h-privacy:hover {
+  text-decoration: underline;
+}
+/* Вузький екран: картки на всю ширину — підняти їх над посиланням */
+@media (max-width: 820px) {
+  .screen.home {
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
+  }
 }
 
 .h-top .sound {
@@ -1565,11 +1571,6 @@ img.ico {
   height: 34px;
 }
 
-.h-top .reset img.ico {
-  width: 26px;
-  height: 26px;
-}
-
 .h-power img.ico {
   align-self: center;
   width: 28px;
@@ -1721,14 +1722,8 @@ img.ico {
   padding: 8px 9px 12px 7px;
 }
 
-.h-top .reset.arm {
-  border-image-source: url('./assets/ui/btn_red.webp');
-  background: none;
-}
-
-/* Круглі кнопки звуку й скидання */
-.h-top .sound,
-.h-top .reset:not(.arm) {
+/* Кругла кнопка звуку */
+.h-top .sound {
   width: 48px;
   height: 48px;
   box-sizing: border-box;
@@ -1848,8 +1843,7 @@ img.ico {
 }
 
 @media (max-width: 420px) {
-  .h-top .sound,
-  .h-top .reset:not(.arm) {
+  .h-top .sound {
     width: 40px;
     height: 40px;
   }
