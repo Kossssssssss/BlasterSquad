@@ -1,12 +1,14 @@
 {
   "name": "blaster-squad",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "deploy": "npm run build && wrangler deploy",
+    "db:schema": "wrangler d1 execute blaster-squad --remote --file worker/schema.sql"
   },
   "dependencies": {
     "three": "^0.187.0"
@@ -14,6 +16,7 @@
   "devDependencies": {
     "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "wrangler": "^4.173.0"
   }
 }

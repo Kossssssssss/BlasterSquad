@@ -1,0 +1,21 @@
+{
+  // Збірка гри (dist) + аналітика (/api/e → D1) + звіти (/report). Залити: npm run deploy
+  // Перший раз: npx wrangler d1 create blaster-squad → вписати database_id нижче → npm run db:schema
+  // → npx wrangler secret put REPORT_PASSWORD
+  "name": "blaster-squad",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/report"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blaster-squad",
+      "database_id": "TODO-після-wrangler-d1-create"
+    }
+  ],
+  "observability": { "enabled": true }
+}

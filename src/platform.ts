@@ -153,6 +153,11 @@ export const platform = {
     });
   },
 
+  /** Де запущена гра (для аналітики): crazygames | web. */
+  get env(): string {
+    return sdk?.environment === 'crazygames' ? 'crazygames' : 'web';
+  },
+
   /** Мова гравця з CrazyGames; локально SDK завжди дає en-US — тоді вирішує браузер. */
   locale(): string | null {
     if (sdk?.environment !== 'crazygames') return null;
@@ -215,12 +220,12 @@ export const platform = {
     return ADS ? showAd('rewarded') : Promise.resolve(false);
   },
 
-  /** Звичайна реклама в природних паузах, не частіше ніж раз на 2.5 хв. */
-  midgame(): Promise<void> {
+  /** Звичайна реклама в природних паузах, не частіше ніж раз на 2.5 хв. null — рекламу й не просили (для аналітики). */
+  midgame(): Promise<boolean | null> {
     const now = performance.now();
-    if (!ADS || !sdk || now - lastMidgame < MIDGAME_GAP) return Promise.resolve();
+    if (!ADS || !sdk || now - lastMidgame < MIDGAME_GAP) return Promise.resolve(null);
     lastMidgame = now;
-    return showAd('midgame').then(() => undefined);
+    return showAd('midgame');
   },
 
   getItem(k: string): string | null {

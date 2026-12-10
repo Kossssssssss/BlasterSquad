@@ -78,6 +78,9 @@ export interface ResultData {
   canDouble: boolean;
 }
 
+/** Спільна політика конфіденційності ігор Kosmo Games (джерело — у репозиторії Sky Post) */
+const PRIVACY_URL = 'https://kosmogames.pages.dev/privacy';
+
 type Screen = 'home' | 'pause' | 'levelup' | 'result' | 'revive' | 'unlock' | null;
 
 /** Картинка пушки */
@@ -159,6 +162,7 @@ export class Ui {
         <h2>${T.paused}</h2>
         <button class="btn big resume">${ico('ico_play')} ${T.resume}</button>
         <div class="row"><button class="btn small sound"></button><button class="btn small to-home">${T.menu}</button></div>
+        <a class="privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>
       </div>`;
 
     const on = (sel: string, fn: () => void) =>

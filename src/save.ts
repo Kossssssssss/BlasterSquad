@@ -37,13 +37,15 @@ export const save = {
   upg: zeroUpg(),
   /** Найкраще комбо за весь час */
   bestCombo: 0,
+  /** Загальний час у бою, с (для аналітики) */
+  time: 0,
 };
 
 const int = (v: unknown, min: number, max: number, def: number) =>
   typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : def;
 
-/** Читати після platform.init(), щоб підхопити data-модуль SDK. */
-export function loadSave(): void {
+/** Читати після platform.init(), щоб підхопити data-модуль SDK. false — збереження ще не було (новий гравець). */
+export function loadSave(): boolean {
   try {
     const raw = platform.getItem(KEY);
     if (!raw) {
@@ -55,7 +57,7 @@ export function loadSave(): void {
           break;
         }
       }
-      return;
+      return false;
     }
     const d = JSON.parse(raw);
     save.coins = int(d.coins, 0, 1e15, 0);
@@ -63,9 +65,12 @@ export function loadSave(): void {
     save.runs = int(d.runs, 0, 1e9, 0);
     save.muted = !!d.muted;
     save.bestCombo = int(d.bestCombo, 0, 1e9, 0);
+    save.time = int(d.time, 0, 1e10, 0);
     for (const id of SHOP_IDS) save.upg[id] = int(d.upg?.[id], 0, upgMax(id), 0);
+    return true;
   } catch {
     /* зіпсоване збереження — починаємо з нуля */
+    return false;
   }
 }
 
@@ -99,6 +104,7 @@ export function resetAll(): void {
   save.stage = 1;
   save.runs = 0;
   save.bestCombo = 0;
+  save.time = 0;
   save.upg = zeroUpg();
   persist();
 }

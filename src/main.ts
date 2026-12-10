@@ -6,7 +6,9 @@ import { Hud } from './hud';
 import { loadLang, pickLang, T } from './i18n';
 import { Input } from './input';
 import { platform } from './platform';
-import { loadSave, meta, persist, save, squadPower, stageCleared, stagePower } from './save';
+import { loadSave, meta, persist, save, squadPower, stageCleared, stagePower, upgCost } from './save';
+import { telemetry } from './telemetry';
+import { firstMin } from './firstmin';
 import { Ui } from './ui';
 import { View } from './view';
 import { GUN_ICONS } from './icons';
@@ -23,11 +25,30 @@ const WORLD_MUSIC: Track[] = ['meadow', 'desert', 'tundra', 'lava'];
 type State = 'home' | 'play' | 'pause' | 'levelup' | 'dying' | 'revive' | 'result';
 
 async function boot() {
+  // Етапи завантаження для аналітики (ready): js — бандл запустився, sdk — чекали SDK, lang — мова
+  const jsAt = performance.now();
   platform.loadingStart();
   await platform.init();
-  loadSave();
+  const sdkAt = performance.now();
+  const touch = platform.touch();
+  telemetry.init({ plat: platform.env, touch });
+  /** Новий гравець — збереження ще не було */
+  const newbie = !loadSave();
   if (num('stage')) save.stage = num('stage')!;
+  telemetry.context(() => ({ stage: save.stage, gt: save.time }));
   await loadLang(pickLang(DEV ? params.get('lang') : null, platform.locale(), ...navigator.languages));
+  const langAt = performance.now();
+  telemetry.track('start', {
+    new: newbie,
+    lang: document.documentElement.lang || null,
+    touch,
+    w: innerWidth,
+    h: innerHeight,
+    coins: save.coins,
+    runs: save.runs,
+    power: squadPower(),
+    need: stagePower(save.stage),
+  });
   audio.setMuted(save.muted);
   platform.onPortalMute((m) => audio.setPortalMuted(m));
 
@@ -41,6 +62,10 @@ async function boot() {
   let dyingT = 0;
   let lastGain = 0;
   let revived = false;
+  /** У цій спробі вже був бос (для події boss) */
+  let bossSeen = false;
+  /** Номер поточної спроби (1 — перша) */
+  let runN = 0;
   /** Гра стоїть під час реклами */
   let adPaused = false;
 
@@ -53,7 +78,11 @@ async function boot() {
       audio.setMuted(save.muted);
       persist();
     },
-    bought: (_id, evolved) => {
+    bought: (id, evolved) => {
+      const lvl = save.upg[id];
+      const first = Object.values(save.upg).reduce((a, b) => a + b, 0) === 1;
+      telemetry.track('buy', { item: id, lvl, cost: upgCost(id, lvl - 1), evolved, first, coins: save.coins });
+      firstMin.once('fm_buy', { item: id });
       // Новий загін з новими рівнями — бійці «вискакують»
       game = fresh();
       for (const u of game.units) u.pop = 0.35;
@@ -65,12 +94,16 @@ async function boot() {
       }
     },
     reset: () => {
+      telemetry.track('reset');
+      telemetry.flush();
       game = fresh();
       lastBiome = game.biome;
       hud.flash();
     },
     sfx: (n) => audio.play(n),
     pick: (id) => {
+      telemetry.track('perk', { id, lvl: game.level, t: Math.round(game.time) });
+      firstMin.once('fm_perk', { id });
       game.applyPerk(id);
       if (game.pendingLevels > 0) openLevelup();
       else {
@@ -82,6 +115,7 @@ async function boot() {
     revive: (yes) => void tryRevive(yes),
   }, GUN_ICONS);
   const canvas = view.renderer.domElement;
+  canvas.addEventListener('webglcontextlost', () => telemetry.track('gl_lost'));
   const input = new Input(canvas, hud.joy);
 
   // Перший жест — дозволити звук (capture: і з кнопок інтерфейсу)
@@ -91,7 +125,7 @@ async function boot() {
 
   // Торкнувся екрана (не кнопки) — гра почалась; палець одразу керує загоном
   canvas.addEventListener('pointerdown', () => {
-    if (state === 'home') void startRun();
+    if (state === 'home') void startRun('tap');
   });
 
   function setState(s: State) {
@@ -108,10 +142,18 @@ async function boot() {
     audio.music(state === 'home' ? 'menu' : fight ? (game.phase === 'boss' ? 'boss' : WORLD_MUSIC[game.biome]) : null);
   }
 
-  async function startRun() {
+  /** how — як почали: tap (торкнувся поля) | key (пробіл / Enter) */
+  async function startRun(how: 'tap' | 'key') {
     if (state !== 'home') return;
     // Реклама між спробами (не частіше ніж раз на 2.5 хв; на Basic Launch — вимкнена)
-    if (save.runs > 0) await platform.midgame();
+    if (save.runs > 0) {
+      const ad = await platform.midgame();
+      if (ad !== null) telemetry.track('ad', { type: 'midgame', place: 'run', ok: ad });
+    }
+    telemetry.track('run', { n: save.runs + 1, first: save.runs === 0, how, power: squadPower(), need: stagePower(save.stage), gun: game.gun });
+    firstMin.once(save.runs === 0 ? 'fm_run' : 'fm_run2', { how });
+    bossSeen = false;
+    runN = save.runs + 1;
     lastBiome = game.biome;
     revived = false;
     hud.reset(save.runs < 3);
@@ -138,7 +180,9 @@ async function boot() {
 
   async function tryRevive(yes: boolean) {
     if (state !== 'revive') return;
-    if (yes && (await platform.rewarded())) {
+    const ok = yes && (await platform.rewarded());
+    if (yes) telemetry.track('ad', { type: 'rewarded', place: 'revive', ok });
+    if (ok) {
       revived = true;
       game.revive();
       ui.show(null);
@@ -149,8 +193,25 @@ async function boot() {
     showResult(false);
   }
 
+  /** Підсумок спроби для аналітики (до stageCleared: етап — той, що грали) */
+  function runData() {
+    return {
+      n: runN,
+      t: Math.round(game.time),
+      kills: game.kills,
+      lvl: game.level,
+      combo: game.bestCombo,
+      coins: Math.floor(game.earned),
+      units: game.units.length,
+      boss: bossSeen,
+      revived,
+    };
+  }
+
   /** Підсумок спроби: монети в гаманець, етап далі (якщо перемога) */
   function showResult(won: boolean) {
+    const stage = save.stage;
+    telemetry.context(() => ({ stage, gt: save.time }));
     lastGain = Math.floor(game.earned);
     save.coins += lastGain;
     save.runs++;
@@ -163,6 +224,9 @@ async function boot() {
     audio.play(won ? (world ? 'bossDown' : 'gate') : 'over');
     // happytime — рідко: лише за пройдений світ (і еволюцію пушки), не за кожен етап
     if (world) platform.happytime();
+    telemetry.track('end', { ...runData(), won, world });
+    firstMin.once('fm_end', { won });
+    telemetry.flush();
     ui.result({
       won,
       world,
@@ -177,7 +241,9 @@ async function boot() {
 
   async function closeResult(dbl: boolean) {
     if (state !== 'result') return;
-    if (dbl && (await platform.rewarded())) {
+    const ok = dbl && (await platform.rewarded());
+    if (dbl) telemetry.track('ad', { type: 'rewarded', place: 'double', ok });
+    if (ok) {
       save.coins += lastGain;
       lastGain *= 2;
       persist();
@@ -186,6 +252,7 @@ async function boot() {
   }
 
   function goHome() {
+    telemetry.context(() => ({ stage: save.stage, gt: save.time }));
     game = fresh();
     setState('home');
     ui.show('home');
@@ -211,6 +278,7 @@ async function boot() {
 
   /** Вийти з паузи на головний екран: зібрані монети лишаються, етап — той самий */
   function quit() {
+    telemetry.track('end', { ...runData(), quit: true });
     lastGain = Math.floor(game.earned);
     save.coins += lastGain;
     persist();
@@ -222,7 +290,7 @@ async function boot() {
     if (e.code === 'KeyP') {
       if (state === 'play') pause();
       else if (state === 'pause') resume();
-    } else if ((e.code === 'Space' || e.code === 'Enter') && state === 'home') void startRun();
+    } else if ((e.code === 'Space' || e.code === 'Enter') && state === 'home') void startRun('key');
     else if (state === 'levelup' && /^(Digit|Numpad)[123]$/.test(e.code)) ui.pickKey(Number(e.code.slice(-1)) - 1);
   });
   document.addEventListener('visibilitychange', () => {
@@ -235,11 +303,31 @@ async function boot() {
     audio.setPaused(p);
   });
 
+  /** Стан гри для зрізів першої хвилини й події exit */
+  const snap = () => ({
+    state,
+    stage: save.stage,
+    runs: save.runs,
+    kills: state === 'home' ? null : game.kills,
+    lvl: state === 'home' ? null : game.level,
+    rt: state === 'home' ? null : Math.round(game.time),
+  });
+  telemetry.onExit(() => ({ ...firstMin.exit(), ...snap() }));
+
   function tick(dt: number, dir: { x: number; z: number }) {
     const run = state === 'play' || state === 'dying' || state === 'result' || state === 'revive';
+    const moving = state === 'play' && (dir.x !== 0 || dir.z !== 0);
+    firstMin.frame(moving, snap);
+    if (moving) firstMin.once('fm_move', { how: input.stick ? 'stick' : 'keys' });
     if (run && !adPaused) {
       const play = state === 'play';
+      if (play) save.time += dt;
       game.update(dt, play ? dir.x : 0, play ? dir.z : 0);
+      if (game.phase === 'boss' && !bossSeen) {
+        bossSeen = true;
+        telemetry.track('boss', { t: Math.round(game.time), units: game.units.length, lvl: game.level });
+        firstMin.once('fm_boss');
+      }
       for (const ev of game.events) {
         if (ev.type === 'msg') hud.msg(ev.text, ev.sub, ev.icon);
         else if (ev.type === 'sfx') {
@@ -280,7 +368,7 @@ async function boot() {
         for (let i = 0; i < n; i++) tick(1 / 60, { x: mx, z: mz });
         return (performance.now() - t0) / n;
       },
-      ui: { start: () => startRun(), home: () => quit(), state: () => state },
+      ui: { start: () => startRun('key'), home: () => quit(), state: () => state },
       save,
       // Для симуляції балансу: живі об'єкти конфігу й клас гри
       dev: { CFG, UPG, Game, squadPower, stagePower },
@@ -302,13 +390,32 @@ async function boot() {
   }
 
   let last = performance.now();
+  let first = true;
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     tick(dt, input.read());
+    if (first) {
+      first = false;
+      const ms = (t: number) => Math.round(t);
+      telemetry.track('ready', {
+        ms: ms(performance.now()),
+        js: ms(jsAt),
+        sdk: ms(sdkAt - jsAt),
+        lang: ms(langAt - sdkAt),
+        pr: view.renderer.getPixelRatio(),
+        touch,
+        new: newbie,
+      });
+      firstMin.begin(newbie);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
 
-void boot();
+boot().catch((e: unknown) => {
+  telemetry.track('boot_fail', { msg: String(e).slice(0, 200) });
+  telemetry.flush();
+  throw e;
+});

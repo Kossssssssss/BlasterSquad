@@ -49,6 +49,11 @@ export class Input {
     target.addEventListener('pointercancel', end);
   }
 
+  /** Зараз керують джойстиком (пальцем чи мишею), а не клавішами */
+  get stick(): boolean {
+    return !!this.joy;
+  }
+
   /** Напрямок руху у світі: x — праворуч, z — до камери (екран вниз). Довжина ≤ 1. */
   read(): { x: number; z: number } {
     if (this.joy) {
