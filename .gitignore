@@ -4,3 +4,4 @@ art/raw/
 .wrangler/
 .dev.vars
 *.zip
+art/video/*.mp4

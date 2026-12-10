@@ -1035,3 +1035,45 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: art/ref/enemy_brute.png
 - промпт: Single mobile game icon of a boss monster based on the creature from the second reference image: a huge dark steel grey gorilla-like brute titan with huge arms, glowing angry eyes, two white tusks and a row of bone white spikes along its back and shoulders, bigger and meaner than the reference. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outline of uniform width, bubbly rounded shapes, bright saturated colors with soft gradient shading and a white glossy highlight, three quarter front view, centered with generous padding, plain flat solid white background, no text, no drop shadow
+
+## art/raw/cover_sq_a.png
+- дата: 2026-12-10 17:37
+- модель: runware flux-2-klein-9b, 1024x1024, seed 11, ціна $0.00273
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. A squad of six cute chunky cartoon toy army soldiers in green helmets and teal uniforms, standing together in a tight group, all firing glowing yellow blaster bullets with bright muzzle flashes, toward a big horde of the round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) charging at them. Sunny green grass meadow battlefield with round cartoon trees, flying gold coins, small explosion puffs, dynamic action. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp. Square composition: soldiers in the lower left, monsters charging from the right, the top 40 percent is clear bright blue sky with soft clouds as empty space.
+
+## art/raw/cover_sq_b.png
+- дата: 2026-12-10 17:37
+- модель: runware flux-2-klein-9b, 1024x1024, seed 12, ціна $0.00273
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. A squad of six cute chunky cartoon toy army soldiers in green helmets and teal uniforms, standing together in a tight group, all firing glowing yellow blaster bullets with bright muzzle flashes, toward a big horde of the round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) charging at them. Sunny green grass meadow battlefield with round cartoon trees, flying gold coins, small explosion puffs, dynamic action. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp. Square composition: soldiers in the lower left, monsters charging from the right, the top 40 percent is clear bright blue sky with soft clouds as empty space.
+
+## art/raw/cover_land_a.png
+- дата: 2026-12-10 17:37
+- модель: runware flux-2-klein-9b, 1920x1088, seed 11, ціна $0.00403
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. A squad of six cute chunky cartoon toy army soldiers in green helmets and teal uniforms, standing together in a tight group, all firing glowing yellow blaster bullets with bright muzzle flashes, toward a big horde of the round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) charging at them. Sunny green grass meadow battlefield with round cartoon trees, flying gold coins, small explosion puffs, dynamic action. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp. Wide landscape composition: soldiers in the lower left third, monsters coming from the right, the upper center area is clear bright blue sky with soft clouds as empty space.
+
+## art/raw/cover_land_b.png
+- дата: 2026-12-10 17:37
+- модель: runware flux-2-klein-9b, 1920x1088, seed 12, ціна $0.00403
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. A squad of six cute chunky cartoon toy army soldiers in green helmets and teal uniforms, standing together in a tight group, all firing glowing yellow blaster bullets with bright muzzle flashes, toward a big horde of the round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) charging at them. Sunny green grass meadow battlefield with round cartoon trees, flying gold coins, small explosion puffs, dynamic action. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp. Wide landscape composition: soldiers in the lower left third, monsters coming from the right, the upper center area is clear bright blue sky with soft clouds as empty space.
+
+## art/raw/cover_port_b.png
+- дата: 2026-12-10 17:37
+- модель: runware flux-2-klein-9b, 832x1216, seed 12, ціна $0.00273
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. A squad of six cute chunky cartoon toy army soldiers in green helmets and teal uniforms, standing together in a tight group, all firing glowing yellow blaster bullets with bright muzzle flashes, toward a big horde of the round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) charging at them. Sunny green grass meadow battlefield with round cartoon trees, flying gold coins, small explosion puffs, dynamic action. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp. Tall portrait composition: soldiers at the bottom center seen from slightly above, monsters charging from the middle of the image toward them, the top third is clear bright blue sky with soft clouds as empty space.
+
+## art/raw/cover_port_a.png
+- дата: 2026-12-10 17:37
+- модель: runware flux-2-klein-9b, 832x1216, seed 11, ціна $0.00273
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. A squad of six cute chunky cartoon toy army soldiers in green helmets and teal uniforms, standing together in a tight group, all firing glowing yellow blaster bullets with bright muzzle flashes, toward a big horde of the round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) charging at them. Sunny green grass meadow battlefield with round cartoon trees, flying gold coins, small explosion puffs, dynamic action. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp. Tall portrait composition: soldiers at the bottom center seen from slightly above, monsters charging from the middle of the image toward them, the top third is clear bright blue sky with soft clouds as empty space.
