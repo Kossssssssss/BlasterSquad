@@ -1313,3 +1313,18 @@
 - input_image_0: art/ref/cover_land_62_ref.jpg
 - input_image_1: art/ref/style_toy.png
 - промпт: Recreate the first reference image as a square image: exactly the same scene, same characters and same style. On the left three big chunky cartoon toy army soldiers in green helmets and teal uniforms with the same fully visible angry shouting faces and big eyes, firing glowing yellow blaster bullets with bright muzzle flashes at the same horde of big cute angry cartoon monsters on the right (pink blob, brown gorilla brute, red horned devil, black bomb, pink pig blob, blue rhino, purple one-eyed horned blob, green turtle) with big clear faces, explosion puffs and flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. Characters fill the upper and middle part of the image, the bottom 30 percent is empty smooth short green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover7_sq_2.png
+- дата: 2026-12-10 16:40
+- модель: runware runware:102@1 outpaint top 192 bottom 256, з art/raw/cover6_land_62_small.png, 1024x1024, seed 2, ціна $0.0045
+- промпт: Cartoon game illustration continuing the same scene: above, bright blue sky with soft white clouds and the tops of round green cartoon trees at the left and right edges; below, smooth even short green grass lawn with a few tiny grass tufts, no objects, no characters. Glossy cartoon style, thick dark navy outlines, bright saturated colors, crisp clean
+
+## art/raw/cover7_sq_1.png
+- дата: 2026-12-10 16:40
+- модель: runware runware:102@1 outpaint top 192 bottom 256, з art/raw/cover6_land_62_small.png, 1024x1024, seed 1, ціна $0.0045
+- промпт: Cartoon game illustration continuing the same scene: above, bright blue sky with soft white clouds and the tops of round green cartoon trees at the left and right edges; below, smooth even short green grass lawn with a few tiny grass tufts, no objects, no characters. Glossy cartoon style, thick dark navy outlines, bright saturated colors, crisp clean
+
+## art/raw/cover7_sq_3.png
+- дата: 2026-12-10 16:41
+- модель: runware runware:102@1 outpaint top 192 bottom 256, з art/raw/cover6_land_62_small.png, 1024x1024, seed 3, ціна $0.0045
+- промпт: Cartoon game illustration continuing the same scene: above, bright blue sky with soft white clouds and the tops of round green cartoon trees at the left and right edges; below, smooth even short green grass lawn with a few tiny grass tufts, no objects, no characters. Glossy cartoon style, thick dark navy outlines, bright saturated colors, crisp clean
