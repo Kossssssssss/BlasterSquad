@@ -1196,3 +1196,92 @@
 - input_image_0: art/ref/style_toy.png
 - input_image_1: art/ref/enemies_sheet.jpg
 - промпт: Mobile game key art illustration, no text, no letters, no logo. High camera angle looking down at a big flat green grass field, three quarter top-down view like a strategy game, the grass ground fills the whole image, no sky, no horizon. In the middle of the image five cute chunky cartoon toy army soldiers in green helmets and teal uniforms seen from behind, backs to the viewer, aiming their guns forward and firing glowing yellow blaster bullets away from the viewer. In the upper part of the image a horde of round cute angry cartoon monsters from the second reference image (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle) running on the grass toward the soldiers, every monster standing on the ground with a soft shadow under it. Bullets hitting the monsters with small explosion puffs and flying gold coins, a few round cartoon bushes and small rocks on the grass. The bottom 30 percent of the image is empty smooth grass with nothing on it. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover4_land_11.png
+- дата: 2026-12-10 18:31
+- модель: runware flux-2-klein-9b, 1920x1088, seed 11, ціна $0.00403
+- input_image_0: art/ref/cover_land_a_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as the same scene in the same cartoon style: the same squad of chunky toy army soldiers in green helmets and teal uniforms with clearly visible angry determined faces and eyes, firing glowing yellow blaster bullets with muzzle flashes at the same horde of cute angry cartoon monsters with clearly visible faces (brown tusked brutes, red horned devil, pink blob, black bomb, blue antenna blob, green turtle, purple blob, grey rhino), flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. The camera is pulled back a little: all characters stand in the middle band of the image, and the bottom 35 percent of the image is empty smooth green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, high detail, crisp.
+
+## art/raw/cover4_land_52.png
+- дата: 2026-12-10 18:31
+- модель: runware flux-2-klein-9b, 1920x1088, seed 52, ціна $0.00403
+- input_image_0: art/ref/cover_land_a_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as the same scene in the same cartoon style: the same squad of chunky toy army soldiers in green helmets and teal uniforms with clearly visible angry determined faces and eyes, firing glowing yellow blaster bullets with muzzle flashes at the same horde of cute angry cartoon monsters with clearly visible faces (brown tusked brutes, red horned devil, pink blob, black bomb, blue antenna blob, green turtle, purple blob, grey rhino), flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. The camera is pulled back a little: all characters stand in the middle band of the image, and the bottom 35 percent of the image is empty smooth green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, high detail, crisp.
+
+## art/raw/cover4_land_51.png
+- дата: 2026-12-10 18:31
+- модель: runware flux-2-klein-9b, 1920x1088, seed 51, ціна $0.00403
+- input_image_0: art/ref/cover_land_a_ref.jpg
+- input_image_1: art/ref/style_toy.png
+- промпт: Recreate the first reference image as the same scene in the same cartoon style: the same squad of chunky toy army soldiers in green helmets and teal uniforms with clearly visible angry determined faces and eyes, firing glowing yellow blaster bullets with muzzle flashes at the same horde of cute angry cartoon monsters with clearly visible faces (brown tusked brutes, red horned devil, pink blob, black bomb, blue antenna blob, green turtle, purple blob, grey rhino), flying gold coins, sunny meadow with round cartoon trees and blue sky with clouds. The camera is pulled back a little: all characters stand in the middle band of the image, and the bottom 35 percent of the image is empty smooth green grass with nothing on it. No text, no logo. Glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, high detail, crisp.
+
+## art/raw/cover5_land_1.png
+- дата: 2026-12-10 16:32
+- модель: runware runware:102@1 outpaint bottom 320, з art/raw/cover_land_a_top.png, 1920x1088, seed 1, ціна $0.0089
+- промпт: Cartoon game illustration, sunny green grass meadow foreground continuing below the scene, smooth empty grass field with a few small grass tufts, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, crisp
+
+## art/raw/cover5_land_2.png
+- дата: 2026-12-10 16:32
+- модель: runware runware:102@1 outpaint bottom 320, з art/raw/cover_land_a_top.png, 1920x1088, seed 2, ціна $0.0089
+- промпт: Cartoon game illustration, sunny green grass meadow foreground continuing below the scene, smooth empty grass field with a few small grass tufts, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy chunky cartoon toy style, thick dark navy outlines, bright saturated colors, crisp
+
+## art/raw/cover5_land_3.png
+- дата: 2026-12-10 16:33
+- модель: runware runware:102@1 outpaint bottom 320, з art/raw/cover_land_a_top.png, 1920x1088, seed 3, ціна $0.0089
+- промпт: Cartoon game illustration, the sunny green grass meadow continues below the scene as a smooth flat short-cut lawn, only even green grass with a few tiny grass tufts, no bushes, no plants, no trees, no objects, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy cartoon style, crisp clean flat colors
+
+## art/raw/cover5_land_4.png
+- дата: 2026-12-10 16:33
+- модель: runware runware:102@1 outpaint bottom 320, з art/raw/cover_land_a_top.png, 1920x1088, seed 4, ціна $0.0089
+- промпт: Cartoon game illustration, the sunny green grass meadow continues below the scene as a smooth flat short-cut lawn, only even green grass with a few tiny grass tufts, no bushes, no plants, no trees, no objects, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy cartoon style, crisp clean flat colors
+
+## art/raw/cover5_land_5.png
+- дата: 2026-12-10 16:33
+- модель: runware runware:102@1 outpaint bottom 320, з art/raw/cover_land_a_top.png, 1920x1088, seed 5, ціна $0.0089
+- промпт: Cartoon game illustration, the sunny green grass meadow continues below the scene as a smooth flat short-cut lawn, only even green grass with a few tiny grass tufts, no bushes, no plants, no trees, no objects, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy cartoon style, crisp clean flat colors
+
+## art/raw/cover5_land_7.png
+- дата: 2026-12-10 16:34
+- модель: runware runware:102@1 outpaint bottom 448, з art/raw/cover_land_a_top2.png, 1920x1088, seed 7, ціна $0.0089
+- промпт: Cartoon game illustration, the sunny green grass meadow continues below the scene as a smooth flat short-cut lawn, only even green grass with a few tiny grass tufts, no bushes, no plants, no trees, no objects, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy cartoon style, crisp clean flat colors
+
+## art/raw/cover5_land_8.png
+- дата: 2026-12-10 16:34
+- модель: runware runware:102@1 outpaint bottom 448, з art/raw/cover_land_a_top2.png, 1920x1088, seed 8, ціна $0.0089
+- промпт: Cartoon game illustration, the sunny green grass meadow continues below the scene as a smooth flat short-cut lawn, only even green grass with a few tiny grass tufts, no bushes, no plants, no trees, no objects, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy cartoon style, crisp clean flat colors
+
+## art/raw/cover5_land_6.png
+- дата: 2026-12-10 16:34
+- модель: runware runware:102@1 outpaint bottom 448, з art/raw/cover_land_a_top2.png, 1920x1088, seed 6, ціна $0.0089
+- промпт: Cartoon game illustration, the sunny green grass meadow continues below the scene as a smooth flat short-cut lawn, only even green grass with a few tiny grass tufts, no bushes, no plants, no trees, no objects, the feet of the cartoon soldiers and monsters standing on the grass with soft shadows, glossy cartoon style, crisp clean flat colors
+
+## art/raw/cover6_land_63.png
+- дата: 2026-12-10 18:37
+- модель: runware flux-2-klein-9b, 1920x1088, seed 63, ціна $0.00403
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. Wide landscape composition, three quarter view. On the left a squad of five big cute chunky cartoon toy army soldiers in green helmets pushed up high and teal uniforms, faces fully visible under the helmets with big expressive angry determined eyes and open shouting mouths, facing right toward the viewer three quarter, firing glowing yellow blaster bullets with bright muzzle flashes at a horde of big round cute angry cartoon monsters from the second reference image on the right (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle), all with big clear faces and eyes. Bullets hitting the monsters with explosion puffs and flying gold coins. Sunny green grass meadow with round cartoon trees and blue sky with soft clouds. All characters stand in the upper and middle part of the image; the bottom 35 percent of the image is empty smooth short green grass with nothing on it. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_land_64.png
+- дата: 2026-12-10 18:37
+- модель: runware flux-2-klein-9b, 1920x1088, seed 64, ціна $0.00403
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. Wide landscape composition, three quarter view. On the left a squad of five big cute chunky cartoon toy army soldiers in green helmets pushed up high and teal uniforms, faces fully visible under the helmets with big expressive angry determined eyes and open shouting mouths, facing right toward the viewer three quarter, firing glowing yellow blaster bullets with bright muzzle flashes at a horde of big round cute angry cartoon monsters from the second reference image on the right (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle), all with big clear faces and eyes. Bullets hitting the monsters with explosion puffs and flying gold coins. Sunny green grass meadow with round cartoon trees and blue sky with soft clouds. All characters stand in the upper and middle part of the image; the bottom 35 percent of the image is empty smooth short green grass with nothing on it. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_land_61.png
+- дата: 2026-12-10 18:37
+- модель: runware flux-2-klein-9b, 1920x1088, seed 61, ціна $0.00403
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. Wide landscape composition, three quarter view. On the left a squad of five big cute chunky cartoon toy army soldiers in green helmets pushed up high and teal uniforms, faces fully visible under the helmets with big expressive angry determined eyes and open shouting mouths, facing right toward the viewer three quarter, firing glowing yellow blaster bullets with bright muzzle flashes at a horde of big round cute angry cartoon monsters from the second reference image on the right (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle), all with big clear faces and eyes. Bullets hitting the monsters with explosion puffs and flying gold coins. Sunny green grass meadow with round cartoon trees and blue sky with soft clouds. All characters stand in the upper and middle part of the image; the bottom 35 percent of the image is empty smooth short green grass with nothing on it. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
+
+## art/raw/cover6_land_62.png
+- дата: 2026-12-10 18:37
+- модель: runware flux-2-klein-9b, 1920x1088, seed 62, ціна $0.00403
+- input_image_0: art/ref/style_toy.png
+- input_image_1: art/ref/enemies_sheet.jpg
+- промпт: Mobile game key art illustration, no text, no letters, no logo. Wide landscape composition, three quarter view. On the left a squad of five big cute chunky cartoon toy army soldiers in green helmets pushed up high and teal uniforms, faces fully visible under the helmets with big expressive angry determined eyes and open shouting mouths, facing right toward the viewer three quarter, firing glowing yellow blaster bullets with bright muzzle flashes at a horde of big round cute angry cartoon monsters from the second reference image on the right (purple one-eyed horned blob, red horned devil ball, brown tusked brute, pink spitter, black bomb with fuse, blue rhino, blue antenna blob, green turtle), all with big clear faces and eyes. Bullets hitting the monsters with explosion puffs and flying gold coins. Sunny green grass meadow with round cartoon trees and blue sky with soft clouds. All characters stand in the upper and middle part of the image; the bottom 35 percent of the image is empty smooth short green grass with nothing on it. Glossy chunky cartoon toy style matching the first reference image, thick dark navy outlines, bright saturated colors, soft gradient shading, white glossy highlights, high detail, crisp.
