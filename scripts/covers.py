@@ -1,4 +1,4 @@
-# Обкладинки CrazyGames: фон з art/raw + логотип art/final/logo.png -> art/covers/
+# Обкладинки CrazyGames: фон з art/raw + логотип art/final/logo.png унизу -> art/covers/
 from PIL import Image, ImageFilter
 logo = Image.open('art/final/logo.png').convert('RGBA')
 
@@ -8,10 +8,12 @@ def fit(im, w, h):
     l, t = (im.width - w) // 2, (im.height - h) // 2
     return im.crop((l, t, l + w, t + h))
 
-def make(src, w, h, lw, top, out):
+def make(src, w, h, lw, bottom, out):
+    """bottom — відступ логотипа від низу: зверху зліва CrazyGames ставить свої бейджі."""
     bg = fit(Image.open(src).convert('RGBA'), w, h)
     lg = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
     x = (w - lw) // 2
+    top = h - lg.height - bottom
     sh = Image.new('RGBA', lg.size, (10, 20, 50, 0))
     sh.putalpha(lg.getchannel('A').point(lambda a: a * 0.45))
     sh = sh.filter(ImageFilter.GaussianBlur(lw / 60))
@@ -20,6 +22,6 @@ def make(src, w, h, lw, top, out):
     bg.convert('RGB').save(out, quality=92)
     print(out, bg.size)
 
-make('art/raw/cover_land_a.png', 1920, 1080, 860, 20, 'art/covers/cover_1920x1080.jpg')
-make('art/raw/cover_port_back_23.png', 800, 1200, 700, 40, 'art/covers/cover_800x1200.jpg')
-make('art/raw/cover_sq_a.png', 800, 800, 560, 10, 'art/covers/cover_800x800.jpg')
+make('art/raw/cover2_land_33.png', 1920, 1080, 700, 24, 'art/covers/cover_1920x1080.jpg')
+make('art/raw/cover2_port_32.png', 800, 1200, 660, 40, 'art/covers/cover_800x1200.jpg')
+make('art/raw/cover2_sq_32.png', 800, 800, 520, 20, 'art/covers/cover_800x800.jpg')
