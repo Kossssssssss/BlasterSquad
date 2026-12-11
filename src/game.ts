@@ -654,7 +654,7 @@ export class Game {
       for (const e of this.enemies) {
         if (!e.alive || e.y > 0.5) continue;
         const big = e.scale > 1.7;
-        ob.resolve(e, 0.42 * e.scale, !big, big ? this.touchBoss : this.touchFoe);
+        ob.resolve(e, 0.3 * e.scale, !big, big ? this.touchBoss : this.touchFoe);
       }
     }
     this.updateShooting(dt);
@@ -756,14 +756,37 @@ export class Game {
     const L = this.leader;
     if (!L) return;
     const sp = CFG.leaderSpeed * this.mods.speed;
-    L.x = clamp(L.x + mx * sp * dt, -CFG.bound, CFG.bound);
-    L.z = clamp(L.z + mz * sp * dt, -CFG.bound, CFG.bound);
     const ob = this.obstacles;
-    if (ob) {
+    const step = (ax: number, az: number, x0: number, z0: number) => {
+      L.x = clamp(x0 + ax * sp * dt, -CFG.bound, CFG.bound);
+      L.z = clamp(z0 + az * sp * dt, -CFG.bound, CFG.bound);
+      if (!ob) return;
       // Центр загону ковзає вздовж перешкод, а не проходить крізь
-      ob.resolve(L, 0.45, true);
+      ob.resolve(L, 0.3, true);
       L.x = clamp(L.x, -CFG.bound, CFG.bound);
       L.z = clamp(L.z, -CFG.bound, CFG.bound);
+    };
+    const x0 = L.x;
+    const z0 = L.z;
+    step(mx, mz, x0, z0);
+    if (ob && (mx || mz) && Math.hypot(L.x - x0, L.z - z0) < Math.hypot(mx, mz) * sp * dt * 0.35) {
+      // Уперлися лоб у лоб (дерево по центру) — обходимо збоку, куди вільніше
+      let bx = L.x;
+      let bz = L.z;
+      let best = Math.hypot(bx - x0, bz - z0);
+      for (const a of [0.9, -0.9]) {
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        step(mx * c - mz * sn, mx * sn + mz * c, x0, z0);
+        const d = Math.hypot(L.x - x0, L.z - z0);
+        if (d > best) {
+          best = d;
+          bx = L.x;
+          bz = L.z;
+        }
+      }
+      L.x = bx;
+      L.z = bz;
     }
     this.lx = L.x;
     this.lz = L.z;
@@ -791,7 +814,7 @@ export class Game {
         u.x += (dx / d) * step;
         u.z += (dz / d) * step;
       }
-      if (ob) ob.resolve(u, 0.32, true, d > 0.05 ? this.touchUnit : undefined);
+      if (ob) ob.resolve(u, 0.22, true, d > 0.05 ? this.touchUnit : undefined);
     }
     this.squadR = r + 0.5;
     if (this.moving) this.moveAngle = Math.atan2(mx, mz);

@@ -334,23 +334,15 @@ function campShadows(): THREE.Mesh {
 
 /** Колайдери табору (ті самі координати, що в camp()) */
 function campSolids(o: Obstacles): void {
+  // Лише великі речі табору й невеликі кола — щоб не застрягати між ними
   const chain = (x: number, z: number, ry: number, r: number, span: number) => {
     const k = Math.ceil(span / r);
     for (let j = -k; j <= k; j++) o.add(x + Math.cos(ry) * (j / k) * span, z - Math.sin(ry) * (j / k) * span, r, -1);
   };
-  chain(-4.6, -3.2, 0.5, 1.05, 1.0);
-  chain(4.4, -3.6, -0.6, 0.95, 0.9);
-  o.add(6.5, -0.45, 0.95, -1);
-  o.add(-6.4, -0.6, 0.38, -1);
-  o.add(-6.1, 0.2, 0.38, -1);
-  o.add(0, -5, 0.75, -1);
-  o.add(-2.6, -6, 0.15, -1);
-  chain(0, -6.4, 0.2, 0.25, 0.75);
-  chain(-1.5, -4.6, 1.3, 0.25, 0.65);
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI * (0.62 + i * 0.095);
-    o.add(Math.sin(a) * 6.1, Math.cos(a) * 6.1, 0.32, -1);
-  }
+  chain(-4.6, -3.2, 0.5, 0.7, 0.7);
+  chain(4.4, -3.6, -0.6, 0.65, 0.6);
+  o.add(6.5, -0.45, 0.6, -1);
+  o.add(0, -5, 0.45, -1);
 }
 
 /** Базовий табір загону на старті (0, 0): головний кадр меню й початок кожного етапу */
@@ -448,7 +440,7 @@ const BIOMES: Biome[] = [
     sky: 0xcfe8c4,
     hemi: [0xeaf6ff, 0x4a6a35],
     decor: [
-      { geo: tree, count: 110, scale: [0.8, 1.4], border: FOREST, sway: 0.035, shade: 1.7, solid: 0.38, wob: 0.14 },
+      { geo: tree, count: 110, scale: [0.8, 1.4], border: FOREST, sway: 0.035, shade: 1.7, solid: 0.2, wob: 0.14 },
       { geo: bush, count: 0, scale: [1.2, 1.7], border: HEDGE, sway: 0.08, shade: 0.9 },
       { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12, shade: 0.85, soft: 0.65, wob: 0.3 },
       { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
@@ -456,15 +448,15 @@ const BIOMES: Biome[] = [
       // Квіти — клумбами, а не рівним «конфеті» по всьому полю
       { geo: flower, count: 360, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7, cluster: 12 },
       { geo: pebble(0xa8a49a), count: 450, scale: [0.7, 1.4], edge: true },
-      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true, shade: 1.0, solid: 0.15, span: 0.95, wob: 0.05 },
-      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true, shade: 0.45, solid: 0.15, wob: 0.08 },
-      { geo: logPile, count: 22, scale: [0.8, 1.1], shade: 1.1, solid: 0.45, span: 0.7 },
-      { geo: haystack, count: 18, scale: [0.8, 1.2], shade: 1.1, solid: 0.85, wob: 0.03 },
+      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true, shade: 1.0, soft: 0.15, span: 0.95, wob: 0.05 },
+      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true, shade: 0.45, soft: 0.15, wob: 0.08 },
+      { geo: logPile, count: 22, scale: [0.8, 1.1], shade: 1.1 },
+      { geo: haystack, count: 18, scale: [0.8, 1.2], shade: 1.1, solid: 0.5, wob: 0.03 },
       { geo: pond(0x4fb8e8, 0x8aa85a, true), count: 9, scale: [0.9, 1.5], far: true },
-      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true, shade: 2.6, solid: 1.3 },
+      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true, shade: 2.6, solid: 0.85 },
       { geo: mushroom, count: 90, scale: [0.8, 1.5], shade: 0.45 },
-      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6], shade: 0.75, solid: 0.45 },
-      { geo: box3, count: 30, scale: [0.9, 1.2], shade: 0.85, solid: 0.5 },
+      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6], shade: 0.75 },
+      { geo: box3, count: 30, scale: [0.9, 1.2], shade: 0.85 },
     ],
     path: 0xc4a777,
     amb: 'meadow',
@@ -478,16 +470,16 @@ const BIOMES: Biome[] = [
     sky: 0xf6e3b4,
     hemi: [0xfff3dc, 0x9a7a4a],
     decor: [
-      { geo: cactus, count: 170, scale: [0.8, 1.4], border: [[7.5, 2.6], [10.5, 2.8], [14, 3.2]], sway: 0.01, shade: 0.6, solid: 0.3, wob: 0.05 },
+      { geo: cactus, count: 170, scale: [0.8, 1.4], border: [[7.5, 2.6], [10.5, 2.8], [14, 3.2]], sway: 0.01, shade: 0.6, solid: 0.16, wob: 0.05 },
       { geo: rock(0xc4703a), count: 0, scale: [1.8, 2.8], border: CLIFF, shade: 0.9 },
       { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5, shade: 0.6, soft: 0.5, wob: 0.32 },
       { geo: grass, count: 1400, scale: [0.7, 1.2], tint: DRY, sway: 0.8 },
-      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2], shade: 0.75, solid: 0.45 },
+      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2], shade: 0.75 },
       { geo: bones, count: 60, scale: [0.8, 1.2], shade: 0.5 },
-      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true, shade: 1.5, solid: 0.8 },
-      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02, shade: 1.4, solid: 0.25, wob: 0.07 },
+      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true, shade: 1.5, solid: 0.5 },
+      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02, shade: 1.4, solid: 0.16, wob: 0.07 },
       { geo: pond(0x3fc0d8, 0xd8c08a, false), count: 7, scale: [1, 1.6], far: true },
-      { geo: desertTent, count: 8, scale: [0.9, 1.1], shade: 1.8, solid: 1.0, span: 1.0 },
+      { geo: desertTent, count: 8, scale: [0.9, 1.1], shade: 1.8, solid: 0.6, span: 0.8 },
       { geo: pebble(0xc49a62), count: 400, scale: [0.7, 1.5], edge: true },
     ],
     path: 0xcf9f5c,
@@ -502,16 +494,16 @@ const BIOMES: Biome[] = [
     sky: 0xe2eef8,
     hemi: [0xffffff, 0x8aa0b8],
     decor: [
-      { geo: pine, count: 200, scale: [0.8, 1.4], border: FOREST, sway: 0.025, shade: 1.4, solid: 0.35, wob: 0.12 },
+      { geo: pine, count: 200, scale: [0.8, 1.4], border: FOREST, sway: 0.025, shade: 1.4, solid: 0.2, wob: 0.12 },
       { geo: rock(0xdfe9f2), count: 0, scale: [1.3, 2.0], border: HEDGE, shade: 0.8 },
-      { geo: snowman, count: 25, scale: [0.9, 1.2], shade: 0.75, solid: 0.45, wob: 0.05 },
-      { geo: iceArch, count: 10, scale: [1, 1.3], far: true, shade: 2.2, solid: 0.5, span: 1.6 },
-      { geo: igloo, count: 8, scale: [0.9, 1.2], shade: 1.7, solid: 1.3 },
+      { geo: snowman, count: 25, scale: [0.9, 1.2], shade: 0.75, soft: 0.45, wob: 0.05 },
+      { geo: iceArch, count: 10, scale: [1, 1.3], far: true, shade: 2.2 },
+      { geo: igloo, count: 8, scale: [0.9, 1.2], shade: 1.7, solid: 0.85 },
       { geo: pond(0xbfe6fa, 0xd8e6f2, false), count: 8, scale: [1, 1.6], far: true },
       { geo: pebble(0x9aaabb), count: 400, scale: [0.7, 1.4], edge: true },
-      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true, shade: 0.5, solid: 0.3 },
-      { geo: iceSpike, count: 90, scale: [0.6, 1.5], shade: 0.5, solid: 0.25 },
-      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6], shade: 0.75, solid: 0.45 },
+      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true, shade: 0.5 },
+      { geo: iceSpike, count: 90, scale: [0.6, 1.5], shade: 0.5 },
+      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6], shade: 0.75 },
     ],
     path: 0xb4cce4,
     amb: 'snow',
@@ -525,13 +517,13 @@ const BIOMES: Biome[] = [
     sky: 0x6b3b35,
     hemi: [0xffd6c0, 0x502020],
     decor: [
-      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: [[7.5, 2.4], [10.5, 2.6], [14, 3]], shade: 1.1, solid: 0.3, wob: 0.06 },
+      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: [[7.5, 2.4], [10.5, 2.6], [14, 3]], shade: 1.1, solid: 0.18, wob: 0.06 },
       { geo: rock(0x2a2430), count: 0, scale: [1.8, 2.8], border: CLIFF, shade: 0.9 },
-      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2], shade: 0.75, solid: 0.45 },
-      { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true, solid: 0.3 },
+      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2], shade: 0.75 },
+      { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true },
       { geo: lavaPool, count: 70, scale: [0.8, 2.2], basic: true, pulse: true },
-      { geo: ashVent, count: 40, scale: [0.8, 1.4], shade: 0.7, solid: 0.45 },
-      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true, shade: 1.8, solid: 0.9 },
+      { geo: ashVent, count: 40, scale: [0.8, 1.4], shade: 0.7 },
+      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true, shade: 1.8, solid: 0.6 },
     ],
     amb: 'lava',
     wind: [0.6, -0.3],
