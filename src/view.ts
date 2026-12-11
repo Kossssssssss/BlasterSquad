@@ -134,6 +134,8 @@ export class View {
   readonly renderer: THREE.WebGLRenderer;
   /** Меню: камера повільно кружляє навколо загону */
   menu = true;
+  /** 1 — кадр меню, 0 — кадр бою; між ними — проліт камери */
+  private menuT = 1;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(50, 1, 0.5, 300);
   private hemi = new THREE.HemisphereLight(0xeaf6ff, 0x4a6a35, 1.4);
@@ -434,21 +436,25 @@ export class View {
 
     // --- камера: віддаляється, коли загін росте; «вдаряє» ближче від потужних подій
     if (L) {
-      const targetH = this.menu ? 9 + Math.sqrt(g.units.length) * 0.8 : 16 + Math.sqrt(g.units.length) * 1.3;
-      this.camH += (targetH - this.camH) * Math.min(1, dt * 2);
+      this.camH += (16 + Math.sqrt(g.units.length) * 1.3 - this.camH) * Math.min(1, dt * 2);
       const h = this.camH * (1 - g.punch * 0.07);
       // На вузькому (портретному) екрані — вище, щоб бачити з боків
       const k = this.camera.aspect < 1 ? 1.5 : 1;
-      if (this.menu) {
-        // Головний кадр: повільне погойдування перед табором (вогнище й прапор — позаду загону), а не повне коло
-        const a = Math.sin(t * 0.12) * 0.45;
-        this.camera.position.set(L.x + Math.sin(a) * h * k, h * 0.5 * (k > 1 ? 1.15 : 1), L.z + Math.cos(a) * h * k);
-        this.camera.lookAt(L.x, 1.3, L.z - 0.6);
-      } else {
-        // Нахил ~45°, щоб було видно обличчя й зброю, а не лише шоломи
-        this.camera.position.set(L.x, h * 0.85 * k, L.z + h * 0.95 * k);
-        this.camera.lookAt(L.x, 0, L.z - 0.5);
-      }
+      // Меню ↔ бій — плавний проліт, а не стрибок: той самий кадр підіймається над загоном
+      this.menuT = Math.max(0, Math.min(1, this.menuT + (this.menu ? dt : -dt) / 1.3));
+      const e = 1 - this.menuT * this.menuT * (3 - 2 * this.menuT);
+      // Головний кадр: повільне погойдування перед табором (вогнище й прапор — позаду загону), а не повне коло
+      const hm = 9 + Math.sqrt(g.units.length) * 0.8;
+      const a = Math.sin(t * 0.12) * 0.45;
+      const mx = L.x + Math.sin(a) * hm * k;
+      const my = hm * 0.5 * (k > 1 ? 1.15 : 1);
+      const mz = L.z + Math.cos(a) * hm * k;
+      // Бій: нахил ~45°, щоб було видно обличчя й зброю, а не лише шоломи
+      const px = L.x;
+      const py = h * 0.85 * k;
+      const pz = L.z + h * 0.95 * k;
+      this.camera.position.set(mx + (px - mx) * e, my + (py - my) * e, mz + (pz - mz) * e);
+      this.camera.lookAt(L.x, 1.3 - 1.3 * e, L.z - 0.6 + 0.1 * e);
       if (g.shake > 0) {
         // Тремтіння — суміш синусів, а не білий шум: виглядає як удар, а не як глюк
         const s = Math.min(0.7, g.shake) * 0.9;
@@ -457,8 +463,8 @@ export class View {
       }
       const fog = this.scene.fog as THREE.Fog;
       // Меню — головний кадр: повітря прозоре, далечінь із орієнтирами видно; у бою туман ховає край огляду
-      fog.near = this.menu ? 40 : h * k * 1.6;
-      fog.far = this.menu ? 130 : h * k * 4.5;
+      fog.near = 40 + (h * k * 1.6 - 40) * e;
+      fog.far = 130 + (h * k * 4.5 - 130) * e;
       const halfH = h * k * 1.22 * Math.tan(THREE.MathUtils.degToRad(25));
       if (!this.menu) g.viewRadius = Math.hypot(halfH * Math.max(1, this.camera.aspect), halfH) + 2;
       this.camera.updateMatrixWorld();
