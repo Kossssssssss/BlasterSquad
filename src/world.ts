@@ -17,7 +17,8 @@ interface Biome {
     geo: () => THREE.BufferGeometry;
     count: number;
     scale: [number, number];
-    border?: boolean;
+    /** Межа мапи: ряди [відступ за межею, крок] уздовж усього периметра — щільна жива стіна замість невидимої */
+    border?: [number, number][];
     basic?: boolean;
     tint?: number[];
     /** Наскільки гнеться на вітрі (верхівка гойдається сильніше) */
@@ -402,7 +403,14 @@ const DRY = [0xc8a860, 0xb89048, 0xd8bc70];
 
 const FLOWERS = [0xff5a7a, 0xffe14a, 0xffffff, 0xb08cff, 0xff9a3c];
 
-export const BIOMES: Biome[] = [
+export /** Межа: кілька рядів лісу вглиб, щільних біля краю */
+const FOREST: [number, number][] = [[2.2, 1.9], [4.3, 2.1], [6.6, 2.3], [9.2, 2.5], [12.2, 2.8], [15.6, 3.2]];
+/** Живопліт / низькі камені рівно по краю, де загін зупиняється */
+const HEDGE: [number, number][] = [[0.9, 1.1]];
+/** Скелі: два ряди великих каменів */
+const CLIFF: [number, number][] = [[1.2, 1.5], [3.4, 1.9], [5.6, 2.3]];
+
+const BIOMES: Biome[] = [
   {
     ground: [0x7fb35f, 0x6aa04f],
     spot: 0x9ccc65,
@@ -411,7 +419,8 @@ export const BIOMES: Biome[] = [
     sky: 0xcfe8c4,
     hemi: [0xeaf6ff, 0x4a6a35],
     decor: [
-      { geo: tree, count: 110, scale: [0.8, 1.4], border: true, sway: 0.035, shade: 1.7 },
+      { geo: tree, count: 110, scale: [0.8, 1.4], border: FOREST, sway: 0.035, shade: 1.7 },
+      { geo: bush, count: 0, scale: [1.2, 1.7], border: HEDGE, sway: 0.08, shade: 0.9 },
       { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12, shade: 0.85 },
       { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
       // Квітів мало: густі кольорові цятки зливались із плямами від ворогів у «конфеті»
@@ -440,7 +449,8 @@ export const BIOMES: Biome[] = [
     sky: 0xf6e3b4,
     hemi: [0xfff3dc, 0x9a7a4a],
     decor: [
-      { geo: cactus, count: 170, scale: [0.8, 1.4], border: true, sway: 0.01, shade: 0.6 },
+      { geo: cactus, count: 170, scale: [0.8, 1.4], border: [[7.5, 2.6], [10.5, 2.8], [14, 3.2]], sway: 0.01, shade: 0.6 },
+      { geo: rock(0xc4703a), count: 0, scale: [1.8, 2.8], border: CLIFF, shade: 0.9 },
       { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5, shade: 0.6 },
       { geo: grass, count: 1400, scale: [0.7, 1.2], tint: DRY, sway: 0.8 },
       { geo: rock(0xc4703a), count: 200, scale: [0.5, 2], shade: 0.75 },
@@ -463,7 +473,8 @@ export const BIOMES: Biome[] = [
     sky: 0xe2eef8,
     hemi: [0xffffff, 0x8aa0b8],
     decor: [
-      { geo: pine, count: 200, scale: [0.8, 1.4], border: true, sway: 0.025, shade: 1.4 },
+      { geo: pine, count: 200, scale: [0.8, 1.4], border: FOREST, sway: 0.025, shade: 1.4 },
+      { geo: rock(0xdfe9f2), count: 0, scale: [1.3, 2.0], border: HEDGE, shade: 0.8 },
       { geo: snowman, count: 25, scale: [0.9, 1.2], shade: 0.75 },
       { geo: iceArch, count: 10, scale: [1, 1.3], far: true, shade: 2.2 },
       { geo: igloo, count: 8, scale: [0.9, 1.2], shade: 1.7 },
@@ -485,7 +496,8 @@ export const BIOMES: Biome[] = [
     sky: 0x6b3b35,
     hemi: [0xffd6c0, 0x502020],
     decor: [
-      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: true, shade: 1.1 },
+      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: [[7.5, 2.4], [10.5, 2.6], [14, 3]], shade: 1.1 },
+      { geo: rock(0x2a2430), count: 0, scale: [1.8, 2.8], border: CLIFF, shade: 0.9 },
       { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2], shade: 0.75 },
       { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true },
       { geo: lavaPool, count: 70, scale: [0.8, 2.2], basic: true, pulse: true },
@@ -703,7 +715,25 @@ export class World {
         if (d.sway) windy(mat, d.sway);
         if (d.pulse) pulses.push({ mat, basic: !!d.basic });
         // Межа арени — щільне кільце великого декору
-        const border = d.border ? Math.round((B * 8) / 2.2) : 0;
+        // Позиції межі: ряд за рядом, з тремтінням, щоб не було видно сітки
+        const edge: number[] = [];
+        (d.border ?? []).forEach(([o, gap], row) => {
+          const half = B + o;
+          const per = Math.ceil((half * 2) / gap);
+          for (let side = 0; side < 4; side++) {
+            // Південний край (side 0) — між камерою й загоном: лише низький край, ліс далі, щоб не затуляв загін
+            const low = side === 0 && o < 9.5;
+            if (low && o > 1.3) continue;
+            for (let j = 0; j <= per; j++) {
+              const along = -half + j * gap + (Math.random() - 0.5) * gap * 0.6;
+              const off = half + (Math.random() - 0.5) * Math.min(1.2, gap * 0.5);
+              const x = side < 2 ? along : side === 2 ? off : -off;
+              const z = side < 2 ? (side === 0 ? off : -off) : along;
+              edge.push(x, z, low ? -1 : row);
+            }
+          }
+        });
+        const border = edge.length / 3;
         const n = d.count + border;
         const geo = d.geo();
         geo.computeBoundingSphere();
@@ -729,8 +759,8 @@ export class World {
                 x = cx + (Math.random() * 2 - 1) * 1.8;
                 z = cz + (Math.random() * 2 - 1) * 1.8;
               } else {
-                x = (Math.random() * 2 - 1) * (B + 4);
-                z = (Math.random() * 2 - 1) * (B + 4);
+                x = (Math.random() * 2 - 1) * (B - 0.5);
+                z = (Math.random() * 2 - 1) * (B - 0.5);
               }
               if (x * x + z * z < (d.far ? 196 : 42)) continue;
               // Між камерою меню й табором — вільно від великого декору, щоб нічого не затуляло загін
@@ -751,15 +781,14 @@ export class World {
               ry = Math.atan2(gx, gz) + Math.PI / 2;
             }
           } else {
-            const k = i - d.count;
-            const side = k % 4;
-            const t = ((k >> 2) / (border / 4)) * 2 - 1;
-            const off = B + 2.5 + Math.random() * 6;
-            const along = t * (B + 8) + (Math.random() - 0.5) * 2;
-            x = side < 2 ? along : side === 2 ? off : -off;
-            z = side < 2 ? (side === 0 ? off : -off) : along;
+            const k = (i - d.count) * 3;
+            x = edge[k];
+            z = edge[k + 1];
           }
-          const s = d.scale[0] + Math.random() * (d.scale[1] - d.scale[0]) * (i >= d.count ? 1.3 : 1);
+          // Дальні ряди межі — більші: стіна росте вглиб, а не обривається
+          const er = i >= d.count ? edge[(i - d.count) * 3 + 2] : 0;
+          const grow = i >= d.count ? (er < 0 ? 0.6 : 1.15 + er * 0.1) : 1;
+          const s = (d.scale[0] + Math.random() * (d.scale[1] - d.scale[0])) * grow;
           q.setFromAxisAngle(up, ry);
           m.compose(v.set(x, 0, z), q, sc.set(s, s, s));
           mesh.setMatrixAt(i, m);
@@ -843,6 +872,10 @@ export class World {
     const path = bio.path === undefined ? null : new THREE.Color(bio.path);
     const c = new THREE.Color();
     const col = this.ground.geometry.attributes.color as THREE.BufferAttribute;
+    const pos = this.ground.geometry.attributes.position as THREE.BufferAttribute;
+    const floor = new THREE.Color(bio.ground[1]).multiplyScalar(bio.glow ? 0.5 : 0.62);
+    const edgeOut = new Float32Array(col.count);
+    for (let k = 0; k < col.count; k++) edgeOut[k] = Math.max(Math.abs(pos.getX(k)), Math.abs(pos.getZ(k))) - CFG.bound - 0.6;
     for (let k = 0; k < col.count; k++) {
       const n1 = this.noiseVals[k * 2];
       const n2 = this.noiseVals[k * 2 + 1];
@@ -850,7 +883,9 @@ export class World {
       if (n2 < 0) c.lerp(dark, -n2);
       else if (n2 > th) c.lerp(spot, Math.min(1, (n2 - th) * (bio.glow ? 10 : 4)));
       // Стежки — уздовж ізолінії шуму: звивисті смуги через усю мапу
-      if (path && n2 >= 0) c.lerp(path, Math.max(0, 1 - Math.abs(n1 - 0.5) / 0.035) * 0.85);
+      if (path && n2 >= 0 && edgeOut[k] <= 0) c.lerp(path, Math.max(0, 1 - Math.abs(n1 - 0.5) / 0.035) * 0.85);
+      // За межею — затінена підстилка лісу, а не та сама галявина
+      if (edgeOut[k] > 0) c.lerp(floor, Math.min(1, edgeOut[k] / 5) * 0.55);
       col.setXYZ(k, c.r, c.g, c.b);
     }
     col.needsUpdate = true;

@@ -17,9 +17,8 @@
         align-items: center;
         justify-content: center;
         gap: 4vh;
-        padding-bottom: 14vh;
-        /* Те саме небо, що й у головному кадрі: перехід у гру без стрибка кольору */
-        background: linear-gradient(#62b6f0 0%, #9fd3f2 45%, #cfe8c4 72%);
+        padding-bottom: 6vh;
+        background: #5f8f4a;
         font: 900 16px system-ui, 'Segoe UI', sans-serif;
         transition: opacity 0.45s, transform 0.45s;
       }
@@ -28,75 +27,30 @@
         transform: scale(1.04);
         pointer-events: none;
       }
-      #loader .l-sun {
+      /* Тло — розмитий кадр із самої гри (табір загону): ніби гра вже за склом, а перехід у меню без стрибка */
+      #loader .l-bg {
         position: absolute;
-        top: 9vh;
-        right: 14vw;
-        width: 16vmin;
-        height: 16vmin;
-        border-radius: 50%;
-        background: radial-gradient(#fffbe0 35%, rgba(255, 244, 190, 0.55) 50%, rgba(255, 240, 180, 0) 70%);
-        animation: l-pulse 3s ease-in-out infinite;
+        inset: -4%;
+        width: 108%;
+        height: 108%;
+        object-fit: cover;
+        filter: blur(7px) saturate(1.15) brightness(0.92);
+        animation: l-zoom 14s ease-out both;
       }
-      #loader .l-cloud {
-        position: absolute;
-        width: 22vmin;
-        height: 7vmin;
-        border-radius: 7vmin;
-        background: #fff;
-        opacity: 0.9;
-        box-shadow: 0 1vmin 0 rgba(120, 170, 210, 0.25);
-        animation: l-drift linear infinite;
-      }
-      #loader .l-cloud::before,
-      #loader .l-cloud::after {
+      #loader::before {
         content: '';
         position: absolute;
-        background: #fff;
-        border-radius: 50%;
+        inset: 0;
+        z-index: 1;
+        background: radial-gradient(ellipse at 50% 45%, rgba(10, 20, 40, 0) 35%, rgba(10, 20, 40, 0.55) 100%), linear-gradient(rgba(10, 20, 40, 0.15), rgba(10, 20, 40, 0) 30%, rgba(10, 20, 40, 0) 65%, rgba(10, 20, 40, 0.35));
       }
-      #loader .l-cloud::before {
-        width: 9vmin;
-        height: 9vmin;
-        left: 3.5vmin;
-        top: -4.5vmin;
-      }
-      #loader .l-cloud::after {
-        width: 7vmin;
-        height: 7vmin;
-        left: 10vmin;
-        top: -3vmin;
-      }
-      #loader .l-cloud.c1 {
-        top: 14vh;
-        animation-duration: 38s;
-        animation-delay: -8s;
-      }
-      #loader .l-cloud.c2 {
-        top: 26vh;
-        transform: scale(0.7);
-        opacity: 0.75;
-        animation-duration: 52s;
-        animation-delay: -30s;
-      }
-      #loader .l-cloud.c3 {
-        top: 7vh;
-        transform: scale(0.55);
-        opacity: 0.7;
-        animation-duration: 64s;
-        animation-delay: -50s;
-      }
-      #loader .l-hills {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        height: 38vh;
+      #loader .l-logo,
+      #loader .l-bar {
+        z-index: 2;
       }
       #loader .l-logo {
         position: relative;
-        width: min(460px, 78vw);
+        width: min(580px, 82vw);
         filter: drop-shadow(0 8px 0 rgba(27, 36, 64, 0.25));
         animation: l-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both, l-bob 2.4s 0.5s ease-in-out infinite;
       }
@@ -141,47 +95,22 @@
           transform: translateY(-8px) rotate(-1.5deg);
         }
       }
+      @keyframes l-zoom {
+        from {
+          transform: scale(1.12);
+        }
+      }
       @keyframes l-pop {
         from {
           transform: scale(0.6);
           opacity: 0;
         }
       }
-      @keyframes l-drift {
-        from {
-          left: -30vmin;
-        }
-        to {
-          left: 110vw;
-        }
-      }
-      @keyframes l-pulse {
-        50% {
-          transform: scale(1.08);
-        }
-      }
     </style>
   </head>
   <body>
     <div id="loader">
-      <div class="l-sun"></div>
-      <div class="l-cloud c1"></div>
-      <div class="l-cloud c2"></div>
-      <div class="l-cloud c3"></div>
-      <svg class="l-hills" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path d="M0 150 Q150 70 320 130 T640 110 T960 120 T1200 95 V300 H0Z" fill="#9cc98a" />
-        <g fill="#7fb36a">
-          <circle cx="210" cy="112" r="22" /><circle cx="236" cy="120" r="16" /><circle cx="760" cy="104" r="20" /><circle cx="1010" cy="110" r="24" /><circle cx="1040" cy="118" r="15" />
-        </g>
-        <path d="M0 205 Q200 140 420 190 T820 175 T1200 160 V300 H0Z" fill="#7fb35f" />
-        <g>
-          <rect x="128" y="160" width="8" height="26" fill="#8a5e3a" /><circle cx="132" cy="150" r="24" fill="#5c9e47" /><circle cx="122" cy="142" r="12" fill="#6fb256" />
-          <rect x="912" y="146" width="8" height="26" fill="#8a5e3a" /><circle cx="916" cy="136" r="26" fill="#5c9e47" /><circle cx="906" cy="127" r="13" fill="#6fb256" />
-          <rect x="1110" y="140" width="7" height="22" fill="#8a5e3a" /><circle cx="1113" cy="132" r="20" fill="#5c9e47" />
-        </g>
-        <path d="M0 255 Q260 205 560 245 T1200 225 V300 H0Z" fill="#6aa04f" />
-        <path d="M-10 300 C 300 262 520 290 700 276 S 1000 258 1210 272 V300Z" fill="#c4a777" opacity="0.85" />
-      </svg>
+      <img class="l-bg" src="/src/assets/ui/load_bg.webp" alt="" draggable="false" />
       <img class="l-logo" src="/src/assets/logo.webp" alt="Blaster Squad" draggable="false" />
       <div class="l-bar"><div class="l-fill"></div></div>
     </div>
