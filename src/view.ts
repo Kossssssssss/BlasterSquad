@@ -436,9 +436,10 @@ export class View {
       // На вузькому (портретному) екрані — вище, щоб бачити з боків
       const k = this.camera.aspect < 1 ? 1.5 : 1;
       if (this.menu) {
-        const a = t * 0.15;
-        this.camera.position.set(L.x + Math.sin(a) * h * k, h * 0.55 * k, L.z + Math.cos(a) * h * k);
-        this.camera.lookAt(L.x, 1, L.z);
+        // Головний кадр: повільне погойдування перед табором (вогнище й прапор — позаду загону), а не повне коло
+        const a = Math.sin(t * 0.12) * 0.45;
+        this.camera.position.set(L.x + Math.sin(a) * h * k, h * 0.5 * (k > 1 ? 1.15 : 1), L.z + Math.cos(a) * h * k);
+        this.camera.lookAt(L.x, 1.3, L.z - 0.6);
       } else {
         // Нахил ~45°, щоб було видно обличчя й зброю, а не лише шоломи
         this.camera.position.set(L.x, h * 0.85 * k, L.z + h * 0.95 * k);

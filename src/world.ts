@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { CFG } from './config';
 import { box, cone, cyl, merge, p, sphere, toonMat } from './models';
-import { alphaAttr, fadeable, Particles, spritePool, upload } from './particles';
+import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 
 interface Biome {
   ground: [number, number];
@@ -30,6 +30,8 @@ interface Biome {
     edge?: boolean;
     /** Купками по стільки штук (клумби, гаї) */
     cluster?: number;
+    /** Радіус м'якої тіні на землі (× масштаб): без тіні об'єкти ніби висять над травою */
+    shade?: number;
   }[];
   /** Колір стежок (смуги вздовж ізоліній шуму) — щоб земля не була одноманітною */
   path?: number;
@@ -288,6 +290,39 @@ function igloo(): THREE.BufferGeometry {
   ]);
 }
 
+/** М'які тіні декору одним мешем: x, z, r трійками; повертає як Decor, щоб відсікати разом із рештою */
+function shadowMesh(list: number[]): Decor {
+  const n = list.length / 3;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x1a2a10, map: softTexture(), transparent: true, opacity: 0.38, depthWrite: false });
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mat, n);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -1;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const m = new THREE.Matrix4();
+  const sph = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const r = list[i * 3 + 2];
+    // Сонце праворуч-позаду: тінь трохи зсунута ліворуч-вперед
+    const x = list[i * 3] - r * 0.2;
+    const z = list[i * 3 + 1] - r * 0.12;
+    m.makeScale(r * 1.15, 1, r).setPosition(x, 0.025, z);
+    mesh.setMatrixAt(i, m);
+    sph.set([x, 0, z, r * 1.2], i * 4);
+  }
+  return { mesh, n, mats: (mesh.instanceMatrix.array as Float32Array).slice(), cols: null, sph };
+}
+
+/** Тіні табору: намети, ящики, бочки, прапор */
+function campShadows(): THREE.Mesh {
+  const parts: THREE.BufferGeometry[] = [];
+  for (const [x, z, r] of [[-4.6, -3.2, 2.0], [4.4, -3.6, 1.8], [6.5, -0.45, 1.2], [-6.25, -0.2, 1.0], [-2.6, -6, 0.5], [0, -5, 1.0]]) {
+    parts.push(new THREE.PlaneGeometry(2 * r * 1.15, 2 * r).rotateX(-Math.PI / 2).translate(x - r * 0.2, 0.025, z - r * 0.12));
+  }
+  const mesh = new THREE.Mesh(merge(parts), new THREE.MeshBasicMaterial({ color: 0x1a2a10, map: softTexture(), transparent: true, opacity: 0.38, depthWrite: false }));
+  mesh.renderOrder = -1;
+  return mesh;
+}
+
 /** Базовий табір загону на старті (0, 0): головний кадр меню й початок кожного етапу */
 function camp(): THREE.BufferGeometry {
   const at = (g: THREE.BufferGeometry, ry: number, x: number, z: number) => g.rotateY(ry).translate(x, 0, z);
@@ -304,8 +339,8 @@ function camp(): THREE.BufferGeometry {
     }
   }
   // Ящики й бочки
-  parts.push(at(box3(), 0.3, 5.2, 2.2), at(box3(), -0.2, 5.4, 3.1), at(box3().translate(0, 0.8, 0), 0.6, 5.3, 2.65));
-  for (const [x, z] of [[-5.3, 1.6], [-5.0, 2.4]]) {
+  parts.push(at(box3(), 0.3, 6.4, -0.9), at(box3(), -0.2, 6.6, 0.0), at(box3().translate(0, 0.8, 0), 0.6, 6.5, -0.45));
+  for (const [x, z] of [[-6.4, -0.6], [-6.1, 0.2]]) {
     parts.push(at(merge([p(cyl(0.32, 0.32, 0.85, 12), 0x8a4a2a, 0, 0.43, 0), p(cyl(0.335, 0.335, 0.06, 12), 0x3a3a3a, 0, 0.2, 0), p(cyl(0.335, 0.335, 0.06, 12), 0x3a3a3a, 0, 0.66, 0)]), 0, x, z));
   }
   // Вогнище: камені колом і колоди
@@ -376,22 +411,22 @@ export const BIOMES: Biome[] = [
     sky: 0xcfe8c4,
     hemi: [0xeaf6ff, 0x4a6a35],
     decor: [
-      { geo: tree, count: 110, scale: [0.8, 1.4], border: true, sway: 0.035 },
-      { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12 },
+      { geo: tree, count: 110, scale: [0.8, 1.4], border: true, sway: 0.035, shade: 1.7 },
+      { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12, shade: 0.85 },
       { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
       // Квітів мало: густі кольорові цятки зливались із плямами від ворогів у «конфеті»
       // Квіти — клумбами, а не рівним «конфеті» по всьому полю
       { geo: flower, count: 360, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7, cluster: 12 },
       { geo: pebble(0xa8a49a), count: 450, scale: [0.7, 1.4], edge: true },
-      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true },
-      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true },
-      { geo: logPile, count: 22, scale: [0.8, 1.1] },
-      { geo: haystack, count: 18, scale: [0.8, 1.2] },
+      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true, shade: 1.0 },
+      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true, shade: 0.45 },
+      { geo: logPile, count: 22, scale: [0.8, 1.1], shade: 1.1 },
+      { geo: haystack, count: 18, scale: [0.8, 1.2], shade: 1.1 },
       { geo: pond(0x4fb8e8, 0x8aa85a, true), count: 9, scale: [0.9, 1.5], far: true },
-      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true },
-      { geo: mushroom, count: 90, scale: [0.8, 1.5] },
-      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6] },
-      { geo: box3, count: 30, scale: [0.9, 1.2] },
+      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true, shade: 2.6 },
+      { geo: mushroom, count: 90, scale: [0.8, 1.5], shade: 0.45 },
+      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6], shade: 0.75 },
+      { geo: box3, count: 30, scale: [0.9, 1.2], shade: 0.85 },
     ],
     path: 0xc4a777,
     amb: 'meadow',
@@ -405,15 +440,15 @@ export const BIOMES: Biome[] = [
     sky: 0xf6e3b4,
     hemi: [0xfff3dc, 0x9a7a4a],
     decor: [
-      { geo: cactus, count: 170, scale: [0.8, 1.4], border: true, sway: 0.01 },
-      { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5 },
+      { geo: cactus, count: 170, scale: [0.8, 1.4], border: true, sway: 0.01, shade: 0.6 },
+      { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5, shade: 0.6 },
       { geo: grass, count: 1400, scale: [0.7, 1.2], tint: DRY, sway: 0.8 },
-      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2] },
-      { geo: bones, count: 60, scale: [0.8, 1.2] },
-      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true },
-      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02 },
+      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2], shade: 0.75 },
+      { geo: bones, count: 60, scale: [0.8, 1.2], shade: 0.5 },
+      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true, shade: 1.5 },
+      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02, shade: 1.4 },
       { geo: pond(0x3fc0d8, 0xd8c08a, false), count: 7, scale: [1, 1.6], far: true },
-      { geo: desertTent, count: 8, scale: [0.9, 1.1] },
+      { geo: desertTent, count: 8, scale: [0.9, 1.1], shade: 1.8 },
       { geo: pebble(0xc49a62), count: 400, scale: [0.7, 1.5], edge: true },
     ],
     path: 0xcf9f5c,
@@ -428,15 +463,15 @@ export const BIOMES: Biome[] = [
     sky: 0xe2eef8,
     hemi: [0xffffff, 0x8aa0b8],
     decor: [
-      { geo: pine, count: 200, scale: [0.8, 1.4], border: true, sway: 0.025 },
-      { geo: snowman, count: 25, scale: [0.9, 1.2] },
-      { geo: iceArch, count: 10, scale: [1, 1.3], far: true },
-      { geo: igloo, count: 8, scale: [0.9, 1.2] },
+      { geo: pine, count: 200, scale: [0.8, 1.4], border: true, sway: 0.025, shade: 1.4 },
+      { geo: snowman, count: 25, scale: [0.9, 1.2], shade: 0.75 },
+      { geo: iceArch, count: 10, scale: [1, 1.3], far: true, shade: 2.2 },
+      { geo: igloo, count: 8, scale: [0.9, 1.2], shade: 1.7 },
       { geo: pond(0xbfe6fa, 0xd8e6f2, false), count: 8, scale: [1, 1.6], far: true },
       { geo: pebble(0x9aaabb), count: 400, scale: [0.7, 1.4], edge: true },
-      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true },
-      { geo: iceSpike, count: 90, scale: [0.6, 1.5] },
-      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6] },
+      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true, shade: 0.5 },
+      { geo: iceSpike, count: 90, scale: [0.6, 1.5], shade: 0.5 },
+      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6], shade: 0.75 },
     ],
     path: 0xb4cce4,
     amb: 'snow',
@@ -450,12 +485,12 @@ export const BIOMES: Biome[] = [
     sky: 0x6b3b35,
     hemi: [0xffd6c0, 0x502020],
     decor: [
-      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: true },
-      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2] },
+      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: true, shade: 1.1 },
+      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2], shade: 0.75 },
       { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true },
       { geo: lavaPool, count: 70, scale: [0.8, 2.2], basic: true, pulse: true },
-      { geo: ashVent, count: 40, scale: [0.8, 1.4] },
-      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true },
+      { geo: ashVent, count: 40, scale: [0.8, 1.4], shade: 0.7 },
+      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true, shade: 1.8 },
     ],
     amb: 'lava',
     wind: [0.6, -0.3],
@@ -662,6 +697,7 @@ export class World {
       set.visible = false;
       const pulses: { mat: THREE.MeshBasicMaterial | THREE.MeshToonMaterial; basic: boolean }[] = [];
       const decor: Decor[] = [];
+      const shades: number[] = [];
       for (const d of bio.decor) {
         const mat = d.basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : toonMat();
         if (d.sway) windy(mat, d.sway);
@@ -697,6 +733,8 @@ export class World {
                 z = (Math.random() * 2 - 1) * (B + 4);
               }
               if (x * x + z * z < (d.far ? 196 : 42)) continue;
+              // Між камерою меню й табором — вільно від великого декору, щоб нічого не затуляло загін
+              if ((d.shade ?? 0) >= 0.8 && z > 0 && z < 26 && Math.abs(x) < 7 + z * 0.45) continue;
               const k = pathK(x, z);
               if (bio.path === undefined) break;
               if (d.edge ? k > 0.045 && k < 0.075 : k > 0.065) break;
@@ -727,6 +765,7 @@ export class World {
           mesh.setMatrixAt(i, m);
           if (d.tint) mesh.setColorAt(i, c.set(d.tint[i % d.tint.length]));
           if (d.geo === ashVent) this.vents.push({ x, z });
+          if (d.shade) shades.push(x, z, d.shade * s);
           // Вітер зсуває верхівку до 2 · sway · висота² (див. windy) — сфера з цим запасом
           sph[i * 4] = x;
           sph[i * 4 + 1] = gs.center.y * s;
@@ -743,6 +782,11 @@ export class World {
         });
         set.add(mesh);
       }
+      if (shades.length) {
+        const sh = shadowMesh(shades);
+        decor.push(sh);
+        set.add(sh.mesh);
+      }
       this.decor.push(decor);
       this.pulseMats.push(pulses);
       this.sets.push(set);
@@ -751,6 +795,7 @@ export class World {
 
     // --- табір на старті: видно в меню й на початку кожного етапу
     this.root.add(new THREE.Mesh(camp(), toonMat()));
+    this.root.add(campShadows());
     this.fire = new THREE.Mesh(campFire(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     this.fire.position.set(0, 0.1, -5);
     this.root.add(this.fire);
