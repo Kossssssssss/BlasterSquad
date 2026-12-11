@@ -421,6 +421,10 @@ export class View {
     this.t += dt;
     const t = this.t;
     this.world.setBiome(g.biome, this.scene, this.hemi);
+    // Перешкоди мапи — у гру; поштовхи з гри — хитання дерев і кущів
+    g.obstacles = this.world.solids ?? null;
+    for (const b of g.bumps) this.world.bump(b.s, b.nx, b.nz, b.f);
+    g.bumps.length = 0;
     this.biomeNow = g.biome;
     this.nShadow = 0;
     this.nBar = 0;

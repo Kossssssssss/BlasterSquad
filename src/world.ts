@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { CFG } from './config';
 import { box, cone, cyl, merge, p, sphere, toonMat } from './models';
+import { Obstacles, type Solid } from './obstacles';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 
 interface Biome {
@@ -33,6 +34,13 @@ interface Biome {
     cluster?: number;
     /** Радіус м'якої тіні на землі (× масштаб): без тіні об'єкти ніби висять над травою */
     shade?: number;
+    /** Колайдер: радіус (× масштаб); span — пів-довжини вздовж локальної x (паркан, колоди, намет) */
+    solid?: number;
+    span?: number;
+    /** Крізь можна пройти, але хитається й шелестить (кущі) */
+    soft?: number;
+    /** Наскільки хитається від поштовху, радіани (дерева, кущі) */
+    wob?: number;
   }[];
   /** Колір стежок (смуги вздовж ізоліній шуму) — щоб земля не була одноманітною */
   path?: number;
@@ -324,6 +332,27 @@ function campShadows(): THREE.Mesh {
   return mesh;
 }
 
+/** Колайдери табору (ті самі координати, що в camp()) */
+function campSolids(o: Obstacles): void {
+  const chain = (x: number, z: number, ry: number, r: number, span: number) => {
+    const k = Math.ceil(span / r);
+    for (let j = -k; j <= k; j++) o.add(x + Math.cos(ry) * (j / k) * span, z - Math.sin(ry) * (j / k) * span, r, -1);
+  };
+  chain(-4.6, -3.2, 0.5, 1.05, 1.0);
+  chain(4.4, -3.6, -0.6, 0.95, 0.9);
+  o.add(6.5, -0.45, 0.95, -1);
+  o.add(-6.4, -0.6, 0.38, -1);
+  o.add(-6.1, 0.2, 0.38, -1);
+  o.add(0, -5, 0.75, -1);
+  o.add(-2.6, -6, 0.15, -1);
+  chain(0, -6.4, 0.2, 0.25, 0.75);
+  chain(-1.5, -4.6, 1.3, 0.25, 0.65);
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (0.62 + i * 0.095);
+    o.add(Math.sin(a) * 6.1, Math.cos(a) * 6.1, 0.32, -1);
+  }
+}
+
 /** Базовий табір загону на старті (0, 0): головний кадр меню й початок кожного етапу */
 function camp(): THREE.BufferGeometry {
   const at = (g: THREE.BufferGeometry, ry: number, x: number, z: number) => g.rotateY(ry).translate(x, 0, z);
@@ -419,23 +448,23 @@ const BIOMES: Biome[] = [
     sky: 0xcfe8c4,
     hemi: [0xeaf6ff, 0x4a6a35],
     decor: [
-      { geo: tree, count: 110, scale: [0.8, 1.4], border: FOREST, sway: 0.035, shade: 1.7 },
+      { geo: tree, count: 110, scale: [0.8, 1.4], border: FOREST, sway: 0.035, shade: 1.7, solid: 0.38, wob: 0.14 },
       { geo: bush, count: 0, scale: [1.2, 1.7], border: HEDGE, sway: 0.08, shade: 0.9 },
-      { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12, shade: 0.85 },
+      { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12, shade: 0.85, soft: 0.65, wob: 0.3 },
       { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
       // Квітів мало: густі кольорові цятки зливались із плямами від ворогів у «конфеті»
       // Квіти — клумбами, а не рівним «конфеті» по всьому полю
       { geo: flower, count: 360, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7, cluster: 12 },
       { geo: pebble(0xa8a49a), count: 450, scale: [0.7, 1.4], edge: true },
-      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true, shade: 1.0 },
-      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true, shade: 0.45 },
-      { geo: logPile, count: 22, scale: [0.8, 1.1], shade: 1.1 },
-      { geo: haystack, count: 18, scale: [0.8, 1.2], shade: 1.1 },
+      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true, shade: 1.0, solid: 0.15, span: 0.95, wob: 0.05 },
+      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true, shade: 0.45, solid: 0.15, wob: 0.08 },
+      { geo: logPile, count: 22, scale: [0.8, 1.1], shade: 1.1, solid: 0.45, span: 0.7 },
+      { geo: haystack, count: 18, scale: [0.8, 1.2], shade: 1.1, solid: 0.85, wob: 0.03 },
       { geo: pond(0x4fb8e8, 0x8aa85a, true), count: 9, scale: [0.9, 1.5], far: true },
-      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true, shade: 2.6 },
+      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true, shade: 2.6, solid: 1.3 },
       { geo: mushroom, count: 90, scale: [0.8, 1.5], shade: 0.45 },
-      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6], shade: 0.75 },
-      { geo: box3, count: 30, scale: [0.9, 1.2], shade: 0.85 },
+      { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6], shade: 0.75, solid: 0.45 },
+      { geo: box3, count: 30, scale: [0.9, 1.2], shade: 0.85, solid: 0.5 },
     ],
     path: 0xc4a777,
     amb: 'meadow',
@@ -449,16 +478,16 @@ const BIOMES: Biome[] = [
     sky: 0xf6e3b4,
     hemi: [0xfff3dc, 0x9a7a4a],
     decor: [
-      { geo: cactus, count: 170, scale: [0.8, 1.4], border: [[7.5, 2.6], [10.5, 2.8], [14, 3.2]], sway: 0.01, shade: 0.6 },
+      { geo: cactus, count: 170, scale: [0.8, 1.4], border: [[7.5, 2.6], [10.5, 2.8], [14, 3.2]], sway: 0.01, shade: 0.6, solid: 0.3, wob: 0.05 },
       { geo: rock(0xc4703a), count: 0, scale: [1.8, 2.8], border: CLIFF, shade: 0.9 },
-      { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5, shade: 0.6 },
+      { geo: dryBush, count: 260, scale: [0.7, 1.3], sway: 0.5, shade: 0.6, soft: 0.5, wob: 0.32 },
       { geo: grass, count: 1400, scale: [0.7, 1.2], tint: DRY, sway: 0.8 },
-      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2], shade: 0.75 },
+      { geo: rock(0xc4703a), count: 200, scale: [0.5, 2], shade: 0.75, solid: 0.45 },
       { geo: bones, count: 60, scale: [0.8, 1.2], shade: 0.5 },
-      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true, shade: 1.5 },
-      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02, shade: 1.4 },
+      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true, shade: 1.5, solid: 0.8 },
+      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02, shade: 1.4, solid: 0.25, wob: 0.07 },
       { geo: pond(0x3fc0d8, 0xd8c08a, false), count: 7, scale: [1, 1.6], far: true },
-      { geo: desertTent, count: 8, scale: [0.9, 1.1], shade: 1.8 },
+      { geo: desertTent, count: 8, scale: [0.9, 1.1], shade: 1.8, solid: 1.0, span: 1.0 },
       { geo: pebble(0xc49a62), count: 400, scale: [0.7, 1.5], edge: true },
     ],
     path: 0xcf9f5c,
@@ -473,16 +502,16 @@ const BIOMES: Biome[] = [
     sky: 0xe2eef8,
     hemi: [0xffffff, 0x8aa0b8],
     decor: [
-      { geo: pine, count: 200, scale: [0.8, 1.4], border: FOREST, sway: 0.025, shade: 1.4 },
+      { geo: pine, count: 200, scale: [0.8, 1.4], border: FOREST, sway: 0.025, shade: 1.4, solid: 0.35, wob: 0.12 },
       { geo: rock(0xdfe9f2), count: 0, scale: [1.3, 2.0], border: HEDGE, shade: 0.8 },
-      { geo: snowman, count: 25, scale: [0.9, 1.2], shade: 0.75 },
-      { geo: iceArch, count: 10, scale: [1, 1.3], far: true, shade: 2.2 },
-      { geo: igloo, count: 8, scale: [0.9, 1.2], shade: 1.7 },
+      { geo: snowman, count: 25, scale: [0.9, 1.2], shade: 0.75, solid: 0.45, wob: 0.05 },
+      { geo: iceArch, count: 10, scale: [1, 1.3], far: true, shade: 2.2, solid: 0.5, span: 1.6 },
+      { geo: igloo, count: 8, scale: [0.9, 1.2], shade: 1.7, solid: 1.3 },
       { geo: pond(0xbfe6fa, 0xd8e6f2, false), count: 8, scale: [1, 1.6], far: true },
       { geo: pebble(0x9aaabb), count: 400, scale: [0.7, 1.4], edge: true },
-      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true, shade: 0.5 },
-      { geo: iceSpike, count: 90, scale: [0.6, 1.5], shade: 0.5 },
-      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6], shade: 0.75 },
+      { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true, shade: 0.5, solid: 0.3 },
+      { geo: iceSpike, count: 90, scale: [0.6, 1.5], shade: 0.5, solid: 0.25 },
+      { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6], shade: 0.75, solid: 0.45 },
     ],
     path: 0xb4cce4,
     amb: 'snow',
@@ -496,13 +525,13 @@ const BIOMES: Biome[] = [
     sky: 0x6b3b35,
     hemi: [0xffd6c0, 0x502020],
     decor: [
-      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: [[7.5, 2.4], [10.5, 2.6], [14, 3]], shade: 1.1 },
+      { geo: deadTree, count: 150, scale: [0.8, 1.4], border: [[7.5, 2.4], [10.5, 2.6], [14, 3]], shade: 1.1, solid: 0.3, wob: 0.06 },
       { geo: rock(0x2a2430), count: 0, scale: [1.8, 2.8], border: CLIFF, shade: 0.9 },
-      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2], shade: 0.75 },
-      { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true },
+      { geo: rock(0x2a2430), count: 220, scale: [0.6, 2.2], shade: 0.75, solid: 0.45 },
+      { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true, solid: 0.3 },
       { geo: lavaPool, count: 70, scale: [0.8, 2.2], basic: true, pulse: true },
-      { geo: ashVent, count: 40, scale: [0.8, 1.4], shade: 0.7 },
-      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true, shade: 1.8 },
+      { geo: ashVent, count: 40, scale: [0.8, 1.4], shade: 0.7, solid: 0.45 },
+      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true, shade: 1.8, solid: 0.9 },
     ],
     amb: 'lava',
     wind: [0.6, -0.3],
@@ -636,6 +665,9 @@ interface Weed {
 interface Decor {
   mesh: THREE.InstancedMesh;
   n: number;
+  /** Амплітуда похитування від поштовху; top — висота (для листя) */
+  wob?: number;
+  top?: number;
   mats: Float32Array;
   cols: Float32Array | null;
   /** Сфера кожного екземпляра для відсікання: x, y, z, радіус (з запасом на гойдання) */
@@ -661,6 +693,12 @@ export class World {
   private weedMesh: THREE.InstancedMesh;
   private vents: { x: number; z: number }[] = [];
   private fire: THREE.Mesh;
+  private obstacles: Obstacles[] = [];
+  /** Що зараз хитається: ключ — id екземпляра */
+  private wobbles = new Map<number, { di: number; i: number; t: number; ax: number; az: number; amp: number; orig: Float32Array }>();
+  private mA = new THREE.Matrix4();
+  private mB = new THREE.Matrix4();
+  private axis = new THREE.Vector3();
   private skies: (THREE.Texture | undefined)[] = [];
   private acc = 0;
   private m = new THREE.Matrix4();
@@ -710,7 +748,10 @@ export class World {
       const pulses: { mat: THREE.MeshBasicMaterial | THREE.MeshToonMaterial; basic: boolean }[] = [];
       const decor: Decor[] = [];
       const shades: number[] = [];
+      const obs = new Obstacles();
+      campSolids(obs);
       for (const d of bio.decor) {
+        const di = decor.length;
         const mat = d.basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : toonMat();
         if (d.sway) windy(mat, d.sway);
         if (d.pulse) pulses.push({ mat, basic: !!d.basic });
@@ -795,6 +836,19 @@ export class World {
           if (d.tint) mesh.setColorAt(i, c.set(d.tint[i % d.tint.length]));
           if (d.geo === ashVent) this.vents.push({ x, z });
           if (d.shade) shades.push(x, z, d.shade * s);
+          // Колайдери лише всередині мапи (межа й так зупиняє)
+          if (i < d.count && (d.solid || d.soft)) {
+            const id = di * 100000 + i;
+            const r = (d.solid ?? d.soft!) * s;
+            const span = (d.span ?? 0) * s;
+            if (span > r * 0.5) {
+              // Ланцюжок кіл уздовж довгої осі
+              const k = Math.ceil(span / r);
+              const cx = Math.cos(ry);
+              const sz = -Math.sin(ry);
+              for (let j = -k; j <= k; j++) obs.add(x + cx * (j / k) * span, z + sz * (j / k) * span, r, id, !d.solid);
+            } else obs.add(x, z, r, id, !d.solid);
+          }
           // Вітер зсуває верхівку до 2 · sway · висота² (див. windy) — сфера з цим запасом
           sph[i * 4] = x;
           sph[i * 4 + 1] = gs.center.y * s;
@@ -805,6 +859,8 @@ export class World {
         decor.push({
           mesh,
           n,
+          wob: d.wob ?? 0,
+          top,
           mats: (mesh.instanceMatrix.array as Float32Array).slice(),
           cols: mesh.instanceColor ? (mesh.instanceColor.array as Float32Array).slice() : null,
           sph,
@@ -816,6 +872,7 @@ export class World {
         decor.push(sh);
         set.add(sh.mesh);
       }
+      this.obstacles.push(obs);
       this.decor.push(decor);
       this.pulseMats.push(pulses);
       this.sets.push(set);
@@ -860,6 +917,9 @@ export class World {
   /** Перефарбувати землю й показати декор місцевості i */
   setBiome(i: number, scene: THREE.Scene, hemi: THREE.HemisphereLight): void {
     if (i === this.current) return;
+    // Недохитані дерева старого біому — на місце
+    for (const w of this.wobbles.values()) this.decor[this.current]?.[w.di]?.mats.set(w.orig, w.i * 16);
+    this.wobbles.clear();
     this.current = i;
     const bio = BIOMES[i];
     this.sets.forEach((s, k) => (s.visible = k === i));
@@ -899,6 +959,59 @@ export class World {
     hemi.color.set(bio.hemi[0]);
     hemi.groundColor.set(bio.hemi[1]);
     this.weeds.length = 0;
+  }
+
+  /** Перешкоди поточного біому (для Game) */
+  get solids(): Obstacles | undefined {
+    return this.obstacles[this.current];
+  }
+
+  /** Поштовх у перешкоду: дерево чи кущ хитається від того, хто вдарив (nx, nz — від перешкоди до нього) */
+  bump(s: Solid, nx: number, nz: number, force = 1): void {
+    if (s.id < 0) return;
+    const w = this.wobbles.get(s.id);
+    if (w && w.t < 0.35) return;
+    const di = Math.floor(s.id / 100000);
+    const i = s.id % 100000;
+    const d = this.decor[this.current]?.[di];
+    if (!d || !d.wob) return;
+    // Хилиться від удару: вісь — перпендикуляр до напрямку поштовху
+    const orig = w ? w.orig : d.mats.slice(i * 16, i * 16 + 16);
+    this.wobbles.set(s.id, { di, i, t: 0, ax: -nz, az: nx, amp: d.wob * Math.min(1.6, force), orig });
+    // Листя з крони / пил від куща
+    const top = (d.top ?? 1) * Math.hypot(orig[0], orig[1], orig[2]);
+    const leaf = BIOMES[this.current].amb === 'snow' ? 0xffffff : BIOMES[this.current].amb === 'desert' ? 0xd2b37a : 0x6fb256;
+    for (let k = 0; k < 3; k++) {
+      this.soft.emit(s.x + (Math.random() - 0.5) * 1.2, top * (0.6 + Math.random() * 0.4), s.z + (Math.random() - 0.5) * 1.2, -nx * 0.6 + (Math.random() - 0.5), 0.3, -nz * 0.6 + (Math.random() - 0.5), 1.4, 0.09, leaf, { drag: 0.6 });
+    }
+  }
+
+  /** Згасаюче похитування: нахил навколо основи, поверх вихідної матриці */
+  private updateWobbles(dt: number): void {
+    const dec = this.decor[this.current];
+    if (!dec) return;
+    for (const [id, w] of this.wobbles) {
+      w.t += dt;
+      const d = dec[w.di];
+      const a = w.amp * Math.sin(w.t * 13) * Math.exp(-w.t * 3.2);
+      const o = w.orig;
+      if (w.t > 1.6) {
+        d.mats.set(o, w.i * 16);
+        this.wobbles.delete(id);
+        continue;
+      }
+      // M = T(p) · R · T(-p) · orig, p — основа екземпляра
+      this.mA.makeRotationAxis(this.axis.set(w.ax, 0, w.az).normalize(), a);
+      this.mB.fromArray(o);
+      const px = o[12];
+      const pz = o[14];
+      this.mB.elements[12] = 0;
+      this.mB.elements[14] = 0;
+      this.mA.multiply(this.mB);
+      this.mA.elements[12] += px;
+      this.mA.elements[14] += pz;
+      d.mats.set(this.mA.elements, w.i * 16);
+    }
   }
 
   /** Небо-градієнт: угорі блакитне, до горизонту світлішає в колір туману */
@@ -968,6 +1081,7 @@ export class World {
       if (pm.basic) (pm.mat.color as THREE.Color).setScalar(0.85 + k * 0.35);
       else (pm.mat as THREE.MeshToonMaterial).emissive.setRGB(0.05 + k * 0.12, 0.12 + k * 0.2, 0.2 + k * 0.25);
     }
+    if (dt > 0) this.updateWobbles(dt);
     // Вогнище тріпоче й іскрить
     const fl = 1 + Math.sin(t * 17) * 0.1 + Math.sin(t * 29) * 0.06;
     this.fire.scale.set(1, fl, 1);

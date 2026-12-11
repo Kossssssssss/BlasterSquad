@@ -1,5 +1,6 @@
 import { BOSSES, CFG, COIN_COLORS, FIRE_COLORS, GUN_IDS, GUNS, MULTI_HP, PERKS, POWERS, stageBosses, stageKind, stageWave, stageWorld, type BossId, type BossMove, type EKind, type GunId, type PerkId, type PowerId } from './config';
 import { Grid } from './grid';
+import type { Obstacles, Solid } from './obstacles';
 import { T } from './i18n';
 import type { Meta } from './save';
 
@@ -446,6 +447,16 @@ export class Game {
   private lz = 0;
   private eGrid = new Grid<Enemy>(2);
   private uGrid = new Grid<Unit>(2);
+  /** Перешкоди мапи (дерева, каміння, ставки) — дає View; без них (симуляції) усе прохідне */
+  obstacles: Obstacles | null = null;
+  /** Поштовхи в перешкоди цього кадру — View хитає від них дерева й кущі */
+  readonly bumps: { s: Solid; nx: number; nz: number; f: number }[] = [];
+  private touch = (f: number) => (s: Solid, nx: number, nz: number) => {
+    if (this.bumps.length < 24) this.bumps.push({ s, nx, nz, f });
+  };
+  private touchUnit = this.touch(1);
+  private touchFoe = this.touch(0.7);
+  private touchBoss = this.touch(1.6);
 
   constructor(opts: GameOpts = {}) {
     this.stage = Math.max(1, opts.stage ?? 1);
@@ -629,6 +640,15 @@ export class Game {
     }
 
     this.updateEnemies(dt);
+    const ob = this.obstacles;
+    if (ob) {
+      // Вороги обходять перешкоди; великі боси ламляться крізь, але трусять дерева
+      for (const e of this.enemies) {
+        if (!e.alive || e.y > 0.5) continue;
+        const big = e.scale > 1.7;
+        ob.resolve(e, 0.42 * e.scale, !big, big ? this.touchBoss : this.touchFoe);
+      }
+    }
     this.updateShooting(dt);
     this.updateBullets(dt);
     this.updateEBullets(dt);
@@ -730,6 +750,13 @@ export class Game {
     const sp = CFG.leaderSpeed * this.mods.speed;
     L.x = clamp(L.x + mx * sp * dt, -CFG.bound, CFG.bound);
     L.z = clamp(L.z + mz * sp * dt, -CFG.bound, CFG.bound);
+    const ob = this.obstacles;
+    if (ob) {
+      // Центр загону ковзає вздовж перешкод, а не проходить крізь
+      ob.resolve(L, 0.45, true);
+      L.x = clamp(L.x, -CFG.bound, CFG.bound);
+      L.z = clamp(L.z, -CFG.bound, CFG.bound);
+    }
     this.lx = L.x;
     this.lz = L.z;
     this.moving = mx !== 0 || mz !== 0;
@@ -756,6 +783,7 @@ export class Game {
         u.x += (dx / d) * step;
         u.z += (dz / d) * step;
       }
+      if (ob) ob.resolve(u, 0.32, true, d > 0.05 ? this.touchUnit : undefined);
     }
     this.squadR = r + 0.5;
     if (this.moving) this.moveAngle = Math.atan2(mx, mz);
@@ -2072,14 +2100,17 @@ export class Game {
       this.crateT -= dt;
       if (this.crateT <= 0 && !this.pickups.some((p) => p.kind === 'crate') && this.pickups.length < CFG.limits.pickups) {
         this.crateT = CFG.crate.every;
-        const a = Math.random() * Math.PI * 2;
-        const r = rnd(CFG.crate.minDist, CFG.crate.maxDist) + this.squadR;
-        this.pickups.push({
-          x: clamp(L.x + Math.cos(a) * r, -CFG.bound, CFG.bound),
-          z: clamp(L.z + Math.sin(a) * r, -CFG.bound, CFG.bound),
-          t: 0,
-          kind: 'crate',
-        });
+        // Не в дереві й не в ставку: кілька спроб знайти вільне місце
+        let x = 0;
+        let z = 0;
+        for (let k = 0; k < 12; k++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = rnd(CFG.crate.minDist, CFG.crate.maxDist) + this.squadR;
+          x = clamp(L.x + Math.cos(a) * r, -CFG.bound, CFG.bound);
+          z = clamp(L.z + Math.sin(a) * r, -CFG.bound, CFG.bound);
+          if (!this.obstacles || this.obstacles.free(x, z, 1)) break;
+        }
+        this.pickups.push({ x, z, t: 0, kind: 'crate' });
       }
     }
     const reach = this.reach;
