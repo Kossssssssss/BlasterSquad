@@ -1,7 +1,7 @@
 /** Мапа: земля з плямами, декор і межі арени для кожної місцевості (біому). */
 import * as THREE from 'three';
 import { CFG } from './config';
-import { box, cone, cyl, merge, p, sphere } from './models';
+import { box, cone, cyl, merge, p, sphere, toonMat } from './models';
 import { alphaAttr, fadeable, Particles, spritePool, upload } from './particles';
 
 interface Biome {
@@ -434,7 +434,7 @@ export class World {
   private sets: THREE.Group[] = [];
   private decor: Decor[][] = [];
   private noiseVals: Float32Array;
-  private pulseMats: { mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial; basic: boolean }[][] = [];
+  private pulseMats: { mat: THREE.MeshBasicMaterial | THREE.MeshToonMaterial; basic: boolean }[][] = [];
   private uCloud = { value: 0.22 };
   private uLava = { value: 0 };
   /** Атмосфера: м'які частинки (сніг, пил, попіл, пух) і сяйво (жар, іскорки) */
@@ -490,10 +490,10 @@ export class World {
     for (const bio of BIOMES) {
       const set = new THREE.Group();
       set.visible = false;
-      const pulses: { mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial; basic: boolean }[] = [];
+      const pulses: { mat: THREE.MeshBasicMaterial | THREE.MeshToonMaterial; basic: boolean }[] = [];
       const decor: Decor[] = [];
       for (const d of bio.decor) {
-        const mat = d.basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+        const mat = d.basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : toonMat();
         if (d.sway) windy(mat, d.sway);
         if (d.pulse) pulses.push({ mat, basic: !!d.basic });
         // Межа арени — щільне кільце великого декору
@@ -664,7 +664,7 @@ export class World {
     for (const pm of this.pulseMats[this.current]) {
       const k = 0.5 + 0.5 * Math.sin(t * 2.3);
       if (pm.basic) (pm.mat.color as THREE.Color).setScalar(0.85 + k * 0.35);
-      else (pm.mat as THREE.MeshLambertMaterial).emissive.setRGB(0.05 + k * 0.12, 0.12 + k * 0.2, 0.2 + k * 0.25);
+      else (pm.mat as THREE.MeshToonMaterial).emissive.setRGB(0.05 + k * 0.12, 0.12 + k * 0.2, 0.2 + k * 0.25);
     }
     const [wx, wz] = bio.wind;
     const rnd = (s: number) => (Math.random() * 2 - 1) * s;

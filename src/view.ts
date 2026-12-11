@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type Gear, type GunId } from './config';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
-import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, weapon, type CharGeo } from './models';
+import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, toonMat, weapon, type CharGeo } from './models';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 import { Decals, World } from './world';
 
@@ -380,8 +380,8 @@ export class View {
 
   private charMesh(geo: CharGeo, n: number, vis: number): CharMesh {
     return {
-      tinted: this.instanced(geo.tinted, new THREE.MeshLambertMaterial({ vertexColors: true }), n, true),
-      fixed: this.instanced(geo.fixed, new THREE.MeshLambertMaterial({ vertexColors: true }), n, false),
+      tinted: this.instanced(geo.tinted, toonMat(), n, true),
+      fixed: this.instanced(geo.fixed, toonMat(), n, false),
       line: this.instanced(geo.hull ?? geo.tinted, outlineMat(0.055), n, false),
       vis,
       n: 0,

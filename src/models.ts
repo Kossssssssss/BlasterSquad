@@ -42,6 +42,18 @@ export function p(geo: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0)
   return g;
 }
 
+/** Мультяшне (cel) освітлення: три чіткі смуги світла замість плавного градієнта — як на обкладинці */
+let toonRamp: THREE.DataTexture | null = null;
+export function toonMat(): THREE.MeshToonMaterial {
+  if (!toonRamp) {
+    const v = [150, 205, 255];
+    toonRamp = new THREE.DataTexture(new Uint8Array(v.flatMap((x) => [x, x, x, 255])), v.length, 1, THREE.RGBAFormat);
+    toonRamp.minFilter = toonRamp.magFilter = THREE.NearestFilter;
+    toonRamp.generateMipmaps = false;
+    toonRamp.needsUpdate = true;
+  }
+  return new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp });
+}
 export const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts)!;
 export const sphere = (r: number, w = 12, h = 8) => new THREE.SphereGeometry(r, w, h);
 export const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
@@ -53,11 +65,10 @@ const tube = (r: number, len: number, seg = 8) => new THREE.CylinderGeometry(r, 
 function eyes(y: number, z: number, r: number, gap = 1.25): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   for (const s of [-1, 1]) {
-    // Око на екрані — кілька пікселів: низькополігональні сфери, інакше очі важать більше за тіло
-    out.push(p(sphere(r, 8, 6), WHITE, s * r * gap, y, z));
-    out.push(p(sphere(r * 0.58, 6, 4), BLACK, s * r * gap, y, z + r * 0.72));
+    out.push(p(sphere(r, 12, 8), WHITE, s * r * gap, y, z));
+    out.push(p(sphere(r * 0.58, 10, 6), BLACK, s * r * gap, y, z + r * 0.72));
     // Відблиск — очі «живі», як на обкладинці
-    out.push(p(sphere(r * 0.2, 4, 2), WHITE, s * r * gap + r * 0.22, y + r * 0.25, z + r * 1.12));
+    out.push(p(sphere(r * 0.2, 6, 4), WHITE, s * r * gap + r * 0.22, y + r * 0.25, z + r * 1.12));
   }
   return out;
 }
@@ -208,7 +219,7 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
 
 /** Боєць-чібі: велика голова з обличчям, шолом і форма (фарбуються кольором звання), зброя */
 export function soldier(gun: GunId): CharGeo {
-  const head = p(sphere(0.33, 14, 9), SKIN, 0, 0.93, 0);
+  const head = p(sphere(0.33, 16, 10), SKIN, 0, 0.93, 0);
   const boots = [p(box(0.15, 0.13, 0.24), BOOT, 0.1, 0.065, 0.03), p(box(0.15, 0.13, 0.24), BOOT, -0.1, 0.065, 0.03)];
   const tinted = [
     // ноги
@@ -245,8 +256,7 @@ export function soldier(gun: GunId): CharGeo {
     ...boots,
     ...weapon(gun),
   ];
-  // Контур — лише голова, тулуб і шолом: дрібні деталі з контуром не видно, а вершин удвічі більше
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: merge([tinted[2], head, tinted[5]].map((g) => g.clone())) };
+  return { tinted: merge(tinted), fixed: merge(fixed), hull: merge([...tinted, head, ...boots].map((g) => g.clone())) };
 }
 
 /** Одноокий рогач */
@@ -267,13 +277,13 @@ function grunt(): CharGeo {
     p(box(0.06, 0.07, 0.04), WHITE, 0.08, 0.36, 0.5),
     p(box(0.06, 0.07, 0.04), WHITE, -0.08, 0.36, 0.5),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Бігун: витягнутий, з вухами й шипами на спині */
 function runner(): CharGeo {
   const tinted = [
-    p(sphere(0.4, 14, 9).scale(0.85, 0.9, 1.15), WHITE, 0, 0.45, 0),
+    p(sphere(0.4, 16, 10).scale(0.85, 0.9, 1.15), WHITE, 0, 0.45, 0),
     p(cone(0.11, 0.38).rotateZ(-0.55), 0xdddddd, 0.22, 0.85, 0.05),
     p(cone(0.11, 0.38).rotateZ(0.55), 0xdddddd, -0.22, 0.85, 0.05),
     p(sphere(0.1, 6, 4), 0xbbbbbb, 0.18, 0.08, 0.18),
@@ -285,7 +295,7 @@ function runner(): CharGeo {
   for (let i = 0; i < 3; i++) fixed.push(p(cone(0.06, 0.22, 4).rotateX(-0.7), HORN, 0, 0.78 - i * 0.12, -0.2 - i * 0.12));
   fixed.push(p(box(0.22, 0.05, 0.05), 0x2a0f1a, 0, 0.38, 0.45));
   fixed.push(p(cone(0.03, 0.08, 4).rotateX(Math.PI), WHITE, 0.06, 0.34, 0.46), p(cone(0.03, 0.08, 4).rotateX(Math.PI), WHITE, -0.06, 0.34, 0.46));
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Слизень: желе з вусиками */
@@ -302,13 +312,13 @@ function splitter(): CharGeo {
     p(sphere(0.06, 6, 4), 0xff7ab0, -0.12, 1.16, 0),
     p(new THREE.SphereGeometry(0.12, 8, 4, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5).scale(1.3, 0.6, 0.5), 0x2a0f1a, 0, 0.36, 0.46),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Громила: широкий, з кулаками й іклами */
 function brute(): CharGeo {
   const tinted = [
-    p(sphere(0.5, 14, 9).scale(1.1, 0.95, 0.85), WHITE, 0, 0.55, 0),
+    p(sphere(0.5, 16, 10).scale(1.1, 0.95, 0.85), WHITE, 0, 0.55, 0),
     p(new THREE.CapsuleGeometry(0.13, 0.3, 3, 6).rotateZ(0.3), 0xdddddd, 0.55, 0.45, 0.08),
     p(new THREE.CapsuleGeometry(0.13, 0.3, 3, 6).rotateZ(-0.3), 0xdddddd, -0.55, 0.45, 0.08),
     p(sphere(0.18, 8, 6), 0xbbbbbb, 0.62, 0.2, 0.12),
@@ -323,13 +333,13 @@ function brute(): CharGeo {
     p(box(0.14, 0.14, 0.22), BOOT, 0.22, 0.07, 0.05),
     p(box(0.14, 0.14, 0.22), BOOT, -0.22, 0.07, 0.05),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Плювака: три ока і хобот-трубка */
 function spitter(): CharGeo {
   const tinted = [
-    p(sphere(0.42, 14, 9), WHITE, 0, 0.48, 0),
+    p(sphere(0.42, 16, 10), WHITE, 0, 0.48, 0),
     p(tube(0.11, 0.32, 8), 0xdddddd, 0, 0.45, 0.48),
     p(tube(0.15, 0.06, 8), 0xbbbbbb, 0, 0.45, 0.64),
     p(sphere(0.1, 6, 4), 0xbbbbbb, 0.2, 0.08, 0.08),
@@ -340,19 +350,18 @@ function spitter(): CharGeo {
     fixed.push(p(sphere(r, 8, 5), WHITE, x, y, 0.22), p(sphere(r * 0.55, 6, 4), BLACK, x, y, 0.22 + r * 0.75));
   }
   fixed.push(p(sphere(0.06, 5, 4), 0x9cff3a, 0.25, 0.4, 0.3), p(sphere(0.05, 5, 4), 0x9cff3a, -0.28, 0.55, 0.22));
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Бомбер: чорна бомба з ґнотом і сердитими очима; tinted — смуга й ноги */
 function bomber(): CharGeo {
-  const bombBody = p(sphere(0.42, 14, 9), 0x2b2b33, 0, 0.47, 0);
   const tinted = [
     p(cyl(0.43, 0.43, 0.14, 14), WHITE, 0, 0.42, 0),
     p(sphere(0.12, 6, 4), 0xdddddd, 0.2, 0.07, 0.05),
     p(sphere(0.12, 6, 4), 0xdddddd, -0.2, 0.07, 0.05),
   ];
   const fixed = [
-    bombBody,
+    p(sphere(0.42, 16, 10), 0x2b2b33, 0, 0.47, 0),
     p(cyl(0.12, 0.14, 0.12, 8), 0x55555f, 0, 0.92, 0),
     p(cyl(0.025, 0.025, 0.22, 4).rotateZ(0.4), 0x9a7a4a, -0.04, 1.06, 0),
     p(sphere(0.07, 6, 4), 0xffe14a, -0.09, 1.18, 0),
@@ -360,13 +369,13 @@ function bomber(): CharGeo {
     p(box(0.16, 0.045, 0.04).rotateZ(-0.4), WHITE, 0.13, 0.75, 0.37),
     p(box(0.16, 0.045, 0.04).rotateZ(0.4), WHITE, -0.13, 0.75, 0.37),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: bombBody.clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Таран: носоріг з рогом і бронеплитою */
 function charger(): CharGeo {
   const tinted = [
-    p(sphere(0.48, 14, 9).scale(0.95, 0.85, 1.25), WHITE, 0, 0.5, 0),
+    p(sphere(0.48, 16, 10).scale(0.95, 0.85, 1.25), WHITE, 0, 0.5, 0),
     p(sphere(0.3, 10, 6).scale(1, 0.9, 1.1), 0xdddddd, 0, 0.55, 0.52),
     p(box(0.52, 0.12, 0.6), 0xaaaaaa, 0, 0.88, -0.08),
     p(box(0.16, 0.24, 0.16), 0xbbbbbb, 0.25, 0.1, 0.3),
@@ -383,7 +392,7 @@ function charger(): CharGeo {
     p(sphere(0.035, 5, 4), BLACK, 0.06, 0.5, 0.82),
     p(sphere(0.035, 5, 4), BLACK, -0.06, 0.5, 0.82),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Панцирник: черепаха з товстим панциром */
@@ -406,7 +415,7 @@ function turtle(): CharGeo {
     p(sphere(0.14, 8, 6), 0x9ccf6a, -0.42, 0.14, -0.32),
     p(cone(0.07, 0.2, 5).rotateX(-Math.PI / 2), 0x9ccf6a, 0, 0.2, -0.68),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed), hull: tinted[0].clone() };
+  return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
 /** Ящик із сюрпризом: дерев'яний з золотими кутами */
