@@ -9,6 +9,8 @@ interface Biome {
   /** Колір плям (галявини, дюни, лід, лава) і чи світяться вони */
   spot: number;
   glow: boolean;
+  /** Небо: колір над головою; sky — біля горизонту (і туман) */
+  skyTop: number;
   sky: number;
   hemi: [number, number];
   decor: {
@@ -24,6 +26,10 @@ interface Biome {
     pulse?: boolean;
     /** Орієнтир: не ближче 14 від старту, щоб не стояв на загоні */
     far?: boolean;
+    /** Лише вздовж краю стежки, повернуте за її напрямком (камінці, паркани, вказівники) */
+    edge?: boolean;
+    /** Купками по стільки штук (клумби, гаї) */
+    cluster?: number;
   }[];
   /** Колір стежок (смуги вздовж ізоліній шуму) — щоб земля не була одноманітною */
   path?: number;
@@ -186,6 +192,141 @@ function lavaSpire(): THREE.BufferGeometry {
   ]);
 }
 
+// --- дрібні сценки: щоб на мапу було приємно дивитися
+
+/** Плаский камінець край стежки */
+function pebble(color: number): () => THREE.BufferGeometry {
+  return () =>
+    merge([
+      p(new THREE.DodecahedronGeometry(0.16, 0).scale(1.3, 0.45, 1), color, 0, 0.04, 0),
+      p(new THREE.DodecahedronGeometry(0.11, 0).scale(1.2, 0.5, 1), color, 0.28, 0.03, 0.12),
+    ]);
+}
+/** Секція дерев'яного паркану (уздовж x) */
+function fence(): THREE.BufferGeometry {
+  const W = 0xa0724a;
+  return merge([
+    p(box(0.12, 0.75, 0.12), 0x8a5e3a, -0.95, 0.37, 0),
+    p(box(0.12, 0.75, 0.12), 0x8a5e3a, 0.95, 0.37, 0),
+    p(box(2.0, 0.09, 0.06), W, 0, 0.52, 0),
+    p(box(2.0, 0.09, 0.06), W, 0, 0.27, 0),
+  ]);
+}
+/** Вказівник на роздоріжжі */
+function signpost(): THREE.BufferGeometry {
+  return merge([
+    p(cyl(0.06, 0.07, 1.6, 6), 0x8a5e3a, 0, 0.8, 0),
+    p(box(0.7, 0.2, 0.05), 0xd8a868, 0.22, 1.35, 0),
+    p(cone(0.12, 0.16, 3).rotateZ(-Math.PI / 2), 0xd8a868, 0.65, 1.35, 0),
+    p(box(0.6, 0.18, 0.05), 0xc89858, -0.18, 1.08, 0.02),
+    p(cone(0.11, 0.14, 3).rotateZ(Math.PI / 2), 0xc89858, -0.55, 1.08, 0.02),
+  ]);
+}
+/** Купа колод */
+function logPile(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (const [y, z] of [[0.18, -0.36], [0.18, 0], [0.18, 0.36], [0.48, -0.18], [0.48, 0.18], [0.78, 0]]) {
+    parts.push(p(cyl(0.18, 0.18, 1.6, 8).rotateZ(Math.PI / 2), 0x8a5a32, 0, y, z));
+    parts.push(p(cyl(0.14, 0.14, 0.02, 8).rotateZ(Math.PI / 2), 0xe0b07a, 0.81, y, z));
+  }
+  return merge(parts);
+}
+/** Стіг сіна */
+function haystack(): THREE.BufferGeometry {
+  return merge([p(cyl(0.75, 0.85, 0.8, 12), 0xe6c35a, 0, 0.4, 0), p(cone(0.78, 0.7, 12), 0xf0d06a, 0, 1.15, 0), p(cyl(0.77, 0.77, 0.08, 12), 0xc8a040, 0, 0.55, 0)]);
+}
+/** Ставок: вода, берег, латаття й очерет */
+function pond(water: number, shore: number, pads: boolean): () => THREE.BufferGeometry {
+  return () => {
+    const parts = [
+      p(new THREE.CircleGeometry(1.9, 24).rotateX(-Math.PI / 2).scale(1, 1, 0.75), shore, 0, 0.02, 0),
+      p(new THREE.CircleGeometry(1.6, 24).rotateX(-Math.PI / 2).scale(1, 1, 0.75), water, 0, 0.035, 0),
+      p(new THREE.CircleGeometry(0.9, 18).rotateX(-Math.PI / 2).scale(1, 1, 0.75), new THREE.Color(water).offsetHSL(0, 0, -0.08).getHex(), 0.2, 0.04, -0.1),
+    ];
+    if (pads) {
+      for (const [x, z] of [[0.7, 0.3], [-0.5, 0.5], [-0.8, -0.3], [0.3, -0.6]]) {
+        parts.push(p(new THREE.CircleGeometry(0.2, 10, 0.4, Math.PI * 1.75).rotateX(-Math.PI / 2), 0x5aa83c, x, 0.05, z));
+      }
+      parts.push(p(sphere(0.07, 6, 4), 0xff8ab0, 0.7, 0.09, 0.3));
+      for (const [x, z] of [[1.6, 0.5], [1.7, 0.2], [-1.65, -0.4], [-1.5, -0.7], [1.2, -1.05]]) {
+        parts.push(p(cone(0.04, 0.9, 4), 0x4f8a35, x, 0.45, z), p(cyl(0.04, 0.04, 0.16, 5), 0x7a4a2a, x, 0.92, z));
+      }
+    }
+    return merge(parts);
+  };
+}
+/** Пальма */
+function palm(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 5; i++) parts.push(p(cyl(0.12 - i * 0.012, 0.14 - i * 0.012, 0.6, 7), i % 2 ? 0x9a6a3a : 0x8a5a2e, i * i * 0.025, 0.3 + i * 0.58, 0));
+  const tx = 0.4;
+  const ty = 3.1;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    parts.push(p(box(1.3, 0.05, 0.32).translate(0.65, 0, 0).rotateZ(-0.45).rotateY(a), i % 2 ? 0x3faa4a : 0x4fc05a, tx, ty, 0));
+  }
+  parts.push(p(sphere(0.12, 6, 4), 0x6a4a2a, tx + 0.1, ty - 0.12, 0.08), p(sphere(0.12, 6, 4), 0x6a4a2a, tx - 0.08, ty - 0.14, -0.06));
+  return merge(parts);
+}
+/** Намет кочівника / табору: трикутна призма вздовж x */
+function tentGeo(color: number, len = 2.2, r = 1.1): THREE.BufferGeometry {
+  return merge([
+    p(cyl(r, r, len, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), color, 0, r * 0.5, 0),
+    p(box(0.03, r * 0.8, r * 0.6), new THREE.Color(color).multiplyScalar(0.45).getHex(), len / 2 + 0.01, r * 0.4, 0),
+    p(cyl(0.05, 0.05, len + 0.4, 5).rotateZ(Math.PI / 2), 0x6a4a2a, 0, r * 1.5 + 0.02, 0),
+  ]);
+}
+function desertTent(): THREE.BufferGeometry {
+  return tentGeo(0xe8d3a8, 2.4, 1.2);
+}
+/** Іглу з входом */
+function igloo(): THREE.BufferGeometry {
+  return merge([
+    p(new THREE.SphereGeometry(1.3, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xf4f9ff, 0, 0, 0),
+    p(new THREE.CylinderGeometry(0.55, 0.55, 0.9, 10, 1, false, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), 0xe4eef8, 0, 0, 1.25),
+    p(new THREE.CircleGeometry(0.42, 10, 0, Math.PI), 0x3a4a5a, 0, 0.02, 1.71),
+  ]);
+}
+
+/** Базовий табір загону на старті (0, 0): головний кадр меню й початок кожного етапу */
+function camp(): THREE.BufferGeometry {
+  const at = (g: THREE.BufferGeometry, ry: number, x: number, z: number) => g.rotateY(ry).translate(x, 0, z);
+  const parts: THREE.BufferGeometry[] = [
+    at(tentGeo(0x6f8a3a), 0.5, -4.6, -3.2),
+    at(tentGeo(0x5f7a32, 2, 1), -0.6, 4.4, -3.6),
+  ];
+  // Мішки з піском півколом спереду
+  for (let row = 0; row < 2; row++) {
+    for (let i = 0; i < 9 - row; i++) {
+      const a = Math.PI * (0.62 + (i + row * 0.5) * 0.095);
+      const r = 6.1;
+      parts.push(at(merge([p(new THREE.CapsuleGeometry(0.17, 0.42, 2, 8).rotateZ(Math.PI / 2).scale(1, 0.75, 1), (i + row) % 2 ? 0xc8b48a : 0xbaa67a, 0, 0.14 + row * 0.24, 0)]), -a, Math.sin(a) * r, Math.cos(a) * r));
+    }
+  }
+  // Ящики й бочки
+  parts.push(at(box3(), 0.3, 5.2, 2.2), at(box3(), -0.2, 5.4, 3.1), at(box3().translate(0, 0.8, 0), 0.6, 5.3, 2.65));
+  for (const [x, z] of [[-5.3, 1.6], [-5.0, 2.4]]) {
+    parts.push(at(merge([p(cyl(0.32, 0.32, 0.85, 12), 0x8a4a2a, 0, 0.43, 0), p(cyl(0.335, 0.335, 0.06, 12), 0x3a3a3a, 0, 0.2, 0), p(cyl(0.335, 0.335, 0.06, 12), 0x3a3a3a, 0, 0.66, 0)]), 0, x, z));
+  }
+  // Вогнище: камені колом і колоди
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    parts.push(p(new THREE.DodecahedronGeometry(0.16, 0), 0x8f8f8f, Math.sin(a) * 0.55, 0.08, -5 + Math.cos(a) * 0.55));
+  }
+  for (let i = 0; i < 3; i++) parts.push(at(merge([p(cyl(0.07, 0.07, 0.8, 6).rotateZ(Math.PI / 2).rotateZ(0.3), 0x6a4a2a, 0, 0.18, 0)]), (i / 3) * Math.PI, 0, -5));
+  // Колоди-лавки біля вогню
+  parts.push(at(merge([p(cyl(0.18, 0.18, 1.5, 8).rotateZ(Math.PI / 2), 0x8a5a32, 0, 0.18, 0)]), 0.2, 0, -6.4));
+  parts.push(at(merge([p(cyl(0.18, 0.18, 1.3, 8).rotateZ(Math.PI / 2), 0x8a5a32, 0, 0.18, 0)]), 1.3, -1.5, -4.6));
+  // Прапор
+  parts.push(p(cyl(0.05, 0.06, 3.4, 6), 0xb8b8b8, -2.6, 1.7, -6), p(box(1.0, 0.6, 0.03), 0xe0384f, -2.08, 3.05, -6), p(box(1.0, 0.16, 0.035), 0xffd23f, -2.08, 3.05, -6), p(sphere(0.08, 6, 4), 0xffd23f, -2.6, 3.45, -6));
+  return merge(parts);
+}
+
+/** Полум'я вогнища (світиться, окремим простим матеріалом) */
+function campFire(): THREE.BufferGeometry {
+  return merge([p(cone(0.32, 0.7, 7), 0xff7a1a, 0, 0.35, 0), p(cone(0.2, 0.55, 6), 0xffb02a, 0.05, 0.3, 0.03), p(cone(0.1, 0.4, 5), 0xfff27a, -0.03, 0.25, 0.04)]);
+}
+
 function box3(): THREE.BufferGeometry {
   return merge([p(box(0.8, 0.8, 0.8), 0xa8743a, 0, 0.4, 0), p(box(0.84, 0.12, 0.84), 0x7a5228, 0, 0.6, 0), p(box(0.84, 0.12, 0.84), 0x7a5228, 0, 0.2, 0)]);
 }
@@ -231,14 +372,22 @@ export const BIOMES: Biome[] = [
     ground: [0x7fb35f, 0x6aa04f],
     spot: 0x9ccc65,
     glow: false,
-    sky: 0x9fd08a,
+    skyTop: 0x62b6f0,
+    sky: 0xcfe8c4,
     hemi: [0xeaf6ff, 0x4a6a35],
     decor: [
       { geo: tree, count: 110, scale: [0.8, 1.4], border: true, sway: 0.035 },
       { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12 },
       { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
       // Квітів мало: густі кольорові цятки зливались із плямами від ворогів у «конфеті»
-      { geo: flower, count: 220, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7 },
+      // Квіти — клумбами, а не рівним «конфеті» по всьому полю
+      { geo: flower, count: 360, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7, cluster: 12 },
+      { geo: pebble(0xa8a49a), count: 450, scale: [0.7, 1.4], edge: true },
+      { geo: fence, count: 45, scale: [0.95, 1.05], edge: true },
+      { geo: signpost, count: 12, scale: [0.9, 1.1], edge: true },
+      { geo: logPile, count: 22, scale: [0.8, 1.1] },
+      { geo: haystack, count: 18, scale: [0.8, 1.2] },
+      { geo: pond(0x4fb8e8, 0x8aa85a, true), count: 9, scale: [0.9, 1.5], far: true },
       { geo: ruin, count: 9, scale: [0.9, 1.15], far: true },
       { geo: mushroom, count: 90, scale: [0.8, 1.5] },
       { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6] },
@@ -252,7 +401,8 @@ export const BIOMES: Biome[] = [
     ground: [0xe6c27a, 0xd8ae62],
     spot: 0xc99a52,
     glow: false,
-    sky: 0xf3d9a0,
+    skyTop: 0x6cc0ee,
+    sky: 0xf6e3b4,
     hemi: [0xfff3dc, 0x9a7a4a],
     decor: [
       { geo: cactus, count: 170, scale: [0.8, 1.4], border: true, sway: 0.01 },
@@ -261,6 +411,10 @@ export const BIOMES: Biome[] = [
       { geo: rock(0xc4703a), count: 200, scale: [0.5, 2] },
       { geo: bones, count: 60, scale: [0.8, 1.2] },
       { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true },
+      { geo: palm, count: 36, scale: [0.85, 1.2], cluster: 4, sway: 0.02 },
+      { geo: pond(0x3fc0d8, 0xd8c08a, false), count: 7, scale: [1, 1.6], far: true },
+      { geo: desertTent, count: 8, scale: [0.9, 1.1] },
+      { geo: pebble(0xc49a62), count: 400, scale: [0.7, 1.5], edge: true },
     ],
     path: 0xcf9f5c,
     amb: 'desert',
@@ -270,12 +424,16 @@ export const BIOMES: Biome[] = [
     ground: [0xeef4fb, 0xdbe7f3],
     spot: 0xbcd4ea,
     glow: false,
-    sky: 0xd5e8f7,
+    skyTop: 0x7cbcec,
+    sky: 0xe2eef8,
     hemi: [0xffffff, 0x8aa0b8],
     decor: [
       { geo: pine, count: 200, scale: [0.8, 1.4], border: true, sway: 0.025 },
       { geo: snowman, count: 25, scale: [0.9, 1.2] },
       { geo: iceArch, count: 10, scale: [1, 1.3], far: true },
+      { geo: igloo, count: 8, scale: [0.9, 1.2] },
+      { geo: pond(0xbfe6fa, 0xd8e6f2, false), count: 8, scale: [1, 1.6], far: true },
+      { geo: pebble(0x9aaabb), count: 400, scale: [0.7, 1.4], edge: true },
       { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true },
       { geo: iceSpike, count: 90, scale: [0.6, 1.5] },
       { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6] },
@@ -288,6 +446,7 @@ export const BIOMES: Biome[] = [
     ground: [0x4a3c3c, 0x3a2e32],
     spot: 0xff6a1a,
     glow: true,
+    skyTop: 0x2a1418,
     sky: 0x6b3b35,
     hemi: [0xffd6c0, 0x502020],
     decor: [
@@ -302,6 +461,14 @@ export const BIOMES: Biome[] = [
     wind: [0.6, -0.3],
   },
 ];
+
+/** Шум стежок: стежка — там, де pathN ≈ 0.5 (ізолінія); pathK — відстань від середини стежки */
+function pathN(x: number, z: number): number {
+  return noise(x * 0.06, z * 0.06) * 0.65 + noise(x * 0.2, z * 0.2) * 0.35;
+}
+function pathK(x: number, z: number): number {
+  return Math.abs(pathN(x, z) - 0.5);
+}
 
 /** Плавний шум для плям на землі */
 function hash(x: number, z: number): number {
@@ -446,6 +613,8 @@ export class World {
   private weeds: Weed[] = [];
   private weedMesh: THREE.InstancedMesh;
   private vents: { x: number; z: number }[] = [];
+  private fire: THREE.Mesh;
+  private skies: (THREE.Texture | undefined)[] = [];
   private acc = 0;
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
@@ -457,14 +626,15 @@ export class World {
 
   constructor(cam: THREE.Quaternion) {
     const size = CFG.bound * 2 + 120;
-    const seg = 160;
+    // Густіша сітка — стежки (кольори вершин) з чіткішими краями
+    const seg = 300;
     const geo = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     this.noiseVals = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      this.noiseVals[i * 2] = noise(x * 0.06, z * 0.06) * 0.65 + noise(x * 0.2, z * 0.2) * 0.35;
+      this.noiseVals[i * 2] = pathN(x, z);
       // Друга октава — для плям; за межами арени земля темніша
       const out = Math.max(Math.abs(x), Math.abs(z)) - CFG.bound;
       this.noiseVals[i * 2 + 1] = out > 0 ? -Math.min(1, out / 12) : noise(x * 0.09 + 50, z * 0.09 + 50);
@@ -510,15 +680,38 @@ export class World {
         mesh.frustumCulled = false;
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         const sph = new Float32Array(n * 4);
+        let cx = 0;
+        let cz = 0;
         for (let i = 0; i < n; i++) {
-          let x: number;
-          let z: number;
+          let x = 0;
+          let z = 0;
+          let ry = Math.random() * Math.PI * 2;
           if (i < d.count) {
-            // Не впритул до центру, де стартує загін
-            do {
-              x = (Math.random() * 2 - 1) * (B + 4);
-              z = (Math.random() * 2 - 1) * (B + 4);
-            } while (x * x + z * z < (d.far ? 196 : 36));
+            // Не впритул до центру, де стартує загін; стежки вільні (на них нічого не росте), edge — лише вздовж краю стежки
+            for (let tries = 0; tries < 60; tries++) {
+              if (d.cluster && i % d.cluster !== 0 && tries < 20) {
+                x = cx + (Math.random() * 2 - 1) * 1.8;
+                z = cz + (Math.random() * 2 - 1) * 1.8;
+              } else {
+                x = (Math.random() * 2 - 1) * (B + 4);
+                z = (Math.random() * 2 - 1) * (B + 4);
+              }
+              if (x * x + z * z < (d.far ? 196 : 42)) continue;
+              const k = pathK(x, z);
+              if (bio.path === undefined) break;
+              if (d.edge ? k > 0.045 && k < 0.075 : k > 0.065) break;
+            }
+            if (d.cluster && i % d.cluster === 0) {
+              cx = x;
+              cz = z;
+            }
+            if (d.edge) {
+              // Уздовж стежки: перпендикуляр до градієнта шуму
+              const e = 0.3;
+              const gx = pathN(x + e, z) - pathN(x - e, z);
+              const gz = pathN(x, z + e) - pathN(x, z - e);
+              ry = Math.atan2(gx, gz) + Math.PI / 2;
+            }
           } else {
             const k = i - d.count;
             const side = k % 4;
@@ -529,7 +722,7 @@ export class World {
             z = side < 2 ? (side === 0 ? off : -off) : along;
           }
           const s = d.scale[0] + Math.random() * (d.scale[1] - d.scale[0]) * (i >= d.count ? 1.3 : 1);
-          q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
+          q.setFromAxisAngle(up, ry);
           m.compose(v.set(x, 0, z), q, sc.set(s, s, s));
           mesh.setMatrixAt(i, m);
           if (d.tint) mesh.setColorAt(i, c.set(d.tint[i % d.tint.length]));
@@ -555,6 +748,12 @@ export class World {
       this.sets.push(set);
       this.root.add(set);
     }
+
+    // --- табір на старті: видно в меню й на початку кожного етапу
+    this.root.add(new THREE.Mesh(camp(), toonMat()));
+    this.fire = new THREE.Mesh(campFire(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    this.fire.position.set(0, 0.1, -5);
+    this.root.add(this.fire);
 
     // --- атмосфера
     this.soft = spritePool(700, false, cam);
@@ -615,11 +814,34 @@ export class World {
     this.uLava.value = bio.glow ? 1 : 0;
     this.uCloud.value = bio.amb === 'lava' ? 0.3 : bio.amb === 'snow' ? 0.14 : 0.22;
     U.uWind.value.set(bio.wind[0], bio.wind[1]);
-    (scene.background as THREE.Color).set(bio.sky);
+    scene.background = this.sky(i);
     (scene.fog as THREE.Fog).color.set(bio.sky);
     hemi.color.set(bio.hemi[0]);
     hemi.groundColor.set(bio.hemi[1]);
     this.weeds.length = 0;
+  }
+
+  /** Небо-градієнт: угорі блакитне, до горизонту світлішає в колір туману */
+  private sky(i: number): THREE.Texture {
+    const have = this.skies[i];
+    if (have) return have;
+    const bio = BIOMES[i];
+    const cv = document.createElement('canvas');
+    cv.width = 4;
+    cv.height = 256;
+    const g = cv.getContext('2d')!;
+    const top = `#${bio.skyTop.toString(16).padStart(6, '0')}`;
+    const hor = `#${bio.sky.toString(16).padStart(6, '0')}`;
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, top);
+    gr.addColorStop(0.55, hor);
+    gr.addColorStop(1, hor);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 4, 256);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    this.skies[i] = tex;
+    return tex;
   }
 
   /** Покласти в меші декору лише те, що в кадрі: камера бачить ~10% мапи, а вершин у декору — сотні тисяч */
@@ -665,6 +887,13 @@ export class World {
       const k = 0.5 + 0.5 * Math.sin(t * 2.3);
       if (pm.basic) (pm.mat.color as THREE.Color).setScalar(0.85 + k * 0.35);
       else (pm.mat as THREE.MeshToonMaterial).emissive.setRGB(0.05 + k * 0.12, 0.12 + k * 0.2, 0.2 + k * 0.25);
+    }
+    // Вогнище тріпоче й іскрить
+    const fl = 1 + Math.sin(t * 17) * 0.1 + Math.sin(t * 29) * 0.06;
+    this.fire.scale.set(1, fl, 1);
+    if (dt > 0 && Math.hypot(cx, cz + 5) < r + 6) {
+      if (Math.random() < 0.35) this.glow.emit((Math.random() - 0.5) * 0.4, 0.6, -5 + (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.3, 1.4 + Math.random(), (Math.random() - 0.5) * 0.3, 0.9, 0.07, Math.random() < 0.5 ? 0xffb02a : 0xffe27a);
+      if (Math.random() < 0.15) this.soft.emit(0, 1.1, -5, 0.2, 0.8, 0.1, 2.2, 0.25, 0xd8d0c8, { grow: 2 });
     }
     const [wx, wz] = bio.wind;
     const rnd = (s: number) => (Math.random() * 2 - 1) * s;

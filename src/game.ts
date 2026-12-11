@@ -450,6 +450,8 @@ export class Game {
   constructor(opts: GameOpts = {}) {
     this.stage = Math.max(1, opts.stage ?? 1);
     this.tutor = !!opts.tutor;
+    // Туторіал: перший ящик — швидко, щоб новачок за першу хвилину спробував бонус
+    if (this.tutor) this.crateT = 7;
     this.world = stageWorld(this.stage);
     this.wave = stageWave(this.stage);
     const m = opts.meta;

@@ -451,8 +451,9 @@ export class View {
         this.camera.position.y += (Math.sin(t * 79 + 1) + Math.sin(t * 131) * 0.5) * s * 0.5;
       }
       const fog = this.scene.fog as THREE.Fog;
-      fog.near = h * k * 1.6;
-      fog.far = h * k * 4.5;
+      // Меню — головний кадр: повітря прозоре, далечінь із орієнтирами видно; у бою туман ховає край огляду
+      fog.near = this.menu ? 40 : h * k * 1.6;
+      fog.far = this.menu ? 130 : h * k * 4.5;
       const halfH = h * k * 1.22 * Math.tan(THREE.MathUtils.degToRad(25));
       if (!this.menu) g.viewRadius = Math.hypot(halfH * Math.max(1, this.camera.aspect), halfH) + 2;
       this.camera.updateMatrixWorld();

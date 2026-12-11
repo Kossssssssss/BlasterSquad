@@ -11,7 +11,6 @@ export class Hud {
   private q: (s: string) => HTMLElement;
   private msgT = 0;
   private cmsgT = 0;
-  private hintT = 0;
   private fpsAvg = 60;
   private shownCoins = 0;
   private debug: boolean;
@@ -19,6 +18,8 @@ export class Hud {
   private hintCrate = false;
   /** Скільки вже рухається після підказки керування (−1 — підказки немає) */
   private movedT = -1;
+  /** Скільки ще висить підказка про ящик */
+  private tipT = 0;
   private goalSig = '';
   private lastLevel = 1;
   private lastCombo = 0;
@@ -46,8 +47,8 @@ export class Hud {
       <div class="squadbox"><span class="squad-n"></span><div class="bar hp"><i></i></div></div>
       <div class="msg"><b></b><span></span></div>
       <div class="cmsg"></div>
-      <div class="hint"></div>
       <div class="ctrl"></div>
+      <div class="tip"></div>
       <div class="fps"></div>
       <div class="joy"><i></i></div>
       <div class="flash"></div>`;
@@ -74,7 +75,6 @@ export class Hud {
     this.perkSig = '';
     this.q('.perks').innerHTML = '';
     this.q('.combo').classList.remove('on');
-    this.q('.hint').classList.remove('on');
     // Керування — картинкою, а не текстом: клавіші на десктопі, палець, що тягне, на телефоні. Зникає з першим рухом
     const ctrl = this.q('.ctrl');
     ctrl.innerHTML = platform.touch()
@@ -82,13 +82,9 @@ export class Hud {
       : `<div class="keys"><i></i><kbd>W</kbd><i></i><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><b>/</b><div class="keys"><i></i><kbd>▲</kbd><i></i><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></div>`;
     ctrl.classList.toggle('on', hints);
     this.movedT = hints ? 0 : -1;
+    this.tipT = 0;
+    this.q('.tip').classList.remove('on');
     this.goalSig = '';
-  }
-
-  private hint(text: string, t: number): void {
-    this.hintT = t;
-    this.q('.hint').textContent = text;
-    this.q('.hint').classList.add('on');
   }
 
   update(g: Game, dt: number): void {
@@ -120,7 +116,7 @@ export class Hud {
       this.q('.wavebox .goal').innerHTML = goal;
     }
 
-    // --- підказка керування гасне, щойно гравець порухався
+    // --- туторіал без зупинок: 1) рухай загін → 2) хапай ящик (зі стрілкою на землі) → далі гра сама
     if (this.movedT >= 0 && g.moving) {
       this.movedT += dt;
       if (this.movedT > 0.6) {
@@ -190,11 +186,21 @@ export class Hud {
     vig.classList.toggle('rage', g.buffs.rage > 0);
     vig.classList.toggle('low', frac < 0.3 && g.units.length > 0);
 
-    // --- підказки перших спроб: ящики
-    if (this.hints && this.hintT <= 0) {
-      if (!this.hintCrate && g.pickups.some((p) => p.kind === 'crate')) {
+    // --- підказки перших спроб: ящик — після того, як навчився рухатись; гасне, коли ящик узяли
+    if (this.hints && this.movedT < 0) {
+      const crate = g.pickups.some((p) => p.kind === 'crate');
+      const chip = this.q('.tip');
+      if (!this.hintCrate && crate) {
         this.hintCrate = true;
-        this.hint(T.hintCrate, 4);
+        chip.innerHTML = `${ico('power')}<span>${T.hintCrate}</span>`;
+        chip.classList.add('on');
+        this.tipT = 12;
+      } else if (this.tipT > 0) {
+        this.tipT -= dt;
+        if (!crate || this.tipT <= 0) {
+          this.tipT = 0;
+          chip.classList.remove('on');
+        }
       }
     }
 
@@ -210,10 +216,6 @@ export class Hud {
     if (this.cmsgT > 0) {
       this.cmsgT -= dt;
       if (this.cmsgT <= 0) this.q('.cmsg').classList.remove('on');
-    }
-    if (this.hintT > 0) {
-      this.hintT -= dt;
-      if (this.hintT <= 0) this.q('.hint').classList.remove('on');
     }
   }
 
