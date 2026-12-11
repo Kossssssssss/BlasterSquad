@@ -17,6 +17,9 @@ export class Hud {
   private debug: boolean;
   private hints = false;
   private hintCrate = false;
+  /** Скільки вже рухається після підказки керування (−1 — підказки немає) */
+  private movedT = -1;
+  private goalSig = '';
   private lastLevel = 1;
   private lastCombo = 0;
   private perkSig = '';
@@ -30,7 +33,7 @@ export class Hud {
       <div class="top">
         <div class="wavebox">
           <div class="wave-row"><b class="wave-n"></b><span class="wave-sub"></span></div>
-          <div class="bar"><i></i></div>
+          <div class="bar"><i></i><em class="goal"></em></div>
           <div class="perks"></div>
         </div>
         <div class="right">
@@ -44,6 +47,7 @@ export class Hud {
       <div class="msg"><b></b><span></span></div>
       <div class="cmsg"></div>
       <div class="hint"></div>
+      <div class="ctrl"></div>
       <div class="fps"></div>
       <div class="joy"><i></i></div>
       <div class="flash"></div>`;
@@ -70,8 +74,15 @@ export class Hud {
     this.perkSig = '';
     this.q('.perks').innerHTML = '';
     this.q('.combo').classList.remove('on');
-    if (hints) this.hint(platform.touch() ? T.hintTouch : T.hint, 6);
-    else this.q('.hint').classList.remove('on');
+    this.q('.hint').classList.remove('on');
+    // Керування — картинкою, а не текстом: клавіші на десктопі, палець, що тягне, на телефоні. Зникає з першим рухом
+    const ctrl = this.q('.ctrl');
+    ctrl.innerHTML = platform.touch()
+      ? `<div class="swipe">${ico('ico_tap')}</div>`
+      : `<div class="keys"><i></i><kbd>W</kbd><i></i><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><b>/</b><div class="keys"><i></i><kbd>▲</kbd><i></i><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></div>`;
+    ctrl.classList.toggle('on', hints);
+    this.movedT = hints ? 0 : -1;
+    this.goalSig = '';
   }
 
   private hint(text: string, t: number): void {
@@ -100,6 +111,22 @@ export class Hud {
       this.setSub(won ? T.bossDown : `${ico(`en_${g.waveKind}`)}${T.kind[g.waveKind]}`);
       const k = g.phase === 'wave' ? 1 - g.waveT / CFG.wave.duration : 1;
       bar.style.width = `${Math.min(1, Math.max(0, k)) * 100}%`;
+    }
+
+    // --- мета етапу: портрет боса на кінці смужки — видно, куди веде прогрес
+    const goal = g.phase === 'boss' ? '' : g.bossIds.map((id) => ico(`boss_${id}`)).join('');
+    if (goal !== this.goalSig) {
+      this.goalSig = goal;
+      this.q('.wavebox .goal').innerHTML = goal;
+    }
+
+    // --- підказка керування гасне, щойно гравець порухався
+    if (this.movedT >= 0 && g.moving) {
+      this.movedT += dt;
+      if (this.movedT > 0.6) {
+        this.movedT = -1;
+        this.q('.ctrl').classList.remove('on');
+      }
     }
 
     // --- досвід і рівень

@@ -11,6 +11,8 @@ import type { EKind, Gear, GunId } from './config';
 export interface CharGeo {
   tinted: THREE.BufferGeometry;
   fixed: THREE.BufferGeometry;
+  /** Оболонка для контуру — лише великі форми (дрібні деталі обличчя з контуром перетворюються на плями); без неї — tinted */
+  hull?: THREE.BufferGeometry;
 }
 
 const SKIN = 0xffcfa3;
@@ -48,10 +50,17 @@ const tube = (r: number, len: number, seg = 8) => new THREE.CylinderGeometry(r, 
 function eyes(y: number, z: number, r: number, gap = 1.25): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   for (const s of [-1, 1]) {
-    out.push(p(sphere(r, 8, 5), WHITE, s * r * gap, y, z));
-    out.push(p(sphere(r * 0.55, 6, 4), BLACK, s * r * gap, y, z + r * 0.75));
+    out.push(p(sphere(r, 12, 8), WHITE, s * r * gap, y, z));
+    out.push(p(sphere(r * 0.58, 10, 6), BLACK, s * r * gap, y, z + r * 0.72));
+    // Відблиск — очі «живі», як на обкладинці
+    out.push(p(sphere(r * 0.2, 6, 4), WHITE, s * r * gap + r * 0.22, y + r * 0.25, z + r * 1.12));
   }
   return out;
+}
+
+/** Рот-усмішка (або зла дуга, якщо frown) у площині обличчя */
+function mouth(y: number, z: number, w: number, frown = false): THREE.BufferGeometry {
+  return p(new THREE.TorusGeometry(w, w * 0.22, 4, 10, Math.PI).rotateZ(frown ? 0 : Math.PI), 0x5a1a1a, 0, y, z);
 }
 
 /** Руки на зброї (кисті) */
@@ -111,8 +120,8 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
     case 'flamer':
       // протигаз, балони за спиною, сопло з вогником
       return [
-        p(cyl(0.09, 0.11, 0.14, 8).rotateX(Math.PI / 2), 0x3a3f48, 0, 0.8, 0.26),
-        p(cyl(0.07, 0.07, 0.04, 8).rotateX(Math.PI / 2), 0xffb020, 0, 0.8, 0.34),
+        p(cyl(0.09, 0.11, 0.14, 8).rotateX(Math.PI / 2), 0x3a3f48, 0, 0.82, 0.33),
+        p(cyl(0.07, 0.07, 0.04, 8).rotateX(Math.PI / 2), 0xffb020, 0, 0.82, 0.41),
         p(cyl(0.1, 0.1, 0.46, 8), 0xe0402a, 0.11, 0.55, -0.3),
         p(cyl(0.1, 0.1, 0.46, 8), 0xe0402a, -0.11, 0.55, -0.3),
         p(sphere(0.1, 8, 4), 0xe0402a, 0.11, 0.78, -0.3),
@@ -161,7 +170,7 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
         p(new THREE.TorusGeometry(0.06, 0.02, 4, 10), 0x4fd8ff, 0.08, 0.51, 1.05),
         p(tube(0.05, 0.24), BLACK, 0.08, 0.62, 0.38),
         p(tube(0.055, 0.03), 0x7fd8ff, 0.08, 0.62, 0.51),
-        p(box(0.36, 0.05, 0.04), BLACK, 0, 0.95, 0.24),
+        p(box(0.5, 0.05, 0.04), BLACK, 0, 1.0, 0.3),
         ...h(0.2, 0.46, 0.3, -0.07, 0.46, 0.55),
       ];
     case 'tesla':
@@ -193,40 +202,60 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
   }
 }
 
-/** Боєць: тіло з шоломом (фарбується кольором звання) і зброя */
+/** Боєць-чібі: велика голова з обличчям, шолом і форма (фарбуються кольором звання), зброя */
 export function soldier(gun: GunId): CharGeo {
+  const head = p(sphere(0.33, 16, 10), SKIN, 0, 0.93, 0);
+  const boots = [p(box(0.15, 0.13, 0.24), BOOT, 0.1, 0.065, 0.03), p(box(0.15, 0.13, 0.24), BOOT, -0.1, 0.065, 0.03)];
   const tinted = [
+    // ноги
+    p(new THREE.CapsuleGeometry(0.075, 0.1, 3, 8), 0xcccccc, 0.1, 0.2, 0),
+    p(new THREE.CapsuleGeometry(0.075, 0.1, 3, 8), 0xcccccc, -0.1, 0.2, 0),
     // тулуб
-    p(new THREE.CapsuleGeometry(0.24, 0.22, 3, 8), WHITE, 0, 0.44, 0),
-    // пояс
-    p(cyl(0.25, 0.25, 0.06), 0x555555, 0, 0.36, 0),
+    p(new THREE.CapsuleGeometry(0.22, 0.16, 4, 12), WHITE, 0, 0.45, 0),
     // руки вперед
-    p(new THREE.CapsuleGeometry(0.07, 0.2, 2, 5).rotateX(1.25), WHITE, 0.26, 0.52, 0.12),
-    p(new THREE.CapsuleGeometry(0.07, 0.2, 2, 5).rotateX(1.25), WHITE, -0.26, 0.52, 0.12),
+    p(new THREE.CapsuleGeometry(0.07, 0.2, 3, 8).rotateX(1.25), WHITE, 0.25, 0.52, 0.12),
+    p(new THREE.CapsuleGeometry(0.07, 0.2, 3, 8).rotateX(1.25), WHITE, -0.25, 0.52, 0.12),
     // шолом і козирок
-    p(new THREE.SphereGeometry(0.3, 10, 4, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.85, 1), 0xdddddd, 0, 1.0, -0.01),
-    p(cyl(0.33, 0.33, 0.05, 10), 0xbbbbbb, 0, 1.0, 0.03),
+    // Шолом зсунутий на потилицю: камера дивиться згори, і обличчя не має ховатися під ним
+    p(new THREE.SphereGeometry(0.35, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.7, 1).rotateX(-0.35), 0xdddddd, 0, 1.08, -0.08),
+    p(cyl(0.36, 0.36, 0.045, 16).rotateX(-0.35), 0xbbbbbb, 0, 1.08, -0.07),
   ];
   const fixed = [
-    p(sphere(0.27, 12, 8), SKIN, 0, 0.88, 0),
-    ...eyes(0.88, 0.2, 0.075),
-    p(box(0.15, 0.14, 0.22), BOOT, 0.11, 0.07, 0.03),
-    p(box(0.15, 0.14, 0.22), BOOT, -0.11, 0.07, 0.03),
+    // пояс і пряжка
+    p(cyl(0.235, 0.235, 0.07, 14), 0x4a3a2a, 0, 0.36, 0),
+    p(box(0.08, 0.07, 0.03), 0xffc21a, 0, 0.36, 0.23),
+    // голова
+    head,
+    ...eyes(0.94, 0.25, 0.085, 1.3),
+    // брови — рішучий погляд
+    p(box(0.12, 0.035, 0.03).rotateZ(-0.25), 0x3a2414, 0.11, 1.06, 0.29),
+    p(box(0.12, 0.035, 0.03).rotateZ(0.25), 0x3a2414, -0.11, 1.06, 0.29),
+    // ніс, щічки, усмішка
+    p(sphere(0.04, 6, 4), 0xf4b48a, 0, 0.88, 0.33),
+    p(sphere(0.055, 6, 4).scale(1, 0.6, 0.4), 0xff9a8a, 0.19, 0.84, 0.26),
+    p(sphere(0.055, 6, 4).scale(1, 0.6, 0.4), 0xff9a8a, -0.19, 0.84, 0.26),
+    mouth(0.8, 0.31, 0.055),
+    // вуха
+    p(sphere(0.07, 6, 4), SKIN, 0.32, 0.92, 0),
+    p(sphere(0.07, 6, 4), SKIN, -0.32, 0.92, 0),
+    ...boots,
     ...weapon(gun),
   ];
-  return { tinted: merge(tinted), fixed: merge(fixed) };
+  return { tinted: merge(tinted), fixed: merge(fixed), hull: merge([...tinted, head, ...boots].map((g) => g.clone())) };
 }
 
 /** Одноокий рогач */
 function grunt(): CharGeo {
   const tinted = [
-    p(new THREE.IcosahedronGeometry(0.5, 1), WHITE, 0, 0.5, 0),
+    p(new THREE.IcosahedronGeometry(0.5, 2), WHITE, 0, 0.5, 0),
     p(sphere(0.14, 6, 4), 0xcccccc, 0.22, 0.08, 0.06),
     p(sphere(0.14, 6, 4), 0xcccccc, -0.22, 0.08, 0.06),
   ];
   const fixed = [
-    p(sphere(0.2, 10, 6), WHITE, 0, 0.64, 0.36),
-    p(sphere(0.1, 6, 4), BLACK, 0, 0.64, 0.53),
+    p(sphere(0.22, 14, 10), WHITE, 0, 0.66, 0.34),
+    p(sphere(0.12, 10, 6), BLACK, 0, 0.66, 0.52),
+    p(sphere(0.04, 6, 4), WHITE, 0.05, 0.71, 0.62),
+    p(box(0.3, 0.05, 0.04).rotateZ(0.08), 0x2a0f1a, 0, 0.9, 0.44),
     p(cone(0.09, 0.3).rotateZ(-0.45), HORN, 0.24, 0.98, 0),
     p(cone(0.09, 0.3).rotateZ(0.45), HORN, -0.24, 0.98, 0),
     p(box(0.32, 0.07, 0.06), 0x2a0f1a, 0, 0.34, 0.47),
@@ -239,7 +268,7 @@ function grunt(): CharGeo {
 /** Бігун: витягнутий, з вухами й шипами на спині */
 function runner(): CharGeo {
   const tinted = [
-    p(sphere(0.4, 12, 8).scale(0.85, 0.9, 1.15), WHITE, 0, 0.45, 0),
+    p(sphere(0.4, 16, 10).scale(0.85, 0.9, 1.15), WHITE, 0, 0.45, 0),
     p(cone(0.11, 0.38).rotateZ(-0.55), 0xdddddd, 0.22, 0.85, 0.05),
     p(cone(0.11, 0.38).rotateZ(0.55), 0xdddddd, -0.22, 0.85, 0.05),
     p(sphere(0.1, 6, 4), 0xbbbbbb, 0.18, 0.08, 0.18),
@@ -247,7 +276,7 @@ function runner(): CharGeo {
     p(sphere(0.1, 6, 4), 0xbbbbbb, 0.18, 0.08, -0.22),
     p(sphere(0.1, 6, 4), 0xbbbbbb, -0.18, 0.08, -0.22),
   ];
-  const fixed = [...eyes(0.6, 0.34, 0.09, 1.3)];
+  const fixed = [...eyes(0.62, 0.32, 0.12, 1.25)];
   for (let i = 0; i < 3; i++) fixed.push(p(cone(0.06, 0.22, 4).rotateX(-0.7), HORN, 0, 0.78 - i * 0.12, -0.2 - i * 0.12));
   fixed.push(p(box(0.22, 0.05, 0.05), 0x2a0f1a, 0, 0.38, 0.45));
   fixed.push(p(cone(0.03, 0.08, 4).rotateX(Math.PI), WHITE, 0.06, 0.34, 0.46), p(cone(0.03, 0.08, 4).rotateX(Math.PI), WHITE, -0.06, 0.34, 0.46));
@@ -257,13 +286,13 @@ function runner(): CharGeo {
 /** Слизень: желе з вусиками */
 function splitter(): CharGeo {
   const tinted = [
-    p(sphere(0.5, 14, 10).scale(1, 0.78, 1), WHITE, 0, 0.38, 0),
+    p(sphere(0.5, 16, 12).scale(1, 0.78, 1), WHITE, 0, 0.38, 0),
     p(sphere(0.3, 10, 6).scale(1, 0.8, 1), 0xe8f6ff, 0, 0.72, -0.05),
     p(cyl(0.025, 0.025, 0.3, 5), 0xcccccc, 0.12, 1.0, 0),
     p(cyl(0.025, 0.025, 0.3, 5), 0xcccccc, -0.12, 1.0, 0),
   ];
   const fixed = [
-    ...eyes(0.55, 0.4, 0.11, 1.2),
+    ...eyes(0.56, 0.38, 0.13, 1.2),
     p(sphere(0.06, 6, 4), 0xff7ab0, 0.12, 1.16, 0),
     p(sphere(0.06, 6, 4), 0xff7ab0, -0.12, 1.16, 0),
     p(new THREE.SphereGeometry(0.12, 8, 4, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5).scale(1.3, 0.6, 0.5), 0x2a0f1a, 0, 0.36, 0.46),
@@ -274,7 +303,7 @@ function splitter(): CharGeo {
 /** Громила: широкий, з кулаками й іклами */
 function brute(): CharGeo {
   const tinted = [
-    p(sphere(0.5, 12, 8).scale(1.1, 0.95, 0.85), WHITE, 0, 0.55, 0),
+    p(sphere(0.5, 16, 10).scale(1.1, 0.95, 0.85), WHITE, 0, 0.55, 0),
     p(new THREE.CapsuleGeometry(0.13, 0.3, 3, 6).rotateZ(0.3), 0xdddddd, 0.55, 0.45, 0.08),
     p(new THREE.CapsuleGeometry(0.13, 0.3, 3, 6).rotateZ(-0.3), 0xdddddd, -0.55, 0.45, 0.08),
     p(sphere(0.18, 8, 6), 0xbbbbbb, 0.62, 0.2, 0.12),
@@ -282,8 +311,8 @@ function brute(): CharGeo {
     p(box(0.5, 0.16, 0.2), 0xcccccc, 0, 0.36, 0.32),
   ];
   const fixed = [
-    ...eyes(0.72, 0.38, 0.065, 1.6),
-    p(box(0.4, 0.06, 0.08), 0x2a2a2a, 0, 0.8, 0.38),
+    ...eyes(0.72, 0.37, 0.09, 1.5),
+    p(box(0.4, 0.06, 0.08), 0x2a2a2a, 0, 0.84, 0.4),
     p(cone(0.05, 0.2, 5), HORN, 0.17, 0.52, 0.42),
     p(cone(0.05, 0.2, 5), HORN, -0.17, 0.52, 0.42),
     p(box(0.14, 0.14, 0.22), BOOT, 0.22, 0.07, 0.05),
@@ -295,7 +324,7 @@ function brute(): CharGeo {
 /** Плювака: три ока і хобот-трубка */
 function spitter(): CharGeo {
   const tinted = [
-    p(sphere(0.42, 12, 8), WHITE, 0, 0.48, 0),
+    p(sphere(0.42, 16, 10), WHITE, 0, 0.48, 0),
     p(tube(0.11, 0.32, 8), 0xdddddd, 0, 0.45, 0.48),
     p(tube(0.15, 0.06, 8), 0xbbbbbb, 0, 0.45, 0.64),
     p(sphere(0.1, 6, 4), 0xbbbbbb, 0.2, 0.08, 0.08),
@@ -317,13 +346,13 @@ function bomber(): CharGeo {
     p(sphere(0.12, 6, 4), 0xdddddd, -0.2, 0.07, 0.05),
   ];
   const fixed = [
-    p(sphere(0.42, 14, 10), 0x2b2b33, 0, 0.47, 0),
+    p(sphere(0.42, 16, 10), 0x2b2b33, 0, 0.47, 0),
     p(cyl(0.12, 0.14, 0.12, 8), 0x55555f, 0, 0.92, 0),
     p(cyl(0.025, 0.025, 0.22, 4).rotateZ(0.4), 0x9a7a4a, -0.04, 1.06, 0),
     p(sphere(0.07, 6, 4), 0xffe14a, -0.09, 1.18, 0),
-    ...eyes(0.6, 0.34, 0.085, 1.3),
-    p(box(0.14, 0.04, 0.04).rotateZ(-0.4), BLACK, 0.12, 0.72, 0.38),
-    p(box(0.14, 0.04, 0.04).rotateZ(0.4), BLACK, -0.12, 0.72, 0.38),
+    ...eyes(0.6, 0.32, 0.1, 1.3),
+    p(box(0.16, 0.045, 0.04).rotateZ(-0.4), WHITE, 0.13, 0.75, 0.37),
+    p(box(0.16, 0.045, 0.04).rotateZ(0.4), WHITE, -0.13, 0.75, 0.37),
   ];
   return { tinted: merge(tinted), fixed: merge(fixed) };
 }
@@ -331,7 +360,7 @@ function bomber(): CharGeo {
 /** Таран: носоріг з рогом і бронеплитою */
 function charger(): CharGeo {
   const tinted = [
-    p(sphere(0.48, 12, 8).scale(0.95, 0.85, 1.25), WHITE, 0, 0.5, 0),
+    p(sphere(0.48, 16, 10).scale(0.95, 0.85, 1.25), WHITE, 0, 0.5, 0),
     p(sphere(0.3, 10, 6).scale(1, 0.9, 1.1), 0xdddddd, 0, 0.55, 0.52),
     p(box(0.52, 0.12, 0.6), 0xaaaaaa, 0, 0.88, -0.08),
     p(box(0.16, 0.24, 0.16), 0xbbbbbb, 0.25, 0.1, 0.3),
@@ -342,7 +371,7 @@ function charger(): CharGeo {
   const fixed = [
     p(cone(0.11, 0.42, 6).rotateX(Math.PI / 2 - 0.55), HORN, 0, 0.72, 0.8),
     p(cone(0.06, 0.2, 5).rotateX(Math.PI / 2 - 0.7), HORN, 0, 0.82, 0.58),
-    ...eyes(0.66, 0.7, 0.06, 2.2),
+    ...eyes(0.68, 0.66, 0.08, 1.9),
     p(box(0.12, 0.04, 0.04).rotateZ(-0.5), BLACK, 0.13, 0.76, 0.72),
     p(box(0.12, 0.04, 0.04).rotateZ(0.5), BLACK, -0.13, 0.76, 0.72),
     p(sphere(0.035, 5, 4), BLACK, 0.06, 0.5, 0.82),
@@ -361,8 +390,8 @@ function turtle(): CharGeo {
     tinted.push(p(cyl(0.13, 0.15, 0.06, 6), 0xd8d8d8, x, 0.28 + 0.5 * Math.sqrt(Math.max(0, 0.32 - x * x - z * z)) + 0.02, z));
   }
   const fixed = [
-    p(sphere(0.22, 10, 8), 0x9ccf6a, 0, 0.42, 0.62),
-    ...eyes(0.5, 0.78, 0.065, 1.5),
+    p(sphere(0.22, 14, 10), 0x9ccf6a, 0, 0.42, 0.62),
+    ...eyes(0.5, 0.76, 0.085, 1.4),
     p(box(0.14, 0.03, 0.04).rotateZ(-0.35), BLACK, 0.09, 0.6, 0.78),
     p(box(0.14, 0.03, 0.04).rotateZ(0.35), BLACK, -0.09, 0.6, 0.78),
     p(sphere(0.14, 8, 6), 0x9ccf6a, 0.42, 0.14, 0.32),

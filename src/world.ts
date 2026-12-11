@@ -22,7 +22,11 @@ interface Biome {
     sway?: number;
     /** Світиться й пульсує (лава, кристали) */
     pulse?: boolean;
+    /** Орієнтир: не ближче 14 від старту, щоб не стояв на загоні */
+    far?: boolean;
   }[];
+  /** Колір стежок (смуги вздовж ізоліній шуму) — щоб земля не була одноманітною */
+  path?: number;
   /** Жива атмосфера: що літає в повітрі */
   amb: 'meadow' | 'desert' | 'snow' | 'lava';
   /** Напрям і сила вітру (для пилу, снігу, перекотиполя) */
@@ -128,6 +132,60 @@ function deadTree(): THREE.BufferGeometry {
 function lavaPool(): THREE.BufferGeometry {
   return merge([p(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2).scale(1, 1, 0.7), 0xff6a1a, 0, 0.03, 0)]);
 }
+// --- орієнтири: великі, рідкі, видно здалеку — на мапі є куди йти й де «був»
+
+/** Руїна вежі на галявині: зламаний кам'яний циліндр із зубцями, уламки довкола */
+function ruin(): THREE.BufferGeometry {
+  const S = 0xb8b4a8;
+  const D = 0x8f8a7e;
+  const parts = [p(cyl(1.1, 1.25, 2.6, 10), S, 0, 1.3, 0), p(cyl(1.18, 1.18, 0.18, 10), D, 0, 2.2, 0), p(cyl(1.3, 1.3, 0.2, 10), D, 0, 0.1, 0)];
+  for (let i = 0; i < 10; i += 2) {
+    if (i === 6) continue; // вибитий зубець
+    const a = (i / 10) * Math.PI * 2;
+    parts.push(p(box(0.45, 0.45, 0.35).rotateY(-a), S, Math.sin(a) * 1.05, 2.8, Math.cos(a) * 1.05));
+  }
+  parts.push(p(box(0.5, 0.7, 0.1), 0x3a2e24, 0, 0.45, 1.2));
+  parts.push(p(cyl(0.12, 0.12, 2.2, 5), 0x7a4e2d, 0, 3.6, 0), p(box(0.7, 0.42, 0.03), 0xe0384f, 0.36, 4.4, 0));
+  for (const [x, z, r] of [[1.8, 0.6, 0.35], [-1.6, 1.1, 0.28], [1.2, -1.7, 0.4], [-1.9, -0.8, 0.3]]) {
+    parts.push(p(new THREE.DodecahedronGeometry(r, 0), D, x, r * 0.6, z));
+  }
+  parts.push(p(new THREE.IcosahedronGeometry(0.5, 1).scale(1, 0.6, 1), 0x4fb348, 0.9, 0.3, 1.1), p(new THREE.IcosahedronGeometry(0.4, 1).scale(1, 0.6, 1), 0x3f9a3a, -1.05, 0.25, 0.9));
+  return merge(parts);
+}
+
+/** Обеліск у пустелі з золотою верхівкою на сходинках */
+function obelisk(): THREE.BufferGeometry {
+  return merge([
+    p(box(2.4, 0.3, 2.4), 0xc9a066, 0, 0.15, 0),
+    p(box(1.8, 0.3, 1.8), 0xd8b070, 0, 0.45, 0),
+    p(cyl(0.38, 0.55, 3.6, 4).rotateY(Math.PI / 4), 0xe0bc78, 0, 2.4, 0),
+    p(cone(0.39, 0.6, 4).rotateY(Math.PI / 4), 0xffc21a, 0, 4.5, 0),
+    p(box(0.06, 0.5, 0.3), 0x8a6a3a, 0.36, 2.6, 0),
+    p(box(0.3, 0.5, 0.06), 0x8a6a3a, 0, 2.0, 0.36),
+  ]);
+}
+
+/** Крижана арка в тундрі */
+function iceArch(): THREE.BufferGeometry {
+  return merge([
+    p(new THREE.TorusGeometry(1.6, 0.38, 6, 12, Math.PI), 0xbfeaff, 0, 0, 0),
+    p(new THREE.DodecahedronGeometry(0.6, 0), 0xe8fbff, 1.6, 0.25, 0),
+    p(new THREE.DodecahedronGeometry(0.6, 0), 0xe8fbff, -1.6, 0.25, 0),
+    p(cone(0.18, 0.6, 4).rotateZ(Math.PI), 0xe8fbff, 0.6, 1.25, 0),
+    p(cone(0.14, 0.45, 4).rotateZ(Math.PI), 0xe8fbff, -0.3, 1.4, 0),
+  ]);
+}
+
+/** Шпиль із чорного каменю з жаром на вершині */
+function lavaSpire(): THREE.BufferGeometry {
+  return merge([
+    p(cone(1.3, 1.2, 7), 0x2a2430, 0, 0.6, 0),
+    p(cone(0.7, 3.4, 6).rotateZ(0.08), 0x3a3040, 0.05, 2.4, 0),
+    p(cone(0.4, 1.6, 5).rotateZ(-0.5), 0x2a2430, 0.6, 1.2, 0.2),
+    p(new THREE.OctahedronGeometry(0.35, 0), 0xff6a1a, 0.15, 4.2, 0),
+  ]);
+}
+
 function box3(): THREE.BufferGeometry {
   return merge([p(box(0.8, 0.8, 0.8), 0xa8743a, 0, 0.4, 0), p(box(0.84, 0.12, 0.84), 0x7a5228, 0, 0.6, 0), p(box(0.84, 0.12, 0.84), 0x7a5228, 0, 0.2, 0)]);
 }
@@ -179,11 +237,14 @@ export const BIOMES: Biome[] = [
       { geo: tree, count: 110, scale: [0.8, 1.4], border: true, sway: 0.035 },
       { geo: bush, count: 260, scale: [0.7, 1.3], sway: 0.12 },
       { geo: grass, count: 4200, scale: [0.8, 1.6], tint: GRASS, sway: 0.9 },
-      { geo: flower, count: 700, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7 },
+      // Квітів мало: густі кольорові цятки зливались із плямами від ворогів у «конфеті»
+      { geo: flower, count: 220, scale: [0.8, 1.3], tint: FLOWERS, sway: 0.7 },
+      { geo: ruin, count: 9, scale: [0.9, 1.15], far: true },
       { geo: mushroom, count: 90, scale: [0.8, 1.5] },
       { geo: rock(0x9a9a8a), count: 140, scale: [0.5, 1.6] },
       { geo: box3, count: 30, scale: [0.9, 1.2] },
     ],
+    path: 0xc4a777,
     amb: 'meadow',
     wind: [1.2, 0.4],
   },
@@ -199,7 +260,9 @@ export const BIOMES: Biome[] = [
       { geo: grass, count: 1400, scale: [0.7, 1.2], tint: DRY, sway: 0.8 },
       { geo: rock(0xc4703a), count: 200, scale: [0.5, 2] },
       { geo: bones, count: 60, scale: [0.8, 1.2] },
+      { geo: obelisk, count: 9, scale: [0.9, 1.2], far: true },
     ],
+    path: 0xcf9f5c,
     amb: 'desert',
     wind: [3.2, 0.8],
   },
@@ -212,10 +275,12 @@ export const BIOMES: Biome[] = [
     decor: [
       { geo: pine, count: 200, scale: [0.8, 1.4], border: true, sway: 0.025 },
       { geo: snowman, count: 25, scale: [0.9, 1.2] },
+      { geo: iceArch, count: 10, scale: [1, 1.3], far: true },
       { geo: crystal(0x8fd8ff), count: 120, scale: [0.6, 1.4], pulse: true },
       { geo: iceSpike, count: 90, scale: [0.6, 1.5] },
       { geo: rock(0xa9b8c8), count: 160, scale: [0.5, 1.6] },
     ],
+    path: 0xb4cce4,
     amb: 'snow',
     wind: [1.5, 0.6],
   },
@@ -231,6 +296,7 @@ export const BIOMES: Biome[] = [
       { geo: crystal(0xff4adf), count: 90, scale: [0.6, 1.4], basic: true, pulse: true },
       { geo: lavaPool, count: 70, scale: [0.8, 2.2], basic: true, pulse: true },
       { geo: ashVent, count: 40, scale: [0.8, 1.4] },
+      { geo: lavaSpire, count: 10, scale: [0.9, 1.3], far: true },
     ],
     amb: 'lava',
     wind: [0.6, -0.3],
@@ -452,7 +518,7 @@ export class World {
             do {
               x = (Math.random() * 2 - 1) * (B + 4);
               z = (Math.random() * 2 - 1) * (B + 4);
-            } while (x * x + z * z < 36);
+            } while (x * x + z * z < (d.far ? 196 : 36));
           } else {
             const k = i - d.count;
             const side = k % 4;
@@ -506,7 +572,8 @@ export class World {
       this.root.add(w);
     }
     const BUG_COLS = [0xffd23f, 0xff7ab0, 0x7fd8ff, 0xffffff, 0xff9a3c, 0xb08cff];
-    for (let i = 0; i < 26; i++) this.bugs.push({ x: 0, y: 1, z: 0, a: Math.random() * 6.28, ph: Math.random() * 10, sp: 1.2 + Math.random(), col: BUG_COLS[i % BUG_COLS.length] });
+    // Розкидані по мапі з самого початку (раніше всі стартували в центрі — хмара «конфеті» на загоні)
+    for (let i = 0; i < 12; i++) this.bugs.push({ x: (Math.random() * 2 - 1) * 22, y: 1, z: (Math.random() * 2 - 1) * 22, a: Math.random() * 6.28, ph: Math.random() * 10, sp: 1.2 + Math.random(), col: BUG_COLS[i % BUG_COLS.length] });
     this.weedMesh = new THREE.InstancedMesh(
       merge([p(new THREE.IcosahedronGeometry(0.5, 1), 0xa8844a), p(new THREE.IcosahedronGeometry(0.38, 0).rotateY(0.5), 0x8a6a38)]),
       new THREE.MeshLambertMaterial({ vertexColors: true, wireframe: false, flatShading: true }),
@@ -529,6 +596,7 @@ export class World {
     const dark = new THREE.Color(bio.ground[1]).multiplyScalar(0.7);
     // Лава — лише вузькі світні плями
     const th = bio.glow ? 0.8 : 0.68;
+    const path = bio.path === undefined ? null : new THREE.Color(bio.path);
     const c = new THREE.Color();
     const col = this.ground.geometry.attributes.color as THREE.BufferAttribute;
     for (let k = 0; k < col.count; k++) {
@@ -537,6 +605,8 @@ export class World {
       c.copy(a).lerp(b, n1);
       if (n2 < 0) c.lerp(dark, -n2);
       else if (n2 > th) c.lerp(spot, Math.min(1, (n2 - th) * (bio.glow ? 10 : 4)));
+      // Стежки — уздовж ізолінії шуму: звивисті смуги через усю мапу
+      if (path && n2 >= 0) c.lerp(path, Math.max(0, 1 - Math.abs(n1 - 0.5) / 0.035) * 0.85);
       col.setXYZ(k, c.r, c.g, c.b);
     }
     col.needsUpdate = true;

@@ -58,7 +58,7 @@ async function boot() {
   const view = new View(app);
   let state: State = 'home';
   /** Загін для наступної спроби — на головному екрані він стоїть у грі */
-  const fresh = () => new Game({ stage: save.stage, units: num('units'), meta: meta() });
+  const fresh = () => new Game({ stage: save.stage, units: num('units'), meta: meta(), tutor: save.runs === 0 && save.stage === 1 });
   let game = fresh();
   let lastBiome = game.biome;
   let dyingT = 0;
@@ -137,8 +137,8 @@ async function boot() {
     audio.music(state === 'home' ? 'menu' : fight ? (game.phase === 'boss' ? 'boss' : WORLD_MUSIC[game.biome]) : null);
   }
 
-  /** how — як почали: tap (торкнувся поля) | key (пробіл / Enter) */
-  async function startRun(how: 'tap' | 'key') {
+  /** how — як почали: tap (торкнувся поля) | key (пробіл / Enter) | auto (найперший запуск — одразу в гру) */
+  async function startRun(how: 'tap' | 'key' | 'auto') {
     if (state !== 'home') return;
     // Реклама між спробами (не частіше ніж раз на 2.5 хв; на Basic Launch — вимкнена)
     if (save.runs > 0) {
@@ -377,6 +377,8 @@ async function boot() {
 
   setState('home');
   ui.show('home');
+  // Новачок потрапляє одразу в бій (онбординг у грі), а не в меню з магазином
+  if (save.runs === 0 && save.stage === 1) void startRun('auto');
   platform.loadingStop();
   const loader = document.getElementById('loader');
   if (loader) {

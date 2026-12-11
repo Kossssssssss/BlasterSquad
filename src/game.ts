@@ -327,6 +327,8 @@ export interface GameOpts {
   /** Етап (1..): світ і хвиля з нього */
   stage?: number;
   meta?: Meta;
+  /** Найперша спроба гравця: загін не гине, щоб перший забіг закінчився перемогою (туторіал) */
+  tutor?: boolean;
 }
 
 export class Game {
@@ -411,9 +413,12 @@ export class Game {
   events: GameEvent[] = [];
   /** Лічильники звуків за кадр (audio сам обмежує частоту) */
   snd = { shoot: 0, rocket: 0, hit: 0, die: 0, coin: 0, boom: 0, hurt: 0, spit: 0, snipe: 0, flame: 0, zap: 0, blade: 0, charge: 0 };
+  /** Перша спроба: шкода менша, бійці не падають нижче 1 HP */
+  tutor = false;
   /** Чи рухається загін (для анімації ходи) і куди */
   moving = false;
-  moveAngle = Math.PI;
+  // На старті загін дивиться в камеру — гравець одразу бачить обличчя
+  moveAngle = 0;
 
   private spawnAcc = 0;
   /** Передих на старті: вороги ще не йдуть, гравець встигає роздивитися керування */
@@ -444,6 +449,7 @@ export class Game {
 
   constructor(opts: GameOpts = {}) {
     this.stage = Math.max(1, opts.stage ?? 1);
+    this.tutor = !!opts.tutor;
     this.world = stageWorld(this.stage);
     this.wave = stageWave(this.stage);
     const m = opts.meta;
@@ -1863,6 +1869,11 @@ export class Game {
   /** Шкода бійцю: щит рятує, броня зменшує */
   private hurt(u: Unit, dmg: number): void {
     if (this.buffs.shield > 0) return;
+    if (this.tutor) {
+      u.hp = Math.max(1, u.hp - dmg * this.mods.armor * 0.5);
+      u.flash = 0.12;
+      return;
+    }
     u.hp -= dmg * this.mods.armor;
     u.flash = 0.12;
   }

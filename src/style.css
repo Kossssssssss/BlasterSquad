@@ -1978,3 +1978,102 @@ img.ico {
     font-size: 20px;
   }
 }
+
+/* --- мета етапу: портрет боса на кінці смужки хвилі */
+.wavebox .bar {
+  position: relative;
+}
+
+.wavebox .goal {
+  position: absolute;
+  inset-inline-end: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  pointer-events: none;
+}
+
+.wavebox .goal .ico {
+  width: 30px;
+  height: 30px;
+  margin-inline-start: -10px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+/* --- підказка керування картинкою (перші спроби) */
+.hud .ctrl {
+  position: absolute;
+  bottom: 70px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.hud .ctrl.on {
+  opacity: 1;
+}
+
+.hud .ctrl > b {
+  font-size: 22px;
+  text-shadow: var(--outline);
+  opacity: 0.8;
+}
+
+.hud .ctrl .keys {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  gap: 5px;
+  direction: ltr;
+}
+
+.hud .ctrl kbd {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 9px;
+  background: linear-gradient(#ffffff, #dfe6f2);
+  color: #1b2440;
+  font: 900 18px/1 inherit;
+  font-family: inherit;
+  box-shadow: 0 4px 0 #8a96b0, 0 6px 8px rgba(0, 0, 0, 0.35);
+  animation: key-press 1.6s infinite;
+}
+
+.hud .ctrl kbd:nth-of-type(2) { animation-delay: 0.4s; }
+.hud .ctrl kbd:nth-of-type(3) { animation-delay: 0.8s; }
+.hud .ctrl kbd:nth-of-type(4) { animation-delay: 1.2s; }
+
+@keyframes key-press {
+  0%, 18%, 100% { transform: translateY(0); box-shadow: 0 4px 0 #8a96b0, 0 6px 8px rgba(0, 0, 0, 0.35); }
+  8% { transform: translateY(3px); box-shadow: 0 1px 0 #8a96b0, 0 2px 4px rgba(0, 0, 0, 0.35); background: linear-gradient(#fff6c0, #ffd84a); }
+}
+
+.hud .ctrl .swipe {
+  position: relative;
+  width: 200px;
+  height: 90px;
+}
+
+.hud .ctrl .swipe .ico {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+  animation: swipe 2.4s ease-in-out infinite;
+}
+
+@keyframes swipe {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-60px, 0); }
+  50% { transform: translate(0, -14px); }
+  75% { transform: translate(60px, 0); }
+}
