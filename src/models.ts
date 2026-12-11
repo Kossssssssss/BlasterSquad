@@ -11,8 +11,6 @@ import type { EKind, Gear, GunId } from './config';
 export interface CharGeo {
   tinted: THREE.BufferGeometry;
   fixed: THREE.BufferGeometry;
-  /** Оболонка для контуру; без неї — tinted */
-  hull?: THREE.BufferGeometry;
 }
 
 const SKIN = 0xffcfa3;

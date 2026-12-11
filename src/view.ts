@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type Gear, type GunId } from './config';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
-import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, toonMat, weapon, type CharGeo } from './models';
+import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, weapon, type CharGeo } from './models';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 import { Decals, World } from './world';
 
@@ -9,24 +9,8 @@ import { Decals, World } from './world';
 interface CharMesh {
   tinted: THREE.InstancedMesh;
   fixed: THREE.InstancedMesh;
-  /** Темний контур (inverted hull) — мультяшний вигляд, як на обкладинці, і персонажі не губляться на траві */
-  line: THREE.InstancedMesh;
-  /** Масштаб моделі відносно розміру в грі (лише вигляд, зіткнення не змінює) */
-  vis: number;
   n: number;
 }
-
-/** Контур: задні грані, роздуті вздовж нормалей на w (у координатах моделі) */
-function outlineMat(w: number): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ color: 0x1c1626, side: THREE.BackSide });
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed += normalize(normal) * ${w.toFixed(3)};`);
-  };
-  return m;
-}
-/** Бійці й вороги трохи більші за свій розмір у грі — щоб на екрані було видно обличчя */
-const UNIT_VIS = 1.2;
-const FOE_VIS = 1.12;
 
 const WHITE = new THREE.Color(0xffffff);
 const RED = new THREE.Color(0xff3b3b);
@@ -241,8 +225,8 @@ export class View {
     );
 
     const N = CFG.limits.units;
-    for (const k of GUN_IDS) this.squads[k] = this.charMesh(soldier(k), N, UNIT_VIS);
-    for (const k of MESH_KINDS) this.foes[k] = this.charMesh(monster(k), CFG.limits.enemies, FOE_VIS);
+    for (const k of GUN_IDS) this.squads[k] = this.charMesh(soldier(k), N, false);
+    for (const k of MESH_KINDS) this.foes[k] = this.charMesh(monster(k), CFG.limits.enemies, k === 'grunt');
     this.foes.mini = this.foes.splitter;
 
     const NB = CFG.limits.bullets;
@@ -378,32 +362,21 @@ export class View {
     addEventListener('resize', () => this.resize());
   }
 
-  private charMesh(geo: CharGeo, n: number, vis: number): CharMesh {
+  private charMesh(geo: CharGeo, n: number, flat: boolean): CharMesh {
     return {
-      tinted: this.instanced(geo.tinted, toonMat(), n, true),
-      fixed: this.instanced(geo.fixed, toonMat(), n, false),
-      line: this.instanced(geo.hull ?? geo.tinted, outlineMat(0.055), n, false),
-      vis,
+      tinted: this.instanced(geo.tinted, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: flat }), n, true),
+      fixed: this.instanced(geo.fixed, new THREE.MeshLambertMaterial({ vertexColors: true }), n, false),
       n: 0,
     };
   }
 
-  private finishChar(cm: CharMesh): void {
-    this.finish(cm.tinted, cm.n);
-    this.finish(cm.fixed, cm.n);
-    this.finish(cm.line, cm.n);
-  }
-
   /** Поставити i-й інстанс персонажа: позиція, поворот (face) і нахил, масштаб; плюс тінь (менша, коли високо) */
   private place(cm: CharMesh, x: number, y: number, z: number, face: number, tilt: number, sx: number, sy: number, color: THREE.Color, lean = 0, shadow = 1): void {
-    sx *= cm.vis;
-    sy *= cm.vis;
     this.e.set(lean, face, tilt, 'YXZ');
     this.q.setFromEuler(this.e);
     this.m.compose(this.p.set(x, y, z), this.q, this.s.set(sx, sy, sx));
     cm.tinted.setMatrixAt(cm.n, this.m);
     cm.fixed.setMatrixAt(cm.n, this.m);
-    cm.line.setMatrixAt(cm.n, this.m);
     cm.tinted.setColorAt(cm.n, color);
     cm.n++;
     const sh = Math.abs(sx) * shadow;
@@ -510,10 +483,13 @@ export class View {
       this.place(sq, x, bob, z, u.face, tilt, s, s * squash, this.c, -kick * 0.8);
       if (u.hp < u.maxHp && !this.menu) {
         const f = Math.max(0, u.hp / u.maxHp);
-        this.bar(u.x, 1.9 * s, u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
+        this.bar(u.x, 1.8 * s, u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
       }
     });
-    for (const k of GUN_IDS) this.finishChar(this.squads[k]);
+    for (const k of GUN_IDS) {
+      this.finish(this.squads[k].tinted, this.squads[k].n);
+      this.finish(this.squads[k].fixed, this.squads[k].n);
+    }
 
     // --- вороги
     for (const k of MESH_KINDS) this.foes[k].n = 0;
@@ -635,7 +611,7 @@ export class View {
       const shadow = e.y < 0 ? 0 : 1 / (1 + e.y * 0.08);
       this.place(this.foes[meshKind(e.kind)], e.x + ox, e.y, e.z, face, tilt, s * wob * sx, (s / wob) * sy, this.c, lean, shadow);
       if (e.bossId && nBoss < MAX_BOSSES) {
-        this.bossGear(e, e.x + ox, face, tilt, s * wob * sx * FOE_VIS, (s / wob) * sy * FOE_VIS, lean, t);
+        this.bossGear(e, e.x + ox, face, tilt, s * wob * sx, (s / wob) * sy, lean, t);
         const r = e.scale * 0.75 * (1 + Math.sin(t * 6 + e.seed) * 0.05);
         this.m.makeScale(r, 1, r).setPosition(e.x, 0, e.z);
         this.bossRings.setMatrixAt(nBoss, this.m);
@@ -644,10 +620,13 @@ export class View {
       }
       if ((e.hp < e.maxHp || e.boss || e.elite) && e.y > -0.5) {
         const w = e.boss ? e.scale * 0.9 : Math.max(1, e.scale);
-        this.bar(e.x, e.y + e.scale * 1.55 + 0.15, e.z, w, Math.max(0, e.hp / e.maxHp), this.c.copy(e.boss ? BAR_BOSS : e.elite ? BAR_ELITE : BAR_FOE));
+        this.bar(e.x, e.y + e.scale * 1.45 + 0.15, e.z, w, Math.max(0, e.hp / e.maxHp), this.c.copy(e.boss ? BAR_BOSS : e.elite ? BAR_ELITE : BAR_FOE));
       }
     }
-    for (const k of MESH_KINDS) this.finishChar(this.foes[k]);
+    for (const k of MESH_KINDS) {
+      this.finish(this.foes[k].tinted, this.foes[k].n);
+      this.finish(this.foes[k].fixed, this.foes[k].n);
+    }
     this.finish(this.eliteRings, nElite);
     this.finish(this.bossRings, nBoss);
     for (const k of GEARS) this.finish(this.gears[k].mesh, this.gears[k].n);
@@ -862,7 +841,7 @@ export class View {
         // Трасер: тонкий розпечений слід — біла голова, теплий хвіст згасає; не тягнеться назад за дуло
         const snipe = b.kind === 'snipe';
         const L = Math.min(b.dist + 0.2, (snipe ? SHOT.rail.len : look.len || 1.5) * (0.85 + pw * 0.15) * (b.crit ? 1.25 : 1));
-        // ×1.5 — трасери мають читатися на траві з нової, ближчої камери
+        // ×1.5 — трасери мають читатися на траві
         const W = (snipe ? SHOT.rail.w : look.w || 0.07) * 1.5 * (1 + g.star * 0.08) * (b.crit ? 1.35 : 1);
         const col = b.crit ? 0xff8a20 : snipe ? 0xd9a8ff : this.c2.set(g.shotColor).lerp(WARM, 0.55).getHex();
         this.e.set(0, yaw, 0);
