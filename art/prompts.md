@@ -1328,3 +1328,45 @@
 - дата: 2026-12-10 16:41
 - модель: runware runware:102@1 outpaint top 192 bottom 256, з art/raw/cover6_land_62_small.png, 1024x1024, seed 3, ціна $0.0045
 - промпт: Cartoon game illustration continuing the same scene: above, bright blue sky with soft white clouds and the tops of round green cartoon trees at the left and right edges; below, smooth even short green grass lawn with a few tiny grass tufts, no objects, no characters. Glossy cartoon style, thick dark navy outlines, bright saturated colors, crisp clean
+
+## art/raw/coinpill_c7_v1.png
+- дата: 2026-12-11 17:18
+- модель: runware flux-2-klein-9b, 1344x512, seed 7, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped counter plate in royal blue to bright sky blue vertical gradient with a white glossy highlight stripe on the top half and a darker blue thick bottom lip giving 3D depth, clean and simple. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/coinpill_c3_v1.png
+- дата: 2026-12-11 17:18
+- модель: runware flux-2-klein-9b, 1344x512, seed 3, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped counter plate in royal blue to bright sky blue vertical gradient with a white glossy highlight stripe on the top half and a darker blue thick bottom lip giving 3D depth, clean and simple. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/coinpill_c11_v1.png
+- дата: 2026-12-11 17:18
+- модель: runware flux-2-klein-9b, 1344x512, seed 11, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped counter plate in royal blue to bright sky blue vertical gradient with a white glossy highlight stripe on the top half and a darker blue thick bottom lip giving 3D depth, clean and simple. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/coinpill_a3_v1.png
+- дата: 2026-12-11 17:18
+- модель: runware flux-2-klein-9b, 1344x512, seed 3, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped coin counter plate made of dark blue tinted glass with a thin golden yellow rim just inside the outline and a soft white glossy highlight along the top edge, clean and simple, flat inner area. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/coinpill_a11_v1.png
+- дата: 2026-12-11 17:18
+- модель: runware flux-2-klein-9b, 1344x512, seed 11, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped coin counter plate made of dark blue tinted glass with a thin golden yellow rim just inside the outline and a soft white glossy highlight along the top edge, clean and simple, flat inner area. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/coinpill_a7_v1.png
+- дата: 2026-12-11 17:18
+- модель: runware flux-2-klein-9b, 1344x512, seed 7, ціна $0.0013
+- input_image_0: art/ref/style_toy_nogun.png
+- input_image_1: —
+- промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped coin counter plate made of dark blue tinted glass with a thin golden yellow rim just inside the outline and a soft white glossy highlight along the top edge, clean and simple, flat inner area. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow

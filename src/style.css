@@ -1736,11 +1736,11 @@ img.ico {
 .pill {
   border-style: solid;
   border-color: transparent;
-  border-width: 0 16px;
-  border-image: url('./assets/ui/pill_dark.webp') 0 44 fill / 0 16px stretch;
+  border-width: 0 17px;
+  border-image: url('./assets/ui/pill_coin.webp') 0 64 fill / 0 17px stretch;
   border-radius: 0;
   background: none;
-  padding: 6px 2px 7px;
+  padding: 6px 4px 7px;
 }
 
 .card {
