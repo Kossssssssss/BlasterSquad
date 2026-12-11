@@ -457,8 +457,7 @@ export class View {
 
     // --- камера: віддаляється, коли загін росте; «вдаряє» ближче від потужних подій
     if (L) {
-      // Ближче, ніж раніше (16 + …): бійців видно з обличчями, а пів екрана по вертикалі ≈ дальність пістолета
-      const targetH = this.menu ? 9 + Math.sqrt(g.units.length) * 0.8 : 12.5 + Math.sqrt(g.units.length) * 1.2;
+      const targetH = this.menu ? 9 + Math.sqrt(g.units.length) * 0.8 : 16 + Math.sqrt(g.units.length) * 1.3;
       this.camH += (targetH - this.camH) * Math.min(1, dt * 2);
       const h = this.camH * (1 - g.punch * 0.07);
       // На вузькому (портретному) екрані — вище, щоб бачити з боків
