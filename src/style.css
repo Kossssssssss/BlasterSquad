@@ -2084,6 +2084,49 @@ img.ico {
   75% { transform: translate(60px, 0); }
 }
 
+/* Джойстик-підказка: такий самий, як справжній, кнопка ходить колом, палець тягне її */
+.hud .ctrl .stick {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.16) 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.hud .ctrl .stick > i,
+.hud .ctrl .stick > b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  animation: stick-orbit 2.4s ease-in-out infinite;
+}
+
+.hud .ctrl .stick > i {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.hud .ctrl .stick > b .ico {
+  width: 54px;
+  height: 54px;
+  margin: -12px 0 0 -18px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes stick-orbit {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(0, -30px); }
+  40% { transform: translate(30px, 0); }
+  60% { transform: translate(0, 30px); }
+  80% { transform: translate(-30px, 0); }
+}
+
 /* --- підказка туторіалу: маленька плашка з іконкою внизу, нічого не блокує */
 .hud .tip {
   position: absolute;

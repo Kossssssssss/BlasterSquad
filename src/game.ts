@@ -377,6 +377,10 @@ export class Game {
   rank = 0;
   coinColor = COIN_COLORS[0];
   waveT = CFG.wave.duration;
+  /** Повна довжина хвиля до боса (на 1-му етапі коротша) */
+  get waveLen(): number {
+    return this.stage === 1 ? CFG.wave.first : CFG.wave.duration;
+  }
   /** won — бос упав, монети злітаються; done — подію перемоги вже віддано */
   phase: 'wave' | 'boss' | 'won' | 'done' | 'over' = 'wave';
   private prevPhase: 'wave' | 'boss' = 'wave';
@@ -460,6 +464,10 @@ export class Game {
 
   constructor(opts: GameOpts = {}) {
     this.stage = Math.max(1, opts.stage ?? 1);
+    if (this.stage === 1) {
+      this.waveT = this.waveLen;
+      this.graceT = 1;
+    }
     this.tutor = !!opts.tutor;
     // Туторіал: перший ящик — швидко, щоб новачок за першу хвилину спробував бонус
     if (this.tutor) this.crateT = 7;
@@ -2330,7 +2338,7 @@ export class Game {
 
   private startWave(): void {
     this.phase = 'wave';
-    this.waveT = CFG.wave.duration;
+    this.waveT = this.waveLen;
     this.events.push({ type: 'msg', text: `${T.stage} ${this.stage}`, sub: T.kind[this.waveKind], icon: `en_${this.waveKind}` });
     this.sfx('wave');
   }

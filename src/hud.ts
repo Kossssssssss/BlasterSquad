@@ -75,11 +75,10 @@ export class Hud {
     this.perkSig = '';
     this.q('.perks').innerHTML = '';
     this.q('.combo').classList.remove('on');
-    // Керування — картинкою, а не текстом: клавіші на десктопі, палець, що тягне, на телефоні. Зникає з першим рухом
+    // Керування — картинкою, а не текстом: джойстик (палець чи миша тягне по екрану), на десктопі ще й клавіші. Зникає з першим рухом
     const ctrl = this.q('.ctrl');
-    ctrl.innerHTML = platform.touch()
-      ? `<div class="swipe">${ico('ico_tap')}</div>`
-      : `<div class="keys"><i></i><kbd>W</kbd><i></i><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><b>/</b><div class="keys"><i></i><kbd>▲</kbd><i></i><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></div>`;
+    const stick = `<div class="stick"><i></i><b>${ico('ico_tap')}</b></div>`;
+    ctrl.innerHTML = platform.touch() ? stick : `${stick}<b>/</b><div class="keys"><i></i><kbd>W</kbd><i></i><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>`;
     ctrl.classList.toggle('on', hints);
     this.movedT = hints ? 0 : -1;
     this.tipT = 0;
@@ -105,7 +104,7 @@ export class Hud {
       box.classList.remove('boss');
       const won = g.phase === 'won' || g.phase === 'done';
       this.setSub(won ? T.bossDown : `${ico(`en_${g.waveKind}`)}${T.kind[g.waveKind]}`);
-      const k = g.phase === 'wave' ? 1 - g.waveT / CFG.wave.duration : 1;
+      const k = g.phase === 'wave' ? 1 - g.waveT / g.waveLen : 1;
       bar.style.width = `${Math.min(1, Math.max(0, k)) * 100}%`;
     }
 
