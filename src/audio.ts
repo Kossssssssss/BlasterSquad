@@ -8,24 +8,49 @@ export type Track = 'menu' | 'meadow' | 'desert' | 'tundra' | 'lava' | 'boss';
 const MUSIC = import.meta.glob<string>('./assets/audio/music_*.mp3', { query: '?url', import: 'default', eager: true });
 /** Звуки: <назва>.mp3 або варіанти <назва>_1.mp3, <назва>_2.mp3… */
 const SFX_URL = import.meta.glob<string>('./assets/sfx/*.mp3', { query: '?url', import: 'default', eager: true });
-/** Гучність окремих звуків (1 — як є) */
+/** Файли зведені до однакової гучності (scripts/master_sfx.py), тут — ярус у міксі:
+ *  часті звуки бою тихі, рідкісні події — гучніші, але жоден не вибивається */
 const SFX_VOL: Record<string, number> = {
+  // часті: десятки разів на секунду
   shoot: 0.3,
-  hit: 0.35,
-  die: 0.55,
-  coin: 0.45,
-  blade: 0.45,
-  flame: 0.45,
-  zap: 0.45,
-  snipe: 0.5,
-  rocket: 0.55,
-  spit: 0.5,
-  hurt: 0.55,
-  boom: 0.7,
-  click: 0.6,
-  medic: 0.6,
+  hit: 0.3,
+  die: 0.5,
+  coin: 0.35,
+  blade: 0.3,
+  flame: 0.35,
+  zap: 0.35,
+  spit: 0.4,
+  // бій
+  rocket: 0.5,
+  snipe: 0.45,
+  boom: 0.55,
+  hurt: 0.5,
+  charge: 0.5,
+  medic: 0.7,
+  // інтерфейс
+  click: 1,
+  pick: 0.5,
+  buy: 1,
+  deny: 0.5,
+  // події
+  power: 0.65,
+  chest: 1,
+  combo: 0.6,
   warn: 0.6,
-  charge: 0.6,
+  elite: 0.6,
+  horde: 0.65,
+  heal: 0.6,
+  lost: 0.6,
+  merge: 0.6,
+  wave: 0.7,
+  // великі моменти
+  levelup: 0.8,
+  unlock: 0.8,
+  gate: 0.8,
+  boss: 0.8,
+  nuke: 0.8,
+  bossDown: 0.85,
+  over: 0.8,
 };
 /** Звуки, яким не треба змінювати висоту (джинґли) */
 const NO_PITCH = new Set(['gate', 'bossDown', 'over', 'unlock', 'levelup', 'warn', 'combo', 'chest', 'power', 'pick', 'buy']);
