@@ -81,8 +81,14 @@ const hands = (rx: number, ry: number, rz: number, lx: number, ly: number, lz: n
   return [p(sphere(0.08, 8, 6), SKIN, rx, ry, rz), p(sphere(0.08, 8, 6), SKIN, lx, ly, lz)];
 };
 
+/** Де кисті тримають зброю gun: [праваX, Y, Z, ліваX, Y, Z] */
+export function grip(gun: GunId): number[] {
+  weapon(gun);
+  return gripAt.slice();
+}
+
 /** Капсула від точки a до точки b (руки) */
-function limb(r: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number): THREE.BufferGeometry {
+export function limb(r: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number): THREE.BufferGeometry {
   const d = new THREE.Vector3(bx - ax, by - ay, bz - az);
   const g = new THREE.CapsuleGeometry(r, Math.max(0.01, d.length() - r), 3, 8);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
@@ -180,7 +186,7 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
       return parts;
     }
     case 'rail':
-      // рейкотрон: довгий корпус, приціл, сині котушки, окуляри
+      // рейкотрон: довгий корпус, приціл, сині котушки
       return [
         p(box(0.1, 0.12, 0.55), 0x2a3550, 0.08, 0.48, 0.36),
         p(tube(0.035, 0.7), 0x55606a, 0.08, 0.51, 0.96),
@@ -189,7 +195,6 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
         p(new THREE.TorusGeometry(0.06, 0.02, 4, 10), 0x4fd8ff, 0.08, 0.51, 1.05),
         p(tube(0.05, 0.24), BLACK, 0.08, 0.62, 0.38),
         p(tube(0.055, 0.03), 0x7fd8ff, 0.08, 0.62, 0.51),
-        p(box(0.36, 0.05, 0.04), BLACK, 0, 1.02, 0.215),
         ...h(0.2, 0.46, 0.3, -0.07, 0.46, 0.55),
       ];
     case 'tesla':
@@ -225,40 +230,53 @@ export function weapon(gun: GunId, bare = false): THREE.BufferGeometry[] {
 const BACK_GEAR: GunId[] = ['flamer', 'tesla', 'plasma'];
 
 /** Висота кульшового суглоба: ноги — окремий меш, що крокує навколо цієї точки */
-export const HIP_Y = 0.36;
+export const HIP_Y = 0.44;
 /** Відстань ніг від центру */
-export const HIP_X = 0.1;
+export const HIP_X = 0.09;
+/** Зброя в руках вище, ніж у базових координатах weapon(): тулуб довший */
+const GUN_DY = 0.12;
 
 /**
- * Боєць, мінімалістично: голова з двома очима-крапками, каска, тулуб, руки до зброї.
- * Форма й каска фарбуються кольором звання; ноги — окремо (soldierLeg), щоб крокувати.
+ * Боєць, «тактичний»: реалістичніші пропорції, бронежилет із підсумками, каска з окулярами.
+ * Форма, жилет, каска й руки фарбуються кольором звання (відтінками); ноги — окремо (soldierLeg), щоб крокувати.
  */
 export function soldier(gun: GunId): CharGeo {
-  const gunParts = weapon(gun);
+  const gunParts = weapon(gun).map((g) => g.translate(0, GUN_DY, 0));
   const [rx, ry, rz, lx, ly, lz] = gripAt;
-  const tilt = -0.15; // каска трохи на потилицю — очі видно згори
   const tinted = [
-    p(new THREE.CapsuleGeometry(0.2, 0.2, 4, 10).scale(1, 1, 0.8), WHITE, 0, 0.56, 0),
-    p(limb(0.068, 0.22, 0.72, 0, rx, ry, rz - 0.04), WHITE),
-    p(limb(0.068, -0.22, 0.72, 0, lx, ly, lz - 0.04), WHITE),
-    p(new THREE.SphereGeometry(0.265, 14, 6, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 0.82, 1).rotateX(tilt), 0xd0d0d0, 0, 1.06, -0.01),
-    p(cyl(0.29, 0.29, 0.03, 14).rotateX(tilt), 0xaaaaaa, 0, 1.06, -0.01),
+    p(new THREE.CapsuleGeometry(0.18, 0.26, 4, 10).scale(1, 1, 0.82), WHITE, 0, 0.66, 0),
+    // бронежилет і три підсумки спереду
+    p(box(0.36, 0.32, 0.3), 0x8c8c8c, 0, 0.68, 0),
+    p(box(0.08, 0.1, 0.05), 0x6e6e6e, -0.1, 0.62, 0.17),
+    p(box(0.08, 0.1, 0.05), 0x6e6e6e, 0, 0.62, 0.17),
+    p(box(0.08, 0.1, 0.05), 0x6e6e6e, 0.1, 0.62, 0.17),
+    // каска
+    p(new THREE.SphereGeometry(0.215, 14, 7, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1, 0.85, 1.08), 0xa4a4a4, 0, 1.12, -0.01),
+    // руки від плечей до кистей на зброї
+    p(limb(0.062, 0.21, 0.82, 0, rx, ry + GUN_DY, rz - 0.04), WHITE),
+    p(limb(0.062, -0.21, 0.82, 0, lx, ly + GUN_DY, lz - 0.04), WHITE),
   ];
-  if (!BACK_GEAR.includes(gun)) tinted.push(p(box(0.26, 0.26, 0.12), 0x8a8a8a, 0, 0.6, -0.2));
+  if (!BACK_GEAR.includes(gun)) tinted.push(p(box(0.26, 0.3, 0.12), 0x7a7a7a, 0, 0.7, -0.2));
   const fixed = [
-    p(sphere(0.23, 14, 10), SKIN, 0, 1.0, 0),
-    p(cyl(0.205, 0.205, 0.05, 12).scale(1, 1, 0.82), 0x4a3424, 0, 0.42, 0),
+    p(sphere(0.19, 14, 10), SKIN, 0, 1.08, 0),
+    // окуляри на касці
+    p(box(0.27, 0.06, 0.05), 0x22262c, 0, 1.2, 0.16),
+    p(cyl(0.045, 0.045, 0.03, 8).rotateX(Math.PI / 2), 0xffb020, 0.065, 1.2, 0.19),
+    p(cyl(0.045, 0.045, 0.03, 8).rotateX(Math.PI / 2), 0xffb020, -0.065, 1.2, 0.19),
+    // пасок
+    p(cyl(0.19, 0.19, 0.05, 12).scale(1, 1, 0.82), 0x4a3424, 0, 0.48, 0),
     ...gunParts,
   ];
-  for (const s of [-1, 1]) fixed.push(p(sphere(0.034, 8, 6).scale(0.8, 1.25, 0.5), BLACK, s * 0.08, 1.0, 0.218));
+  for (const s of [-1, 1]) fixed.push(p(sphere(0.028, 6, 5).scale(0.8, 1.2, 0.5), BLACK, s * 0.068, 1.07, 0.18));
   return { tinted: merge(tinted), fixed: merge(fixed) };
 }
 
-/** Нога бійця: штанина й черевик, вісь (0,0,0) — кульшовий суглоб; фарбується кольором звання (черевик лишається темним) */
+/** Нога бійця: штанина, наколінник і черевик; вісь (0,0,0) — кульшовий суглоб. Фарбується кольором звання (черевик лишається темним) */
 export function soldierLeg(): THREE.BufferGeometry {
   return merge([
-    p(cyl(0.08, 0.07, 0.26, 8), 0x9a9a9a, 0, -0.13, 0),
-    p(sphere(0.085, 8, 6).scale(1.05, 0.7, 1.5), 0x2a2018, 0, -HIP_Y + 0.06, 0.035),
+    p(cyl(0.075, 0.065, 0.34, 8), 0x9a9a9a, 0, -0.17, 0),
+    p(box(0.1, 0.09, 0.05), 0x555555, 0, -0.24, 0.065),
+    p(sphere(0.08, 8, 6).scale(1.05, 0.7, 1.55), 0x2a2018, 0, -HIP_Y + 0.055, 0.035),
   ]);
 }
 
