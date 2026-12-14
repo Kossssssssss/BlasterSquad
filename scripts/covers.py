@@ -34,4 +34,5 @@ def make(src, w, h, lw, bottom, out):
 
 make('art/raw/cover9_land_22.png', 1920, 1080, 700, 16, 'art/covers/cover_1920x1080.jpg')
 make('art/raw/cover9_port_24.png', 800, 1200, 680, 40, 'art/covers/cover_800x1200.jpg')
-make('art/raw/cover9_sq_22.png', 800, 800, 520, 14, 'art/covers/cover_800x800.jpg')
+# Квадрат — той самий арт, що й 16:9, у справжньому масштабі, небо й трава домальовані (outpaint.mjs): кольори й сцена однакові
+make('art/raw/cover9_sq_out_3.png', 800, 800, 560, 22, 'art/covers/cover_800x800.jpg')

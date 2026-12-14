@@ -1440,3 +1440,18 @@
 - input_image_0: art/ref/cover8_sq_ref.jpg
 - input_image_1: —
 - промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Keep the bright fresh green grass meadow, green trees and clear blue sky exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, far background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_sq_out_1.png
+- дата: 2026-12-14 08:32
+- модель: runware runware:102@1 outpaint top 192 bottom 320, з art/raw/cover9_land_22_small.png, 1216x1216, seed 1, ціна $0.006
+- промпт: Cartoon low-poly 3D game illustration continuing the same scene seamlessly with the same colors and lighting: above, clear bright blue sky with a few soft white clouds over the distant blurred green hills and trees; below, the same bright fresh green grass meadow with a few small grass tufts, no objects, no characters. Sunny cheerful midday, soft depth of field, crisp clean
+
+## art/raw/cover9_sq_out_2.png
+- дата: 2026-12-14 08:32
+- модель: runware runware:102@1 outpaint top 192 bottom 320, з art/raw/cover9_land_22_small.png, 1216x1216, seed 2, ціна $0.006
+- промпт: Cartoon low-poly 3D game illustration continuing the same scene seamlessly with the same colors and lighting: above, clear bright blue sky with a few soft white clouds over the distant blurred green hills and trees; below, the same bright fresh green grass meadow with a few small grass tufts, no objects, no characters. Sunny cheerful midday, soft depth of field, crisp clean
+
+## art/raw/cover9_sq_out_3.png
+- дата: 2026-12-14 08:33
+- модель: runware runware:102@1 outpaint top 64 bottom 448, з art/raw/cover9_land_22_small.png, 1216x1216, seed 3, ціна $0.006
+- промпт: Cartoon low-poly 3D game illustration continuing the same scene seamlessly with the same colors and lighting: above, clear bright blue sky; below, the same bright fresh green grass meadow with a few small grass tufts, no objects, no characters. Sunny cheerful midday, crisp clean
