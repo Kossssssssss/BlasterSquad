@@ -1,4 +1,5 @@
-# Обкладинки CrazyGames: кадр із гри (art/raw, знято scripts/cover_shot.mjs) + логотип art/final/logo.png унизу -> art/covers/
+# Обкладинки CrazyGames: кадр із гри (scripts/cover_shot.mjs), «прикрашений» FLUX з цим кадром як референсом (art/prompts.md, cover9_*),
+# + логотип art/final/logo.png унизу -> art/covers/
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 logo = Image.open('art/final/logo.png').convert('RGBA')
 
@@ -10,7 +11,7 @@ def fit(im, w, h):
 
 def grade(im):
     """Трохи соковитіше за гру й темніші краї — кадр «читається» дрібним у каталозі"""
-    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15)).enhance(1.06)
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.04)).enhance(1.03)
     w, h = im.size
     m = Image.new('L', im.size, 0)
     ImageDraw.Draw(m).ellipse((-w * 0.16, -h * 0.23, w * 1.16, h * 1.23), fill=255)
@@ -31,6 +32,6 @@ def make(src, w, h, lw, bottom, out):
     bg.convert('RGB').save(out, quality=92)
     print(out, bg.size)
 
-make('art/raw/cover8_land.png', 1920, 1080, 700, 16, 'art/covers/cover_1920x1080.jpg')
-make('art/raw/cover8_port.png', 800, 1200, 680, 40, 'art/covers/cover_800x1200.jpg')
-make('art/raw/cover8_sq.png', 800, 800, 520, 14, 'art/covers/cover_800x800.jpg')
+make('art/raw/cover9_land_22.png', 1920, 1080, 700, 16, 'art/covers/cover_1920x1080.jpg')
+make('art/raw/cover9_port_24.png', 800, 1200, 680, 40, 'art/covers/cover_800x1200.jpg')
+make('art/raw/cover9_sq_22.png', 800, 800, 520, 14, 'art/covers/cover_800x800.jpg')

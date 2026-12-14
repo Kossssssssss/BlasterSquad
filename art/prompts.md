@@ -1370,3 +1370,73 @@
 - input_image_0: art/ref/style_toy_nogun.png
 - input_image_1: —
 - промпт: Empty blank mobile game UI element: a wide horizontal capsule shaped coin counter plate made of dark blue tinted glass with a thin golden yellow rim just inside the outline and a soft white glossy highlight along the top edge, clean and simple, flat inner area. Glossy chunky cartoon toy style matching the reference image, thick dark navy outline of uniform width, perfectly symmetric, straight front orthographic view, the element fills most of the image, no text, no icons, no symbols, nothing inside it, plain flat solid white background, no drop shadow
+
+## art/raw/cover9_land_11.png
+- дата: 2026-12-14 10:27
+- модель: runware flux-2-klein-9b, 1920x1088, seed 11, ціна $0.00403
+- input_image_0: art/ref/cover8_land_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns, colors and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Enhance it: warm golden sunlight with soft rim light on every character, glowing muzzle flashes and sparks, small impact explosions with flying gold coins where bullets hit the monsters, a few motion streaks, background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_land_12.png
+- дата: 2026-12-14 10:27
+- модель: runware flux-2-klein-9b, 1920x1088, seed 12, ціна $0.00403
+- input_image_0: art/ref/cover8_land_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns, colors and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Enhance it: warm golden sunlight with soft rim light on every character, glowing muzzle flashes and sparks, small impact explosions with flying gold coins where bullets hit the monsters, a few motion streaks, background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_land_13.png
+- дата: 2026-12-14 10:27
+- модель: runware flux-2-klein-9b, 1920x1088, seed 13, ціна $0.00403
+- input_image_0: art/ref/cover8_land_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns, colors and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Enhance it: warm golden sunlight with soft rim light on every character, glowing muzzle flashes and sparks, small impact explosions with flying gold coins where bullets hit the monsters, a few motion streaks, background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_land_21.png
+- дата: 2026-12-14 10:27
+- модель: runware flux-2-klein-9b, 1920x1088, seed 21, ціна $0.00403
+- input_image_0: art/ref/cover8_land_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Keep the bright fresh green grass meadow, green trees and clear blue sky exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, far background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_land_22.png
+- дата: 2026-12-14 10:28
+- модель: runware flux-2-klein-9b, 1920x1088, seed 22, ціна $0.00403
+- input_image_0: art/ref/cover8_land_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Keep the bright fresh green grass meadow, green trees and clear blue sky exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, far background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_land_23.png
+- дата: 2026-12-14 10:28
+- модель: runware flux-2-klein-9b, 1920x1088, seed 23, ціна $0.00403
+- input_image_0: art/ref/cover8_land_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Keep the bright fresh green grass meadow, green trees and clear blue sky exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, far background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_port_22.png
+- дата: 2026-12-14 10:28
+- модель: runware flux-2-klein-9b, 1024x1536, seed 22, ціна $0.00403
+- input_image_0: art/ref/cover8_port_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, high camera angle, characters, their poses, guns and the low-poly 3D toy style: a squad of green army soldiers with helmets seen from behind in the middle, firing bright bullet tracers forward at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes) in the upper part. Keep the bright fresh green grass meadow and green trees exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, top of the image softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_sq_22.png
+- дата: 2026-12-14 10:28
+- модель: runware flux-2-klein-9b, 1216x1216, seed 22, ціна $0.00403
+- input_image_0: art/ref/cover8_sq_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Keep the bright fresh green grass meadow, green trees and clear blue sky exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, far background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_port_24.png
+- дата: 2026-12-14 10:28
+- модель: runware flux-2-klein-9b, 1024x1536, seed 24, ціна $0.00403
+- input_image_0: art/ref/cover8_port_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, high camera angle, characters, their poses, guns and the low-poly 3D toy style: a squad of green army soldiers with helmets seen from behind in the middle, firing bright bullet tracers forward at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes) in the upper part. Keep the bright fresh green grass meadow and green trees exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, top of the image softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.
+
+## art/raw/cover9_sq_24.png
+- дата: 2026-12-14 10:29
+- модель: runware flux-2-klein-9b, 1216x1216, seed 24, ціна $0.00403
+- input_image_0: art/ref/cover8_sq_ref.jpg
+- input_image_1: —
+- промпт: Polish this exact video game screenshot into vibrant mobile game key art. Keep exactly the same composition, camera angle, characters, their poses, guns and the low-poly 3D toy style: green army soldiers with helmets on the left firing bright bullet tracers to the right at a crowd of cute round low-poly monsters (purple, blue, red, teal turtles, brown brutes). Keep the bright fresh green grass meadow, green trees and clear blue sky exactly as in the screenshot: sunny cheerful midday, not golden hour, not desert. Enhance it: soft sunlight with gentle rim light on every character, glowing yellow muzzle flashes and sparks, small impact bursts with flying gold coins where bullets hit the monsters, far background softly blurred with depth of field, richer saturated colors, crisp clean edges, high detail 3D render. No text, no letters, no logo, no UI.

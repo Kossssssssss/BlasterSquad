@@ -97,13 +97,13 @@ function sizeOf( b )
 // Workers AI падає з 500 на референсах, більших за 512 px по стороні
 const MAX_REF = 512;
 
-function readRef( path )
+function readRef( path, max = MAX_REF )
 {
   const full = resolve( ROOT, path );
   if ( !existsSync( full ) ) fail( `Немає файлу ${ path }` );
   const bytes = readFileSync( full );
   const size = sizeOf( bytes );
-  if ( size && Math.max( ...size ) > MAX_REF ) fail( `Референс ${ path } має ${ size.join( 'x' ) }; потрібно не більше ${ MAX_REF } px по стороні` );
+  if ( size && Math.max( ...size ) > max ) fail( `Референс ${ path } має ${ size.join( 'x' ) }; потрібно не більше ${ max } px по стороні` );
   return bytes;
 }
 
@@ -169,7 +169,8 @@ async function runware()
   if ( a.guidance !== undefined ) task.CFGScale = Number( a.guidance );
   const refs = [ a.ref, a.ref2 ].filter( Boolean ).map( ( p ) =>
   {
-    const bytes = readRef( p );
+    // Runware бере й великі референси: кадр гри для «прикрашення» має лишатися чітким
+    const bytes = readRef( p, 2048 );
     return `data:${ mimeOf( bytes ).mime };base64,${ bytes.toString( 'base64' ) }`;
   } );
   if ( refs.length ) task.inputs = { referenceImages: refs };
