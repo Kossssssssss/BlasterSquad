@@ -1,5 +1,5 @@
-# Обкладинки CrazyGames: фон з art/raw + логотип art/final/logo.png унизу -> art/covers/
-from PIL import Image, ImageFilter
+# Обкладинки CrazyGames: кадр із гри (art/raw, знято scripts/cover_shot.mjs) + логотип art/final/logo.png унизу -> art/covers/
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 logo = Image.open('art/final/logo.png').convert('RGBA')
 
 def fit(im, w, h):
@@ -8,9 +8,18 @@ def fit(im, w, h):
     l, t = (im.width - w) // 2, (im.height - h) // 2
     return im.crop((l, t, l + w, t + h))
 
+def grade(im):
+    """Трохи соковитіше за гру й темніші краї — кадр «читається» дрібним у каталозі"""
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15)).enhance(1.06)
+    w, h = im.size
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).ellipse((-w * 0.16, -h * 0.23, w * 1.16, h * 1.23), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(max(w, h) / 12))
+    return Image.composite(im, ImageEnhance.Brightness(im).enhance(0.72), m)
+
 def make(src, w, h, lw, bottom, out):
     """bottom — відступ логотипа від низу: зверху зліва CrazyGames ставить свої бейджі."""
-    bg = fit(Image.open(src).convert('RGBA'), w, h)
+    bg = grade(fit(Image.open(src).convert('RGB'), w, h)).convert('RGBA')
     lg = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
     x = (w - lw) // 2
     top = h - lg.height - bottom
@@ -22,6 +31,6 @@ def make(src, w, h, lw, bottom, out):
     bg.convert('RGB').save(out, quality=92)
     print(out, bg.size)
 
-make('art/raw/cover6_land_62.png', 1920, 1080, 720, 16, 'art/covers/cover_1920x1080.jpg')
-make('art/raw/cover3_port_42.png', 800, 1200, 720, 110, 'art/covers/cover_800x1200.jpg')
-make('art/raw/cover7_sq_1.png', 800, 800, 560, 22, 'art/covers/cover_800x800.jpg')
+make('art/raw/cover8_land.png', 1920, 1080, 700, 16, 'art/covers/cover_1920x1080.jpg')
+make('art/raw/cover8_port.png', 800, 1200, 680, 40, 'art/covers/cover_800x1200.jpg')
+make('art/raw/cover8_sq.png', 800, 800, 520, 14, 'art/covers/cover_800x800.jpg')
