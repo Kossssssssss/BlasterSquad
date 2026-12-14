@@ -247,7 +247,7 @@ export class Hud {
     this.cmsgT = 1.6;
   }
 
-  /** Білий спалах (зміна місцевості, ядерка) */
+  /** М'яке світіння на весь екран (ядерка, бос, зміна місцевості) */
   flash(): void {
     const f = this.q('.flash');
     f.classList.remove('on');

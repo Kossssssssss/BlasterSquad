@@ -1353,7 +1353,8 @@ export class View {
         const r = v.r ?? 15;
         for (let k = 0; k < 3; k++) R.emit(x, 0.15, z, 0, 0, 0, 0.5 + k * 0.2, 1, [0xffffff, 0xffd23f, 0xff7a1a][k], { grow: r * (0.7 + k * 0.15) });
         G.burst(x, 0.5, z, 70, r * 1.5, 4, 0.7, 0.4, [0xffffff, 0xffd23f, 0xff7a1a], { drag: 1.5 });
-        A.emit(x, 1, z, 0, 0, 0, 0.3, r * 0.6, 0xfff2c0);
+        // світіння в центрі вибуху — тепле й невелике: велике біле на весь кадр сліпило
+        A.emit(x, 1, z, 0, 0, 0, 0.3, r * 0.3, 0xffb860);
         break;
       }
       case 'lost':
