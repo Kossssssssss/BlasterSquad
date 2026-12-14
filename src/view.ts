@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type Gear, type GunId } from './config';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
-import { blade, chest, chevron, coin, crate, gear, heart, merge, monster, rocket, soldier, weapon, type CharGeo } from './models';
+import { blade, chest, chevron, coin, crate, gear, heart, HIP_X, HIP_Y, merge, monster, rocket, soldier, soldierLeg, weapon, type CharGeo } from './models';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 import { Decals, World } from './world';
 
@@ -144,6 +144,13 @@ export class View {
   private camH = 18;
   private t = 0;
   private squads = {} as Record<GunId, CharMesh>;
+  /** Ноги бійців — окремо від тіла, щоб крокувати (по дві на бійця) */
+  private legs: THREE.InstancedMesh;
+  /** 0..1: наскільки загін іде (плавно, щоб кроки не обривалися) */
+  private walk = 0;
+  private bodyM = new THREE.Matrix4();
+  private legM = new THREE.Matrix4();
+  private axis = new THREE.Vector3();
   private foes = {} as Record<EKind, CharMesh>;
   private shots: THREE.InstancedMesh;
   private streaks: THREE.InstancedMesh;
@@ -228,6 +235,7 @@ export class View {
 
     const N = CFG.limits.units;
     for (const k of GUN_IDS) this.squads[k] = this.charMesh(soldier(k), N, false);
+    this.legs = this.instanced(soldierLeg(), new THREE.MeshLambertMaterial({ vertexColors: true }), N * 2, true);
     for (const k of MESH_KINDS) this.foes[k] = this.charMesh(monster(k), CFG.limits.enemies, k === 'grunt');
     this.foes.mini = this.foes.splitter;
 
@@ -474,17 +482,21 @@ export class View {
       this.world.cull(this.frustum);
     }
 
-    // --- бійці: перевалюються з ноги на ногу, дивляться на ціль, віддача від пострілу
+    // --- бійці: крокують (ноги — окремі інстанси), дивляться на ціль, віддача від пострілу
     for (const k of GUN_IDS) this.squads[k].n = 0;
+    let nLeg = 0;
     const uniform = RANK_COLORS[Math.min(g.rank, RANK_COLORS.length - 1)];
     const sq = this.squads[g.gun];
+    this.walk += ((g.moving ? 1 : 0) - this.walk) * Math.min(1, dt * 10);
+    const w = this.walk;
     g.units.forEach((u) => {
       let s = 1;
       if (u.pop > 0) s *= 1 + Math.sin((u.pop / 0.35) * Math.PI) * 0.45;
-      const ph = t * 12 + u.seed;
-      const bob = g.moving ? Math.abs(Math.sin(ph)) * 0.1 * s : 0;
-      const tilt = g.moving ? Math.sin(ph) * 0.14 : Math.sin(t * 2 + u.seed) * 0.03;
-      const squash = 1 + Math.sin(t * 3 + u.seed) * 0.03;
+      const ph = t * 11 + u.seed;
+      // Тіло найвище, коли ноги проходять одна повз одну, найнижче — на широкому кроці
+      const bob = Math.abs(Math.cos(ph)) * 0.05 * w * s;
+      const tilt = Math.sin(ph) * 0.05 * w + Math.sin(t * 2 + u.seed) * 0.02 * (1 - w);
+      const squash = 1 + Math.sin(t * 3 + u.seed) * 0.02 * (1 - w);
       // Віддача сильніша в потужних пушок
       const kick = u.shotT < 0.1 ? (1 - u.shotT / 0.1) * (0.1 + g.gunIdx * 0.012) * s : 0;
       this.c.set(uniform);
@@ -492,7 +504,20 @@ export class View {
       if (u.flash > 0) this.c.lerp(RED, 0.6);
       const x = u.x - Math.sin(u.face) * kick;
       const z = u.z - Math.cos(u.face) * kick;
-      this.place(sq, x, bob, z, u.face, tilt, s, s * squash, this.c, -kick * 0.8);
+      const lean = 0.08 * w - kick * 0.8;
+      this.place(sq, x, bob, z, u.face, tilt, s, s * squash, this.c, lean);
+      // Ноги махають уздовж напрямку руху відносно тулуба: вперед, боком чи задки, коли бієць цілиться вбік
+      this.e.set(lean, u.face, tilt, 'YXZ');
+      this.q.setFromEuler(this.e);
+      this.bodyM.compose(this.p.set(x, bob, z), this.q, this.s.set(s, s, s));
+      const d = g.moveAngle - u.face;
+      this.axis.set(Math.cos(d), 0, -Math.sin(d));
+      for (const side of [-1, 1]) {
+        this.legM.makeRotationAxis(this.axis, side * Math.sin(ph) * 0.65 * w).setPosition(side * HIP_X, HIP_Y, 0);
+        this.legM.premultiply(this.bodyM);
+        this.legs.setMatrixAt(nLeg, this.legM);
+        this.legs.setColorAt(nLeg++, this.c);
+      }
       if (u.hp < u.maxHp && !this.menu) {
         const f = Math.max(0, u.hp / u.maxHp);
         this.bar(u.x, 1.8 * s, u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
@@ -502,6 +527,7 @@ export class View {
       this.finish(this.squads[k].tinted, this.squads[k].n);
       this.finish(this.squads[k].fixed, this.squads[k].n);
     }
+    this.finish(this.legs, nLeg);
 
     // --- вороги
     for (const k of MESH_KINDS) this.foes[k].n = 0;
