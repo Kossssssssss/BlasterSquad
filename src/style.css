@@ -657,7 +657,9 @@ button {
   align-items: center;
   gap: 14px;
   width: min(560px, 100%);
-  max-height: 100%;
+  flex-shrink: 0;
+  /* Не обрізаємо висотою екрана (вміст вилазив за рамку): на низькому екрані екран прокручується, а auto-відступи центрують без обрізання згори */
+  margin: auto 0;
   box-sizing: border-box;
   padding: 20px 18px 24px;
   border: 3px solid #1b2440;
@@ -1554,6 +1556,42 @@ button {
   }
   .panel h2 {
     font-size: 24px;
+  }
+}
+
+/* Підсумок на невисокому екрані (вікно CrazyGames ~630 px): щільніше, щоб кнопка лишалась у рамці без прокрутки */
+@media (max-height: 760px) {
+  .panel {
+    gap: 9px;
+  }
+  .panel h2 {
+    font-size: 26px;
+  }
+  .r-coins {
+    font-size: 32px;
+  }
+  .r-stats div {
+    padding: 4px 4px;
+  }
+  .r-stats img.ico {
+    width: 24px;
+    height: 24px;
+  }
+  .r-stats b {
+    font-size: 19px;
+  }
+  .r-record {
+    font-size: 17px;
+  }
+  .r-next {
+    padding: 5px 10px;
+  }
+  .r-next .g-img {
+    width: 40px;
+    height: 40px;
+  }
+  .r-tip {
+    font-size: 13px;
   }
 }
 

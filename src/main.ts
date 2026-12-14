@@ -12,7 +12,7 @@ import { initSentry, reportError } from './sentry';
 import { firstMin } from './firstmin';
 import { Ui } from './ui';
 import { View } from './view';
-import { GUN_ICONS } from './icons';
+import { GUN_ICONS, preloadIcons } from './icons';
 
 // Параметри для тестів (лише в dev): ?units=150 (стартовий загін), ?stage=7, ?debug (fps), ?lang=uk
 const DEV = import.meta.env.DEV;
@@ -380,6 +380,8 @@ async function boot() {
   // Новачок потрапляє одразу в бій (онбординг у грі), а не в меню з магазином
   if (save.runs === 0 && save.stage === 1) void startRun('auto');
   platform.loadingStop();
+  // Іконки вмінь, підсумку й магазину — наперед, після старту (не гальмують завантаження): картки рівня з'являються вже з картинками
+  setTimeout(preloadIcons, 500);
   const loader = document.getElementById('loader');
   if (loader) {
     loader.classList.add('done');

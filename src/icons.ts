@@ -8,6 +8,17 @@ for (const [path, url] of Object.entries(files)) ICON[path.slice(path.lastIndexO
 // Слизнята — дрібні слизні: спільний портрет
 ICON.en_mini = ICON.en_splitter;
 
+/** Завантажені й розпаковані наперед іконки: картки вміння, підсумок і магазин показують їх одразу, без «моргання» */
+const warm: HTMLImageElement[] = [];
+export function preloadIcons(): void {
+  for (const url of new Set(Object.values(ICON))) {
+    const im = new Image();
+    im.src = url;
+    im.decode().catch(() => undefined);
+    warm.push(im);
+  }
+}
+
 /** <img> іконки для innerHTML */
 export const ico = (id: string, cls = 'ico') => `<img class="${cls}" src="${ICON[id]}" alt="" draggable="false">`;
 
