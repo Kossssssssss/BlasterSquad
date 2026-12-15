@@ -6,3 +6,4 @@ art/raw/
 .dev.vars
 *.zip
 art/video/*.mp4
+release/
