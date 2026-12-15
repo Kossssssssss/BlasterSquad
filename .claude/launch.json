@@ -36,6 +36,62 @@
         "--strictPort"
       ],
       "port": 4180
+    },
+    {
+      "name": "dist-playgama",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--mode",
+        "playgama",
+        "--port",
+        "4181",
+        "--strictPort"
+      ],
+      "port": 4181
+    },
+    {
+      "name": "dist-gamepix",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--mode",
+        "gamepix",
+        "--port",
+        "4182",
+        "--strictPort"
+      ],
+      "port": 4182
+    },
+    {
+      "name": "dist-gamemonetize",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--mode",
+        "gamemonetize",
+        "--port",
+        "4183",
+        "--strictPort"
+      ],
+      "port": 4183
+    },
+    {
+      "name": "dist-y8",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--mode",
+        "y8",
+        "--port",
+        "4184",
+        "--strictPort"
+      ],
+      "port": 4184
     }
   ]
 }

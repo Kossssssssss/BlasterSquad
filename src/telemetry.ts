@@ -11,7 +11,8 @@ type Row = [string, number, number | null, number | null, Data | undefined];
 
 const ENDPOINT = import.meta.env.VITE_ANALYTICS_URL || 'https://blaster-squad.kosmo-shrooms.workers.dev/api/e';
 const params = new URLSearchParams(location.search);
-const OFF = import.meta.env.DEV || params.has('debug') || params.has('noanalytics');
+// Playgama й GamePix забороняють сторонню аналітику
+const OFF = __PLATFORM__ === 'playgama' || __PLATFORM__ === 'gamepix' || import.meta.env.DEV || params.has('debug') || params.has('noanalytics');
 const FLUSH_MS = 20_000;
 const MAX_QUEUE = 200;
 

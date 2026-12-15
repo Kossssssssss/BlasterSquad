@@ -23,6 +23,7 @@ import {
 import { el } from './hud';
 import { T } from './i18n';
 import { ico } from './icons';
+import { platform } from './platform';
 import logoUrl from './assets/logo.webp';
 import { buy, canBuy, evolving, meta, save, squadPower, stagePower, upgCost } from './save';
 
@@ -154,13 +155,13 @@ export class Ui {
         <div class="tap">${ico('ico_tap')} ${T.tap}</div>
         <div class="cards"><span class="h-hint">${ico('ico_up')} ${T.weak}</span></div>
       </div>
-      <a class="h-privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>`;
+      ${platform.externalLinks ? `<a class="h-privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>` : ''}`;
     this.scr.pause.innerHTML = `
       <div class="panel">
         <h2>${T.paused}</h2>
         <button class="btn big resume">${ico('ico_play')} ${T.resume}</button>
         <div class="row"><button class="btn small sound"></button><button class="btn small to-home">${T.menu}</button></div>
-        <a class="privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>
+        ${platform.externalLinks ? `<a class="privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>` : ''}
       </div>`;
 
     const on = (sel: string, fn: () => void) =>

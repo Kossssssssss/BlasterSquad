@@ -6,6 +6,14 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build",
+    "dev:playgama": "vite --host --mode playgama",
+    "build:playgama": "tsc && vite build --mode playgama",
+    "dev:gamepix": "vite --host --mode gamepix",
+    "build:gamepix": "tsc && vite build --mode gamepix",
+    "dev:gamemonetize": "vite --host --mode gamemonetize",
+    "build:gamemonetize": "tsc && vite build --mode gamemonetize",
+    "dev:y8": "vite --host --mode y8",
+    "build:y8": "tsc && vite build --mode y8",
     "preview": "vite preview --host",
     "deploy": "npm run build && wrangler deploy",
     "db:schema": "wrangler d1 execute blaster-squad --remote --file worker/schema.sql"

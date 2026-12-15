@@ -2,7 +2,7 @@
 // Помилки до того моменту накопичуються й відправляються, щойно клієнт готовий. Без VITE_SENTRY_DSN, у dev чи з ?debug — вимкнено.
 
 const DSN = import.meta.env.VITE_SENTRY_DSN;
-const OFF = !DSN || import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
+const OFF = __PLATFORM__ === 'playgama' || __PLATFORM__ === 'gamepix' || !DSN || import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
 
 let capture: ((e: unknown) => void) | null = null;
 const early: unknown[] = [];
