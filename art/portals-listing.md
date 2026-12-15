@@ -28,6 +28,6 @@ English, Arabic, Chinese, Czech, Dutch, French, German, Indonesian, Italian, Jap
 ## Статус (2026-12-15)
 - Playgama: чернетка заповнена (zip, 3 обкладинки, 6 скрінів, трейлер, 18 мов — чеської й румунської там нема). Надіслано на кваліфікацію 2026-12-15 (статус Publishing).
 - GameMonetize (id plwrugcoe7xzzqr660s63dbgjnp9f75w): усе заповнено, Verify Game пройдено. Request activation надіслано 2026-12-15 (на розгляді).
-- Y8 «Blaster Squad 3D» (game 301531): опис, медіа, відео (суцільний геймплей) готові. Лишилось: build zip вручну (аплоадер у крос-доменному iframe) → «Adapts to any size» → Request Review.
-- GamePix (71R3BL): Info, Editorial, build (готовий) заповнені. Лишилось: іконка `art/gamepix/icon-256x256.jpg` і обкладинка `art/gamepix/cover-1360x850.jpg` вручну (Assets → Add) → Submit for Review.
+- Y8 «Blaster Squad 3D» (game 301531): опис, медіа, відео (суцільний геймплей) готові. Build 001 (1.0.0, «Adapts to any size») → Request Review надіслано 2026-12-15 (In review, до 10 днів).
+- GamePix (71R3BL): Info, Editorial, build (готовий) заповнені. Іконку й обкладинку додано вручну; Submit for Review надіслано 2026-12-15 (Game in review).
 - CrazyGames: Blaster Squad — Rejected, повторна подача поза цим запуском.
