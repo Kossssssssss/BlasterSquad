@@ -1,6 +1,7 @@
 // Персонажі 2.0: моделі Quaternius (CC0) — Toon Shooter Game Kit (солдат, зброя) і Ultimate Monsters (вороги, боси).
 // Моделі готує scripts/models.mjs; анімації запікаються при завантаженні (anim.ts).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bake, loadGltf, type Baked, type ClipSpec } from './anim';
 import type { BossId, EKind, GunId } from './config';
 
@@ -171,7 +172,6 @@ export async function loadGun(id: GunId): Promise<GunGeo> {
     if (geo.index) out.setIndex([...geo.index.array]);
     parts.push(out.index ? out.toNonIndexed() : out);
   });
-  const { mergeGeometries } = await import('three/examples/jsm/utils/BufferGeometryUtils.js');
   const geo = mergeGeometries(parts)!;
   const s = d.scale ?? 1;
   geo.applyMatrix4(new THREE.Matrix4().makeScale(s, s, s)).applyMatrix4(GUN_FIX);
