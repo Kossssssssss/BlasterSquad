@@ -225,7 +225,9 @@ export class Ui {
     const S = T.settings;
     const slider = (id: 'music' | 'sfx', label: string) =>
       `<label class="st-row"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${save[id]}" data-k="${id}"><b>${save[id]}</b></label>`;
-    let sw = `<button class="sw auto${save.color < 0 ? ' on' : ''}" data-c="-1">${ico(`rank_${Math.min(rank, 8)}`)}</button>`;
+    // «Авто» — колір за званням: райдужне коло з усіх кольорів, щоб не плутати з першим кольором
+    const ring = RANK_COLORS.map((c) => hex(c)).join(', ');
+    let sw = `<button class="sw auto${save.color < 0 ? ' on' : ''}" data-c="-1" style="--ring: conic-gradient(${ring}, ${hex(RANK_COLORS[0])})" title="${S.colorHint}">${ico(`rank_${Math.min(rank, 8)}`)}</button>`;
     RANK_COLORS.forEach((c, i) => {
       const open = i <= rank;
       sw += `<button class="sw${save.color === i ? ' on' : ''}${open ? '' : ' locked'}" data-c="${i}" style="--c:${hex(c)}" title="${T.rank[i]}">${open ? '' : ico(`rank_${i}`)}</button>`;
