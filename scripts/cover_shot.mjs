@@ -47,6 +47,8 @@ const INIT = `(() => {
         camera.__patched = true;
         const look = camera.lookAt.bind(camera);
         camera.lookAt = (x, y, z) => {
+          // View 2.0 передає Vector3
+          if (x && x.isVector3) { z = x.z; y = x.y; x = x.x; }
           const c = window.__cam;
           if (!c || typeof x !== 'number' || window.ui?.state?.() !== 'play') return look(x, y, z);
           camera.position.set(x + c[0], c[1], z + c[2]);

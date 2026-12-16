@@ -21,4 +21,4 @@ window.__setup = () => {
   }
   return g.enemies.length;
 };
-window.__each = () => { const g = game(); g.waveT = 999; g.spawnAcc = 0; for (const u of g.units) u.hp = u.maxHp; };
+window.__each = () => { const g = game(); g.goalDone = true; g.zone = null; g.waveT = 999; g.spawnAcc = 0; for (const u of g.units) u.hp = u.maxHp; };

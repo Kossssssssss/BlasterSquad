@@ -1,4 +1,4 @@
-# Обкладинки CrazyGames: кадр із гри (scripts/cover_shot.mjs), «прикрашений» FLUX з цим кадром як референсом (art/prompts.md, cover9_*),
+# Обкладинки: кадр із гри (scripts/cover_shot.mjs)
 # + логотип art/final/logo.png унизу -> art/covers/
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 logo = Image.open('art/final/logo.png').convert('RGBA')
@@ -32,7 +32,8 @@ def make(src, w, h, lw, bottom, out):
     bg.convert('RGB').save(out, quality=92)
     print(out, bg.size)
 
-make('art/raw/cover9_land_22.png', 1920, 1080, 700, 16, 'art/covers/cover_1920x1080.jpg')
-make('art/raw/cover9_port_24.png', 800, 1200, 680, 40, 'art/covers/cover_800x1200.jpg')
-# Квадрат — той самий арт, що й 16:9, у справжньому масштабі, небо й трава домальовані (outpaint.mjs): кольори й сцена однакові
-make('art/raw/cover9_sq_out_3.png', 800, 800, 560, 22, 'art/covers/cover_800x800.jpg')
+# 2.0 (2026-12-16): чисті кадри гри з новими моделями (scripts/cover_shot.mjs, аргументи — у його шапці), без AI-обробки.
+# Обкладинки 1.x (FLUX-«полірований» кадр) — з art/raw/cover9_*.png, див. історію git.
+make('art/v2/shots/16x9/s02_t5.6.png', 1920, 1080, 700, 16, 'art/covers/cover_1920x1080.jpg')
+make('art/v2/shots/2x3/s00_t5.2.png', 800, 1200, 680, 40, 'art/covers/cover_800x1200.jpg')
+make('art/v2/shots/1x1/s01_t5.2.png', 800, 800, 560, 22, 'art/covers/cover_800x800.jpg')
