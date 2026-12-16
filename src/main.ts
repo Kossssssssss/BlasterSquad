@@ -99,9 +99,9 @@ async function boot() {
       const first = Object.values(save.upg).reduce((a, b) => a + b, 0) === 1;
       telemetry.track('buy', { item: id, lvl, cost: upgCost(id, lvl - 1), evolved, first, coins: save.coins });
       firstMin.once('fm_buy', { item: id });
-      // База росте, камера наїжджає на прокачану будівлю; новий загін з новими рівнями — бійці «вискакують»
-      view.setBase(save.upg);
-      view.focus(id);
+      // База росте; камера наїжджає лише тоді, коли будівля помітно змінилась (нова гармата, новий ярус); бійці «вискакують»
+      const changed = view.setBase(save.upg);
+      if (changed) view.focus(changed);
       game = fresh();
       for (const u of game.units) u.pop = 0.35;
       if (evolved) {

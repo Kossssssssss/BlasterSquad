@@ -9,7 +9,7 @@ const ro: Dict = {
   resume: 'CONTINUĂ',
   menu: 'MENIU',
   sound: 'Sunet',
-  settings: { title: 'Setări', music: 'Muzică', sfx: 'Efecte', gfx: 'Grafică', high: 'Înaltă', low: 'Scăzută', color: 'Culoarea echipei' },
+  settings: { title: 'Setări', music: 'Muzică', sfx: 'Efecte', gfx: 'Grafică', high: 'Înaltă', low: 'Scăzută', color: 'Culoarea echipei', colorHint: 'Primul buton: culoarea după grad. Celelalte culori se deblochează cu grade noi — îmbunătățește Echipa.', lockedAt: 'Se deblochează la gradul: {rank}. Îmbunătățește Echipa!' },
   info: { title: 'Cum se joacă', move: 'Mișcare', keys: 'WASD / săgeți', touch: 'Trage oriunde', auto: 'Echipa trage singură', skill: 'Nivel nou: alege 1 din 3 abilități (tastele 1 2 3)', pause: 'Pauză: P', ups: 'Îmbunătățiri între lupte', gun: 'Evoluează arma: 10 arme', fire: 'Foc mai rapid', squad: 'Mai mulți soldați și grade noi', coin: 'Mai multe monede pe luptă', crates: 'Lăzile și cuferele dau bonusuri', tip: 'Monștrii devin mai puternici la fiecare etapă — îmbunătățește-te ca să câștigi!' },
   goal: { nests: 'Distruge cuiburile!', hold: 'Ține punctul!', nestDown: 'Cuib distrus', done: 'OBIECTIV ÎNDEPLINIT!', reward: 'Cufăr + monede · vine șeful' },
   wave: 'VAL',

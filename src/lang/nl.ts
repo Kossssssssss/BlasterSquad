@@ -9,7 +9,7 @@ const nl: Dict = {
   resume: 'VERDER',
   menu: 'MENU',
   sound: 'Geluid',
-  settings: { title: 'Instellingen', music: 'Muziek', sfx: 'Effecten', gfx: 'Graphics', high: 'Hoog', low: 'Laag', color: 'Kleur van de ploeg' },
+  settings: { title: 'Instellingen', music: 'Muziek', sfx: 'Effecten', gfx: 'Graphics', high: 'Hoog', low: 'Laag', color: 'Kleur van de ploeg', colorHint: 'Eerste knop: kleur volgt je rang. Andere kleuren komen vrij met nieuwe rangen — upgrade je Squad.', lockedAt: 'Vrij vanaf rang: {rank}. Upgrade je Squad!' },
   info: { title: 'Zo speel je', move: 'Bewegen', keys: 'WASD / pijltjes', touch: 'Sleep waar je wilt', auto: 'Je squad schiet vanzelf', skill: 'Level omhoog: kies 1 van 3 vaardigheden (toetsen 1 2 3)', pause: 'Pauze: P', ups: 'Upgrades tussen gevechten', gun: 'Ontwikkel je wapen: 10 wapens', fire: 'Sneller vuren', squad: 'Meer soldaten en nieuwe rangen', coin: 'Meer munten per gevecht', crates: 'Kratten en kisten geven power-ups', tip: 'Monsters worden elke etappe sterker — upgrade om te blijven winnen!' },
   goal: { nests: 'Vernietig de nesten!', hold: 'Houd het punt!', nestDown: 'Nest vernietigd', done: 'DOEL BEHAALD!', reward: 'Kist + munten · de baas komt' },
   wave: 'GOLF',

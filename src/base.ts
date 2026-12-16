@@ -85,15 +85,24 @@ export class Base {
     this.root.rotation.y = 0;
   }
 
-  /** Оновити вигляд під рівні; changed — що щойно купили (для «вискоку») */
-  set(lv: BaseLevels): void {
+  /** Оновити вигляд під рівні. Повертає будівлю, що помітно змінилась (нова гармата на стенді або новий ярус
+   *  ящиків / наметів / скарбниці) — лише на неї наїжджає камера; дрібні зміни (зірка на стенді) — тільки «вискок» */
+  set(lv: BaseLevels): UpgId | null {
     const prev = this.lv;
     this.lv = { ...lv };
-    if (!prev || prev.gun !== lv.gun) this.setGun(lv.gun);
-    if (!prev || tier(prev.fire, 'fire') !== tier(lv.fire, 'fire')) this.rebuild('fire', this.fireGeo(tier(lv.fire, 'fire')));
-    if (!prev || tier(prev.squad, 'squad') !== tier(lv.squad, 'squad')) this.rebuild('squad', this.squadGeo(tier(lv.squad, 'squad')));
-    if (!prev || tier(prev.coin, 'coin') !== tier(lv.coin, 'coin')) this.rebuild('coin', this.coinGeo(tier(lv.coin, 'coin')));
+    let big: UpgId | null = null;
+    if (!prev || prev.gun !== lv.gun) {
+      this.setGun(lv.gun);
+      if (prev && gunAt(prev.gun).id !== gunAt(lv.gun).id) big = 'gun';
+    }
+    for (const id of ['fire', 'squad', 'coin'] as const) {
+      if (prev && tier(prev[id], id) === tier(lv[id], id)) continue;
+      const t = tier(lv[id], id);
+      this.rebuild(id, id === 'fire' ? this.fireGeo(t) : id === 'squad' ? this.squadGeo(t) : this.coinGeo(t));
+      if (prev) big = id;
+    }
     if (prev) for (const id of ['gun', 'fire', 'squad', 'coin'] as UpgId[]) if (prev[id] !== lv[id]) this.parts[id].pop = 1;
+    return big;
   }
 
   private setGun(lvl: number): void {

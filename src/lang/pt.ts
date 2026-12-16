@@ -9,7 +9,7 @@ const pt: Dict = {
   resume: 'CONTINUAR',
   menu: 'MENU',
   sound: 'Som',
-  settings: { title: 'Configurações', music: 'Música', sfx: 'Efeitos', gfx: 'Gráficos', high: 'Alta', low: 'Baixa', color: 'Cor do esquadrão' },
+  settings: { title: 'Configurações', music: 'Música', sfx: 'Efeitos', gfx: 'Gráficos', high: 'Alta', low: 'Baixa', color: 'Cor do esquadrão', colorHint: 'Primeiro botão: cor conforme a patente. As outras cores são liberadas com novas patentes — melhore o Esquadrão.', lockedAt: 'Liberada na patente: {rank}. Melhore o Esquadrão!' },
   info: { title: 'Como jogar', move: 'Mover', keys: 'WASD / setas', touch: 'Arraste em qualquer lugar', auto: 'Seu esquadrão atira sozinho', skill: 'Subiu de nível: escolha 1 de 3 habilidades (teclas 1 2 3)', pause: 'Pausa: P', ups: 'Melhorias entre as batalhas', gun: 'Evolua sua arma: 10 armas', fire: 'Tiro mais rápido', squad: 'Mais soldados e novas patentes', coin: 'Mais moedas por batalha', crates: 'Caixas e baús dão bônus', tip: 'Os monstros ficam mais fortes a cada fase — melhore para continuar vencendo!' },
   goal: { nests: 'Destrua os ninhos!', hold: 'Segure o ponto!', nestDown: 'Ninho destruído', done: 'OBJETIVO CONCLUÍDO!', reward: 'Baú + moedas · o chefe vem aí' },
   wave: 'ONDA',

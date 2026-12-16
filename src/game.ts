@@ -516,10 +516,10 @@ export class Game {
 
   /** Множники етапу: здоров'я, урон ворогів, темп появи, ціна монет */
   private get hpMul(): number {
-    return Math.pow(CFG.stage.hp, this.stage - 1);
+    return Math.pow(CFG.stage.hp, this.stage - 1) * (CFG.stage.hpEase[this.stage - 1] ?? 1);
   }
   private get dmgMul(): number {
-    return Math.pow(CFG.stage.dmg, this.stage - 1);
+    return Math.pow(CFG.stage.dmg, this.stage - 1) * (CFG.stage.dmgEase[this.stage - 1] ?? 1);
   }
   private get countMul(): number {
     const S = CFG.stage;
@@ -2406,10 +2406,16 @@ export class Game {
     this.sfx('wave');
   }
 
-  /** Ціль етапу: 2-а хвиля світу — гнізда, 3-я — точка, 4-а — по черзі за світом; 1-й етап і бос світу — без цілі */
+  /** Ціль етапу: 2-а хвиля світу — гнізда, 3-я — точка, 4-а — по черзі за світом; 1-а хвиля й бос світу — без цілі.
+   *  У першому світі цілі з 3-го етапу (гнізда), 4-й — точка: на 2-му етапі гравець ще звикає */
   private setupGoal(): void {
     const w = this.wave;
-    this.goal = this.stage === 1 || w === 1 || w === CFG.wavesPerWorld ? 'none' : w === 2 ? 'nests' : w === 3 ? 'hold' : this.world % 2 ? 'hold' : 'nests';
+    this.goal =
+      w === 1 || w === CFG.wavesPerWorld || this.stage === 2
+        ? 'none'
+        : this.world === 1
+          ? w === 3 ? 'nests' : 'hold'
+          : w === 2 ? 'nests' : w === 3 ? 'hold' : this.world % 2 ? 'hold' : 'nests';
     const free = (x: number, z: number) => !this.obstacles || this.obstacles.free(x, z, 2.2);
     const spot = (d: [number, number], a: number) => {
       let x = 0;

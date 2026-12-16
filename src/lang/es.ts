@@ -9,7 +9,7 @@ const es: Dict = {
   resume: 'SEGUIR',
   menu: 'MENÚ',
   sound: 'Sonido',
-  settings: { title: 'Ajustes', music: 'Música', sfx: 'Efectos', gfx: 'Gráficos', high: 'Alta', low: 'Baja', color: 'Color del escuadrón' },
+  settings: { title: 'Ajustes', music: 'Música', sfx: 'Efectos', gfx: 'Gráficos', high: 'Alta', low: 'Baja', color: 'Color del escuadrón', colorHint: 'Primer botón: color según el rango. Los demás colores se desbloquean con nuevos rangos: mejora el Escuadrón.', lockedAt: 'Se desbloquea en el rango: {rank}. ¡Mejora el Escuadrón!' },
   info: { title: 'Cómo jugar', move: 'Moverse', keys: 'WASD / flechas', touch: 'Arrastra en cualquier sitio', auto: 'Tu escuadrón dispara solo', skill: 'Subes de nivel: elige 1 de 3 habilidades (teclas 1 2 3)', pause: 'Pausa: P', ups: 'Mejoras entre batallas', gun: 'Evoluciona tu arma: 10 armas', fire: 'Disparo más rápido', squad: 'Más soldados y nuevos rangos', coin: 'Más monedas por batalla', crates: 'Cajas y cofres dan potenciadores', tip: 'Los monstruos son más fuertes en cada etapa: ¡mejora para seguir ganando!' },
   goal: { nests: '¡Destruye los nidos!', hold: '¡Mantén el punto!', nestDown: 'Nido destruido', done: '¡OBJETIVO CUMPLIDO!', reward: 'Cofre + monedas · llega el jefe' },
   wave: 'OLEADA',

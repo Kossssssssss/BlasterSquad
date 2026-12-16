@@ -9,7 +9,7 @@ const fr: Dict = {
   resume: 'REPRENDRE',
   menu: 'MENU',
   sound: 'Son',
-  settings: { title: 'Paramètres', music: 'Musique', sfx: 'Effets', gfx: 'Graphismes', high: 'Haute', low: 'Basse', color: 'Couleur de l\'escouade' },
+  settings: { title: 'Paramètres', music: 'Musique', sfx: 'Effets', gfx: 'Graphismes', high: 'Haute', low: 'Basse', color: 'Couleur de l\'escouade', colorHint: 'Premier bouton : couleur selon le grade. Les autres couleurs se débloquent avec les grades — améliore l’Escouade.', lockedAt: 'Débloquée au grade : {rank}. Améliore l’Escouade !' },
   info: { title: 'Comment jouer', move: 'Se déplacer', keys: 'ZQSD / WASD / flèches', touch: 'Glisse n’importe où', auto: 'Ton escouade tire toute seule', skill: 'Niveau supérieur : choisis 1 compétence sur 3 (touches 1 2 3)', pause: 'Pause : P', ups: 'Améliorations entre les combats', gun: 'Fais évoluer ton arme : 10 armes', fire: 'Tir plus rapide', squad: 'Plus de soldats et nouveaux grades', coin: 'Plus de pièces par combat', crates: 'Caisses et coffres donnent des bonus', tip: 'Les monstres sont plus forts à chaque étape — améliore-toi pour gagner !' },
   goal: { nests: 'Détruis les nids !', hold: 'Tiens la position !', nestDown: 'Nid détruit', done: 'OBJECTIF ATTEINT !', reward: 'Coffre + pièces · le boss arrive' },
   wave: 'VAGUE',

@@ -409,8 +409,9 @@ export class View {
     this.resize();
   }
 
-  setBase(lv: BaseLevels): void {
-    this.base?.set(lv);
+  /** Оновити базу; повертає будівлю, яка помітно змінилась (для наїзду камери) */
+  setBase(lv: BaseLevels): UpgId | null {
+    return this.base?.set(lv) ?? null;
   }
 
   /** Наїзд камери на будівлю бази (після покупки), ~1.6 с */

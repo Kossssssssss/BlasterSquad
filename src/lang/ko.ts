@@ -9,7 +9,7 @@ const ko: Dict = {
   resume: '계속',
   menu: '메뉴',
   sound: '사운드',
-  settings: { title: '설정', music: '음악', sfx: '효과음', gfx: '그래픽', high: '높음', low: '낮음', color: '분대 색상' },
+  settings: { title: '설정', music: '음악', sfx: '효과음', gfx: '그래픽', high: '높음', low: '낮음', color: '분대 색상', colorHint: '첫 번째 버튼: 계급에 따른 색. 다른 색은 새 계급에서 열려요 — 분대를 업그레이드하세요.', lockedAt: '열리는 계급: {rank}. 분대를 업그레이드하세요!' },
   info: { title: '플레이 방법', move: '이동', keys: 'WASD / 방향키', touch: '아무 곳이나 드래그', auto: '분대가 자동으로 사격', skill: '레벨 업: 스킬 3개 중 1개 선택 (키 1 2 3)', pause: '일시정지: P', ups: '전투 사이 업그레이드', gun: '총기 진화: 무기 10종', fire: '더 빠른 사격', squad: '병사 추가와 새 계급', coin: '전투당 코인 증가', crates: '상자와 보물상자에서 파워업', tip: '몬스터는 스테이지마다 강해져요 — 업그레이드해서 계속 이기세요!' },
   goal: { nests: '둥지를 파괴하라!', hold: '거점을 지켜라!', nestDown: '둥지 파괴', done: '목표 달성!', reward: '상자 + 코인 · 보스 등장' },
   wave: '웨이브',

@@ -9,7 +9,7 @@ const vi: Dict = {
   resume: 'TIẾP TỤC',
   menu: 'MENU',
   sound: 'Âm thanh',
-  settings: { title: 'Cài đặt', music: 'Nhạc', sfx: 'Hiệu ứng', gfx: 'Đồ họa', high: 'Cao', low: 'Thấp', color: 'Màu đội' },
+  settings: { title: 'Cài đặt', music: 'Nhạc', sfx: 'Hiệu ứng', gfx: 'Đồ họa', high: 'Cao', low: 'Thấp', color: 'Màu đội', colorHint: 'Nút đầu tiên: màu theo cấp bậc. Các màu khác mở khóa khi lên cấp bậc mới — hãy nâng cấp Đội.', lockedAt: 'Mở khóa ở cấp bậc: {rank}. Hãy nâng cấp Đội!' },
   info: { title: 'Cách chơi', move: 'Di chuyển', keys: 'WASD / phím mũi tên', touch: 'Kéo ở bất kỳ đâu', auto: 'Đội của bạn tự bắn', skill: 'Lên cấp: chọn 1 trong 3 kỹ năng (phím 1 2 3)', pause: 'Tạm dừng: P', ups: 'Nâng cấp giữa các trận', gun: 'Tiến hóa súng: 10 loại vũ khí', fire: 'Bắn nhanh hơn', squad: 'Thêm lính và cấp bậc mới', coin: 'Thêm xu mỗi trận', crates: 'Thùng và rương cho vật phẩm hỗ trợ', tip: 'Quái vật mạnh hơn sau mỗi màn — hãy nâng cấp để chiến thắng!' },
   goal: { nests: 'Phá hủy các tổ!', hold: 'Giữ vững điểm!', nestDown: 'Đã phá tổ', done: 'HOÀN THÀNH MỤC TIÊU!', reward: 'Rương + xu · trùm đang đến' },
   wave: 'ĐỢT',

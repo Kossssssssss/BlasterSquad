@@ -228,7 +228,7 @@ export class Ui {
     let sw = `<button class="sw auto${save.color < 0 ? ' on' : ''}" data-c="-1">${ico(`rank_${Math.min(rank, 8)}`)}</button>`;
     RANK_COLORS.forEach((c, i) => {
       const open = i <= rank;
-      sw += `<button class="sw${save.color === i ? ' on' : ''}${open ? '' : ' locked'}" data-c="${i}" style="--c:${hex(c)}"${open ? '' : ' disabled'}>${open ? '' : ico(`rank_${i}`)}</button>`;
+      sw += `<button class="sw${save.color === i ? ' on' : ''}${open ? '' : ' locked'}" data-c="${i}" style="--c:${hex(c)}" title="${T.rank[i]}">${open ? '' : ico(`rank_${i}`)}</button>`;
     });
     s.innerHTML = `
       <div class="panel st">
@@ -236,7 +236,7 @@ export class Ui {
         ${slider('music', S.music)}
         ${slider('sfx', S.sfx)}
         <div class="st-row"><span>${S.gfx}</span><div class="seg"><button class="btn small q${save.gfx === 'high' ? ' on' : ''}" data-q="high">${S.high}</button><button class="btn small q${save.gfx === 'low' ? ' on' : ''}" data-q="low">${S.low}</button></div></div>
-        <div class="st-col"><span>${S.color}</span><div class="sws">${sw}</div></div>
+        <div class="st-col"><span>${S.color}</span><div class="sws">${sw}</div><p class="sw-hint">${S.colorHint}</p></div>
         <button class="btn big st-ok">${ico('ico_check')} OK</button>
         <p class="st-credits">3D: Quaternius · SFX: Freesound, Kenney (CC0)</p>
       </div>`;
@@ -256,9 +256,17 @@ export class Ui {
         this.a.settings();
       }),
     );
+    const hint = s.querySelector('.sw-hint')!;
     s.querySelectorAll<HTMLElement>('.sw').forEach((b) =>
       b.addEventListener('click', () => {
+        // Закритий колір: сказати, на якому званні відкриється
+        if (b.classList.contains('locked')) {
+          this.a.sfx('deny');
+          hint.textContent = S.lockedAt.replace('{rank}', T.rank[+b.dataset.c!]);
+          return;
+        }
         this.a.sfx('click');
+        hint.textContent = S.colorHint;
         save.color = +b.dataset.c!;
         s.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x === b));
         this.a.settings();

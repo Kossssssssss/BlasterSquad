@@ -9,7 +9,7 @@ const tr: Dict = {
   resume: 'DEVAM',
   menu: 'MENÜ',
   sound: 'Ses',
-  settings: { title: 'Ayarlar', music: 'Müzik', sfx: 'Efektler', gfx: 'Grafik', high: 'Yüksek', low: 'Düşük', color: 'Tim rengi' },
+  settings: { title: 'Ayarlar', music: 'Müzik', sfx: 'Efektler', gfx: 'Grafik', high: 'Yüksek', low: 'Düşük', color: 'Tim rengi', colorHint: 'İlk düğme: renk rütbene göre değişir. Diğer renkler yeni rütbelerle açılır — Takımı geliştir.', lockedAt: 'Açılacağı rütbe: {rank}. Takımı geliştir!' },
   info: { title: 'Nasıl oynanır', move: 'Hareket', keys: 'WASD / ok tuşları', touch: 'Herhangi bir yere sürükle', auto: 'Takımın kendi kendine ateş eder', skill: 'Seviye atla: 3 yetenekten 1’ini seç (1 2 3 tuşları)', pause: 'Duraklat: P', ups: 'Savaşlar arası geliştirmeler', gun: 'Silahını geliştir: 10 silah', fire: 'Daha hızlı ateş', squad: 'Daha çok asker ve yeni rütbeler', coin: 'Savaş başına daha çok para', crates: 'Kasalar ve sandıklar güçlendirme verir', tip: 'Canavarlar her aşamada güçlenir — kazanmak için geliştir!' },
   goal: { nests: 'Yuvaları yok et!', hold: 'Noktayı tut!', nestDown: 'Yuva yok edildi', done: 'GÖREV TAMAM!', reward: 'Sandık + altın · patron geliyor' },
   wave: 'DALGA',

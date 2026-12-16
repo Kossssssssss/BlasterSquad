@@ -9,7 +9,7 @@ const zh: Dict = {
   resume: '继续',
   menu: '菜单',
   sound: '声音',
-  settings: { title: '设置', music: '音乐', sfx: '音效', gfx: '画质', high: '高', low: '低', color: '小队颜色' },
+  settings: { title: '设置', music: '音乐', sfx: '音效', gfx: '画质', high: '高', low: '低', color: '小队颜色', colorHint: '第一个按钮：颜色随军衔变化。其他颜色在新军衔解锁——升级小队吧。', lockedAt: '解锁军衔：{rank}。升级小队吧！' },
   info: { title: '玩法', move: '移动', keys: 'WASD / 方向键', touch: '任意位置拖动', auto: '小队会自动射击', skill: '升级：从 3 个技能中选 1 个（按键 1 2 3）', pause: '暂停：P', ups: '战斗之间升级', gun: '进化武器：10 种枪械', fire: '射速更快', squad: '更多士兵和新军衔', coin: '每场战斗获得更多金币', crates: '木箱和宝箱提供强化', tip: '怪物每个关卡都会变强——升级才能继续获胜！' },
   goal: { nests: '摧毁巢穴！', hold: '守住据点！', nestDown: '巢穴已摧毁', done: '目标完成！', reward: '宝箱 + 金币 · 首领来袭' },
   wave: '波次',

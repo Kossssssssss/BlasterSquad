@@ -9,7 +9,7 @@ const ja: Dict = {
   resume: '再開',
   menu: 'メニュー',
   sound: 'サウンド',
-  settings: { title: '設定', music: '音楽', sfx: '効果音', gfx: 'グラフィック', high: '高', low: '低', color: '部隊の色' },
+  settings: { title: '設定', music: '音楽', sfx: '効果音', gfx: 'グラフィック', high: '高', low: '低', color: '部隊の色', colorHint: '最初のボタン：階級に合わせた色。ほかの色は新しい階級で解放 — 部隊を強化しよう。', lockedAt: '解放される階級：{rank}。部隊を強化しよう！' },
   info: { title: '遊び方', move: '移動', keys: 'WASD / 矢印キー', touch: 'どこでもドラッグ', auto: '部隊は自動で撃つ', skill: 'レベルアップ：3つのスキルから1つ選ぶ（キー 1 2 3）', pause: 'ポーズ：P', ups: '戦闘の合間に強化', gun: '銃を進化：10種類の武器', fire: '連射が速くなる', squad: '兵士が増えて階級アップ', coin: '戦闘ごとのコインが増える', crates: '木箱や宝箱でパワーアップ', tip: 'モンスターはステージごとに強くなる — 強化して勝ち続けよう！' },
   goal: { nests: '巣を壊せ！', hold: '拠点を守れ！', nestDown: '巣を破壊', done: '目標達成！', reward: '宝箱＋コイン・ボス出現' },
   wave: 'ウェーブ',
