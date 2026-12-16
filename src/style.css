@@ -2304,3 +2304,9 @@ img.ico {
 .hud.under .combo {
   visibility: hidden;
 }
+.st-credits {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  text-shadow: none;
+}

@@ -355,6 +355,7 @@ async function boot() {
         else if (ev.type === 'over') onOver();
       }
       game.events.length = 0;
+      audio.gun = game.gun;
       audio.consume(game.snd);
       syncMusic();
       hud.update(game, dt);

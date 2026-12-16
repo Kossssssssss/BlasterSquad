@@ -13,6 +13,13 @@ const SFX_URL = import.meta.glob<string>('./assets/sfx/*.mp3', { query: '?url', 
 const SFX_VOL: Record<string, number> = {
   // часті: десятки разів на секунду
   shoot: 0.3,
+  // Свій постріл у кожної гармати (CC0, Freesound — art/credits.md); решта стріляє як shoot / rocket / snipe / flame / zap
+  'shot-pistol': 0.3,
+  'shot-smg': 0.24,
+  'shot-rifle': 0.3,
+  'shot-shotgun': 0.4,
+  'shot-minigun': 0.22,
+  'shot-plasma': 0.32,
   hit: 0.3,
   die: 0.5,
   coin: 0.35,
@@ -120,6 +127,8 @@ class Audio {
   }
 
   private vol = { music: 1, sfx: 1 };
+  /** Поточна гармата загону — для її звуку пострілу */
+  gun = '';
   /** Гучність музики й ефектів, 0..1 (повзунки в налаштуваннях) */
   setVolume(music: number, sfx: number): void {
     this.vol = { music, sfx };
@@ -239,6 +248,7 @@ class Audio {
     if (gap && now - (this.last[name] ?? -1) < gap) return;
     if (name === 'coin') this.coinCombo = now - (this.last.coin ?? -1) < 0.4 ? Math.min(12, this.coinCombo + 1) : 0;
     this.last[name] = now;
+    if (name === 'shoot' && this.sfx.has(`shot-${this.gun}`) && this.file(`shot-${this.gun}`, now)) return;
     if (this.file(name, now)) return;
     const o = this.sfxBus!;
     switch (name) {

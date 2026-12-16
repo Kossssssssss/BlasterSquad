@@ -236,6 +236,7 @@ export class Ui {
         <div class="st-row"><span>${S.gfx}</span><div class="seg"><button class="btn small q${save.gfx === 'high' ? ' on' : ''}" data-q="high">${S.high}</button><button class="btn small q${save.gfx === 'low' ? ' on' : ''}" data-q="low">${S.low}</button></div></div>
         <div class="st-col"><span>${S.color}</span><div class="sws">${sw}</div></div>
         <button class="btn big st-ok">${ico('ico_check')} OK</button>
+        <p class="st-credits">3D: Quaternius · SFX: Freesound, Kenney (CC0)</p>
       </div>`;
     s.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) =>
       r.addEventListener('input', () => {
