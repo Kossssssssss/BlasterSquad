@@ -10,6 +10,7 @@ const cs: Dict = {
   menu: 'MENU',
   sound: 'Zvuk',
   settings: { title: 'Nastavení', music: 'Hudba', sfx: 'Efekty', gfx: 'Grafika', high: 'Vysoká', low: 'Nízká', color: 'Barva jednotky' },
+  info: { title: 'Jak hrát', move: 'Pohyb', keys: 'WASD / šipky', touch: 'Táhni kdekoli', auto: 'Tvá četa střílí sama', skill: 'Nová úroveň: vyber 1 ze 3 dovedností (klávesy 1 2 3)', pause: 'Pauza: P', ups: 'Vylepšení mezi bitvami', gun: 'Vylepši zbraň: 10 zbraní', fire: 'Rychlejší střelba', squad: 'Více vojáků a nové hodnosti', coin: 'Více mincí za bitvu', crates: 'Bedny a truhly dávají bonusy', tip: 'Monstra jsou s každou etapou silnější — vylepšuj se, abys vyhrával!' },
   goal: { nests: 'Znič hnízda!', hold: 'Udrž bod!', nestDown: 'Hnízdo zničeno', done: 'CÍL SPLNĚN!', reward: 'Truhla + mince · přichází boss' },
   wave: 'VLNA',
   boss: 'BOSS',

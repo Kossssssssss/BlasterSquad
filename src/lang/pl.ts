@@ -10,6 +10,7 @@ const pl: Dict = {
   menu: 'MENU',
   sound: 'Dźwięk',
   settings: { title: 'Ustawienia', music: 'Muzyka', sfx: 'Efekty', gfx: 'Grafika', high: 'Wysoka', low: 'Niska', color: 'Kolor oddziału' },
+  info: { title: 'Jak grać', move: 'Ruch', keys: 'WASD / strzałki', touch: 'Przeciągnij gdziekolwiek', auto: 'Oddział strzela sam', skill: 'Nowy poziom: wybierz 1 z 3 umiejętności (klawisze 1 2 3)', pause: 'Pauza: P', ups: 'Ulepszenia między bitwami', gun: 'Rozwijaj broń: 10 broni', fire: 'Szybszy ogień', squad: 'Więcej żołnierzy i nowe stopnie', coin: 'Więcej monet za bitwę', crates: 'Skrzynki i kufry dają bonusy', tip: 'Potwory są silniejsze z każdym etapem — ulepszaj się, by wygrywać!' },
   goal: { nests: 'Zniszcz gniazda!', hold: 'Utrzymaj punkt!', nestDown: 'Gniazdo zniszczone', done: 'CEL OSIĄGNIĘTY!', reward: 'Skrzynia + monety · nadchodzi boss' },
   wave: 'FALA',
   boss: 'BOSS',

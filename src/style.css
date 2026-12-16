@@ -2310,3 +2310,51 @@ img.ico {
   color: rgba(255, 255, 255, 0.6);
   text-shadow: none;
 }
+.btn.small.info {
+  font-size: 22px;
+  line-height: 1;
+}
+.panel.st.info {
+  gap: 7px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+.panel.st.info h3 {
+  margin: 6px 0 0;
+  font-size: 18px;
+  color: #ffd23f;
+}
+.in-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.in-row > .ico,
+.in-key {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+.in-key {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #1b2440;
+  color: #fff;
+  font-size: 18px;
+}
+.in-tip {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffe27a;
+}
+.wave-sub .g-n {
+  margin-left: 4px;
+  color: #7fe8ff;
+}

@@ -245,7 +245,7 @@ export class AnimMesh {
   constructor(
     readonly baked: Baked,
     max: number,
-    opts: { emissive?: number } = {},
+    opts: { emissive?: number; rim?: number } = {},
   ) {
     const geo = baked.geo.clone();
     this.frame = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
@@ -255,7 +255,7 @@ export class AnimMesh {
     geo.setAttribute('aFrame', this.frame);
     geo.setAttribute('aTint', this.tint);
     geo.setAttribute('aTeam', this.teamCol);
-    const mat = vatMaterial(baked, opts.emissive ?? 0);
+    const mat = vatMaterial(baked, opts.emissive ?? 0, opts.rim ?? 0);
     this.mesh = new THREE.InstancedMesh(geo, mat, max);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;
@@ -297,7 +297,8 @@ export class AnimMesh {
   }
 }
 
-function vatMaterial(b: Baked, emissive: number): THREE.MeshLambertMaterial {
+/** rim — темний контур по краях силуету (0..1): вороги не зливаються з травою й піском */
+function vatMaterial(b: Baked, emissive: number, rim: number): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uVat = { value: b.tex };
@@ -327,8 +328,18 @@ vColor.rgb = color.rgb;
 if (team > 0.0) vColor.rgb = aTeam * team;
 vColor.rgb = mix(vColor.rgb, aTint.rgb, aTint.a);`,
       );
+    if (rim > 0)
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+{
+  vec3 nv = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+  float r = 1.0 - abs(dot(nv, normalize(vViewPosition)));
+  gl_FragColor.rgb *= 1.0 - ${rim.toFixed(3)} * smoothstep(0.5, 0.92, r);
+}`,
+      );
   };
-  mat.customProgramCacheKey = () => 'vat';
+  mat.customProgramCacheKey = () => `vat-${rim}`;
   return mat;
 }
 

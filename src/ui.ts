@@ -151,6 +151,7 @@ export class Ui {
         <div class="h-left">
           <button class="btn small sound"></button>
           <button class="btn small gear" aria-label="${T.settings.title}">⚙</button>
+          <button class="btn small info" aria-label="${T.info.title}">?</button>
         </div>
         <div class="h-world">
           <img class="logo" src="${logoUrl}" alt="Blaster Squad" draggable="false">
@@ -168,7 +169,7 @@ export class Ui {
       <div class="panel">
         <h2>${T.paused}</h2>
         <button class="btn big resume">${ico('ico_play')} ${T.resume}</button>
-        <div class="row"><button class="btn small sound"></button><button class="btn small gear" aria-label="${T.settings.title}">⚙</button><button class="btn small to-home">${T.menu}</button></div>
+        <div class="row"><button class="btn small sound"></button><button class="btn small gear" aria-label="${T.settings.title}">⚙</button><button class="btn small info" aria-label="${T.info.title}">?</button><button class="btn small to-home">${T.menu}</button></div>
         ${platform.externalLinks ? `<a class="privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>` : ''}
       </div>`;
 
@@ -186,6 +187,7 @@ export class Ui {
       this.refresh();
     });
     on('.gear', () => this.openSettings());
+    on('.info', () => this.openInfo());
 
     const box = home.querySelector('.cards')!;
     for (const id of SHOP_IDS) {
@@ -262,6 +264,36 @@ export class Ui {
         this.a.settings();
       }),
     );
+    s.querySelector('.st-ok')!.addEventListener('click', () => {
+      this.a.sfx('click');
+      s.hidden = true;
+    });
+    s.addEventListener('pointerdown', (e) => e.stopPropagation());
+    s.hidden = false;
+  }
+
+  /** «Як грати»: керування, прокачка, бонуси (те саме вікно, що й налаштування) */
+  openInfo(): void {
+    const s = this.set;
+    const I = T.info;
+    const row = (icon: string, text: string) => `<div class="in-row">${icon}<span>${text}</span></div>`;
+    s.innerHTML = `
+      <div class="panel st info">
+        <h2>${I.title}</h2>
+        ${row('<b class="in-key">⌨</b>', `${I.move}: ${I.keys}`)}
+        ${row(ico('ico_tap'), `${I.move}: ${I.touch}`)}
+        ${row(ico('ico_dmg'), I.auto)}
+        ${row(ico('ico_up'), I.skill)}
+        ${row('<b class="in-key">P</b>', I.pause)}
+        <h3>${I.ups}</h3>
+        ${row(ico(SHOP_ICON.gun), `<b>${T.shop.gun}</b> — ${I.gun}`)}
+        ${row(ico(SHOP_ICON.fire), `<b>${T.shop.fire}</b> — ${I.fire}`)}
+        ${row(ico(SHOP_ICON.squad), `<b>${T.shop.squad}</b> — ${I.squad}`)}
+        ${row(ico(SHOP_ICON.coin), `<b>${T.shop.coin}</b> — ${I.coin}`)}
+        ${row(ico('pw_nuke'), I.crates)}
+        <p class="in-tip">${I.tip}</p>
+        <button class="btn big st-ok">${ico('ico_check')} OK</button>
+      </div>`;
     s.querySelector('.st-ok')!.addEventListener('click', () => {
       this.a.sfx('click');
       s.hidden = true;

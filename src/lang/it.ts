@@ -10,6 +10,7 @@ const it: Dict = {
   menu: 'MENU',
   sound: 'Audio',
   settings: { title: 'Impostazioni', music: 'Musica', sfx: 'Effetti', gfx: 'Grafica', high: 'Alta', low: 'Bassa', color: 'Colore della squadra' },
+  info: { title: 'Come si gioca', move: 'Muoviti', keys: 'WASD / frecce', touch: 'Trascina ovunque', auto: 'La tua squadra spara da sola', skill: 'Livello su: scegli 1 abilità su 3 (tasti 1 2 3)', pause: 'Pausa: P', ups: 'Potenziamenti tra le battaglie', gun: 'Fai evolvere l’arma: 10 armi', fire: 'Fuoco più rapido', squad: 'Più soldati e nuovi gradi', coin: 'Più monete per battaglia', crates: 'Casse e forzieri danno bonus', tip: 'I mostri diventano più forti a ogni fase: potenziati per vincere!' },
   goal: { nests: 'Distruggi i nidi!', hold: 'Tieni la posizione!', nestDown: 'Nido distrutto', done: 'OBIETTIVO COMPLETATO!', reward: 'Forziere + monete · arriva il boss' },
   wave: 'ONDATA',
   boss: 'BOSS',

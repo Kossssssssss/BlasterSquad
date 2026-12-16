@@ -10,6 +10,7 @@ const de: Dict = {
   menu: 'MENÜ',
   sound: 'Ton',
   settings: { title: 'Einstellungen', music: 'Musik', sfx: 'Effekte', gfx: 'Grafik', high: 'Hoch', low: 'Niedrig', color: 'Truppenfarbe' },
+  info: { title: 'So wird gespielt', move: 'Bewegen', keys: 'WASD / Pfeiltasten', touch: 'Irgendwo ziehen', auto: 'Dein Trupp schießt von selbst', skill: 'Level-Up: wähle 1 von 3 Fähigkeiten (Tasten 1 2 3)', pause: 'Pause: P', ups: 'Upgrades zwischen den Kämpfen', gun: 'Waffe entwickeln: 10 Waffen', fire: 'Schnelleres Feuer', squad: 'Mehr Soldaten und neue Ränge', coin: 'Mehr Münzen pro Kampf', crates: 'Kisten und Truhen geben Boni', tip: 'Monster werden jede Stufe stärker — rüste auf, um zu gewinnen!' },
   goal: { nests: 'Zerstöre die Nester!', hold: 'Halte den Punkt!', nestDown: 'Nest zerstört', done: 'ZIEL ERREICHT!', reward: 'Truhe + Münzen · der Boss kommt' },
   wave: 'WELLE',
   boss: 'BOSS',

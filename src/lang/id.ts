@@ -10,6 +10,7 @@ const id: Dict = {
   menu: 'MENU',
   sound: 'Suara',
   settings: { title: 'Pengaturan', music: 'Musik', sfx: 'Efek', gfx: 'Grafis', high: 'Tinggi', low: 'Rendah', color: 'Warna regu' },
+  info: { title: 'Cara bermain', move: 'Bergerak', keys: 'WASD / panah', touch: 'Geser di mana saja', auto: 'Pasukanmu menembak sendiri', skill: 'Naik level: pilih 1 dari 3 skill (tombol 1 2 3)', pause: 'Jeda: P', ups: 'Upgrade di antara pertempuran', gun: 'Kembangkan senjata: 10 senjata', fire: 'Tembakan lebih cepat', squad: 'Lebih banyak prajurit dan pangkat baru', coin: 'Lebih banyak koin per pertempuran', crates: 'Peti dan kotak harta memberi power-up', tip: 'Monster makin kuat tiap tahap — upgrade agar terus menang!' },
   goal: { nests: 'Hancurkan sarangnya!', hold: 'Pertahankan titik!', nestDown: 'Sarang hancur', done: 'TUJUAN TERCAPAI!', reward: 'Peti + koin · bos datang' },
   wave: 'GELOMBANG',
   boss: 'BOS',

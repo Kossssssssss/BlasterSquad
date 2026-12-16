@@ -107,7 +107,15 @@ export class Hud {
     } else {
       box.classList.remove('boss');
       const won = g.phase === 'won' || g.phase === 'done';
-      this.setSub(won ? T.bossDown : `${ico(`en_${g.waveKind}`)}${T.kind[g.waveKind]}`);
+      // Активна ціль етапу — замість типу хвилі: що робити й скільки лишилось
+      const N = CFG.goal.nest.n;
+      const goalSub =
+        g.goal === 'none' || g.goalDone || g.phase !== 'wave'
+          ? ''
+          : g.goal === 'nests'
+            ? `${ico('skull')}${T.goal.nests} <b class="g-n">${N - g.goalLeft}/${N}</b>`
+            : `${ico('pw_shield')}${T.goal.hold} <b class="g-n">${Math.floor((g.zone?.p ?? 0) * 100)}%</b>`;
+      this.setSub(won ? T.bossDown : goalSub || `${ico(`en_${g.waveKind}`)}${T.kind[g.waveKind]}`);
       const k = g.phase === 'wave' ? 1 - g.waveT / g.waveLen : 1;
       bar.style.width = `${Math.min(1, Math.max(0, k)) * 100}%`;
     }

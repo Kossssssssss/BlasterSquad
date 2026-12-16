@@ -31,6 +31,8 @@ const MESH_KINDS: EKind[] = ['grunt', 'runner', 'splitter', 'brute', 'spitter', 
 const meshKind = (k: EKind): EKind => (k === 'mini' ? 'splitter' : k);
 /** Скільки босів одночасно може бути на екрані (з поділом) */
 const MAX_BOSSES = 6;
+/** Темний контур ворогів і босів (anim.ts) — силует читається на будь-якій землі */
+const FOE_RIM = 0.45;
 const RAINBOW = [0xff5a7a, 0xffd23f, 0x7cff6b, 0x4fd8ff, 0xb08cff];
 const N_PICK = 4;
 
@@ -387,7 +389,7 @@ export class View {
     this.squad = new AnimMesh(sb, CFG.limits.units + 32);
     this.scene.add(this.squad.mesh);
     MESH_KINDS.forEach((k, i) => {
-      this.foes[k] = new AnimMesh(foes[i], CFG.limits.enemies);
+      this.foes[k] = new AnimMesh(foes[i], CFG.limits.enemies, { rim: FOE_RIM });
       this.scene.add(this.foes[k].mesh);
     });
     this.foes.mini = this.foes.splitter;
@@ -428,7 +430,7 @@ export class View {
       this.bossLoading.add(id);
       jobs.push(
         bakeChar(BOSS_MODEL[id]).then((b) => {
-          const am = new AnimMesh(b, MAX_BOSSES);
+          const am = new AnimMesh(b, MAX_BOSSES, { rim: FOE_RIM });
           this.scene.add(am.mesh);
           this.bossMesh.set(id, am);
           this.bossLoading.delete(id);

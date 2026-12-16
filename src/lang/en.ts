@@ -11,6 +11,7 @@ const en = {
   menu: 'MENU',
   sound: 'Sound',
   settings: { title: 'Settings', music: 'Music', sfx: 'Effects', gfx: 'Graphics', high: 'High', low: 'Low', color: 'Squad color' },
+  info: { title: 'How to play', move: 'Move', keys: 'WASD / arrows', touch: 'Drag anywhere', auto: 'Your squad shoots by itself', skill: 'Level up: pick 1 of 3 skills (keys 1 2 3)', pause: 'Pause: P', ups: 'Upgrades between battles', gun: 'Evolve your gun: 10 weapons', fire: 'Faster fire', squad: 'More soldiers and new ranks', coin: 'More coins per battle', crates: 'Crates and chests give power-ups', tip: 'Monsters grow stronger every stage — upgrade to keep winning!' },
   goal: { nests: 'Destroy the nests!', hold: 'Hold the point!', nestDown: 'Nest destroyed', done: 'OBJECTIVE COMPLETE!', reward: 'Chest + coins · the boss is coming' },
   wave: 'WAVE',
   boss: 'BOSS',
