@@ -7,3 +7,4 @@ art/raw/
 *.zip
 art/video/*.mp4
 release/
+.sim/

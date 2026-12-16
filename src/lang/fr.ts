@@ -10,6 +10,7 @@ const fr: Dict = {
   menu: 'MENU',
   sound: 'Son',
   settings: { title: 'Paramètres', music: 'Musique', sfx: 'Effets', gfx: 'Graphismes', high: 'Haute', low: 'Basse', color: 'Couleur de l\'escouade' },
+  goal: { nests: 'Détruis les nids !', hold: 'Tiens la position !', nestDown: 'Nid détruit', done: 'OBJECTIF ATTEINT !', reward: 'Coffre + pièces · le boss arrive' },
   wave: 'VAGUE',
   boss: 'BOSS',
   bossDown: 'Boss vaincu !',

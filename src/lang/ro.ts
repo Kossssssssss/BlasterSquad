@@ -10,6 +10,7 @@ const ro: Dict = {
   menu: 'MENIU',
   sound: 'Sunet',
   settings: { title: 'Setări', music: 'Muzică', sfx: 'Efecte', gfx: 'Grafică', high: 'Înaltă', low: 'Scăzută', color: 'Culoarea echipei' },
+  goal: { nests: 'Distruge cuiburile!', hold: 'Ține punctul!', nestDown: 'Cuib distrus', done: 'OBIECTIV ÎNDEPLINIT!', reward: 'Cufăr + monede · vine șeful' },
   wave: 'VAL',
   boss: 'BOSS',
   bossDown: 'Boss învins!',

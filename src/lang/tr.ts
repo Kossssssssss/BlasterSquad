@@ -10,6 +10,7 @@ const tr: Dict = {
   menu: 'MENÜ',
   sound: 'Ses',
   settings: { title: 'Ayarlar', music: 'Müzik', sfx: 'Efektler', gfx: 'Grafik', high: 'Yüksek', low: 'Düşük', color: 'Tim rengi' },
+  goal: { nests: 'Yuvaları yok et!', hold: 'Noktayı tut!', nestDown: 'Yuva yok edildi', done: 'GÖREV TAMAM!', reward: 'Sandık + altın · patron geliyor' },
   wave: 'DALGA',
   boss: 'BOSS',
   bossDown: 'Boss yenildi!',

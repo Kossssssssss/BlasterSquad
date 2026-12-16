@@ -10,6 +10,7 @@ const id: Dict = {
   menu: 'MENU',
   sound: 'Suara',
   settings: { title: 'Pengaturan', music: 'Musik', sfx: 'Efek', gfx: 'Grafis', high: 'Tinggi', low: 'Rendah', color: 'Warna regu' },
+  goal: { nests: 'Hancurkan sarangnya!', hold: 'Pertahankan titik!', nestDown: 'Sarang hancur', done: 'TUJUAN TERCAPAI!', reward: 'Peti + koin · bos datang' },
   wave: 'GELOMBANG',
   boss: 'BOS',
   bossDown: 'Bos dikalahkan!',

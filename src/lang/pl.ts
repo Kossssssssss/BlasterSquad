@@ -10,6 +10,7 @@ const pl: Dict = {
   menu: 'MENU',
   sound: 'Dźwięk',
   settings: { title: 'Ustawienia', music: 'Muzyka', sfx: 'Efekty', gfx: 'Grafika', high: 'Wysoka', low: 'Niska', color: 'Kolor oddziału' },
+  goal: { nests: 'Zniszcz gniazda!', hold: 'Utrzymaj punkt!', nestDown: 'Gniazdo zniszczone', done: 'CEL OSIĄGNIĘTY!', reward: 'Skrzynia + monety · nadchodzi boss' },
   wave: 'FALA',
   boss: 'BOSS',
   bossDown: 'Boss pokonany!',

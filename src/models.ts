@@ -580,3 +580,21 @@ export function rocket(): THREE.BufferGeometry {
     p(cone(0.11, 0.14, 8).rotateX(-Math.PI / 2), 0xffb02a, 0, 0, -0.24),
   ]);
 }
+
+/** Гніздо монстрів (бонусна ціль): кам'яний горб із тріщинами, що світяться, і шипами; висота ~1 */
+export function nest(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [
+    p(new THREE.SphereGeometry(0.75, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1, 0.9, 1), 0x4a3a52, 0, 0, 0),
+    p(new THREE.SphereGeometry(0.5, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1, 1.1, 1), 0x5e4a68, 0.15, 0.3, 0.1),
+    p(new THREE.SphereGeometry(0.22, 8, 6), 0xff5ad8, 0, 0.72, 0.38),
+  ];
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    parts.push(p(cone(0.11, 0.55, 5).rotateZ(Math.cos(a) * 0.6).rotateX(-Math.sin(a) * 0.6), 0xe8d8c0, Math.cos(a) * 0.55, 0.45, Math.sin(a) * 0.55));
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    parts.push(p(box(0.06, 0.32, 0.04).rotateY(-a), 0xff5ad8, Math.cos(a) * 0.62, 0.3, Math.sin(a) * 0.62));
+  }
+  return merge(parts);
+}

@@ -4,7 +4,7 @@ import { AnimMesh, Tint } from './anim';
 import { Base, BASE_AT, type BaseLevels } from './base';
 import { bakeChar, bakeSoldier, BOSS_MODEL, FOE_MODEL, loadGun, type CharDef } from './chars';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
-import { blade, chest, chevron, coin, crate, heart, merge, rocket, weapon } from './models';
+import { blade, chest, chevron, coin, crate, heart, merge, nest, rocket, weapon } from './models';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 import { Decals, World } from './world';
 
@@ -166,6 +166,10 @@ export class View {
   private bladeMesh: THREE.InstancedMesh;
   private beams: THREE.InstancedMesh;
   private eliteRings: THREE.InstancedMesh;
+  /** Бонусні цілі: гнізда й точка (кільце + заливка, що росте) */
+  private nests: THREE.InstancedMesh;
+  private zoneRing: THREE.Mesh;
+  private zoneFill: THREE.Mesh;
   private warnFill: THREE.InstancedMesh;
   private warnEdge: THREE.InstancedMesh;
   private warnAlpha: THREE.InstancedBufferAttribute;
@@ -272,6 +276,18 @@ export class View {
       64,
       false,
     );
+    this.nests = this.instanced(nest(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0x220a22 }), 8, true);
+    this.zoneRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.9, depthWrite: false }),
+    );
+    this.zoneFill = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: 0.35, depthWrite: false }),
+    );
+    this.zoneRing.renderOrder = this.zoneFill.renderOrder = 1;
+    this.zoneRing.visible = this.zoneFill.visible = false;
+    this.scene.add(this.zoneRing, this.zoneFill);
     // Кола попередження: заливка росте до краю — тоді удар; колір — від виду удару
     const NW = CFG.limits.warnings;
     const wf = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).translate(0, 0.04, 0);
@@ -608,10 +624,33 @@ export class View {
 
     // --- вороги
     let nBoss = 0;
+    let nNest = 0;
     let nElite = 0;
     for (const e of g.enemies) {
       if (!e.alive) {
+        if (e.nest) {
+          // Гніздо розлітається одразу: вибух, уламки, пляма
+          if (!e.poof) {
+            e.poof = true;
+            this.boom(e.x, e.z, e.scale * 1.2, undefined, 0.4);
+            this.debris.burst(e.x, 0.6, e.z, 24, 7, 8, 1.1, 0.24, [0x4a3a52, 0x5e4a68, 0xe8d8c0, 0xff5ad8], { grav: 20, spin: 12 });
+            this.decals.add(e.x, e.z, e.scale * 1.1, 0x2a1a2a, 10, 0.5);
+          }
+          continue;
+        }
         this.dying(e, L, t, live);
+        continue;
+      }
+      if (e.nest) {
+        // Гніздо пульсує, при влучанні — спалах; нахил — від заповнення шкоди
+        const k = 1 + Math.sin(t * 3 + e.seed) * 0.04 + (e.flash > 0 ? 0.08 : 0);
+        this.e.set(0, e.seed, 0);
+        this.q.setFromEuler(this.e);
+        this.m.compose(this.p.set(e.x, 0, e.z), this.q, this.s.set(e.scale * k, e.scale * (2 - k), e.scale * k));
+        this.nests.setMatrixAt(nNest, this.m);
+        this.nests.setColorAt(nNest++, this.c.set(e.flash > 0 ? 0xffd0ff : 0xffffff));
+        if (live && Math.random() < 0.25) this.glow.emit(e.x + (Math.random() - 0.5) * e.scale, e.scale * 0.8, e.z + (Math.random() - 0.5) * e.scale, 0, 1.2, 0, 0.6, 0.14, 0xff5ad8);
+        this.bar(e.x, e.scale * 1.25 + 0.2, e.z, e.scale * 0.9, Math.max(0, e.hp / e.maxHp), this.c.copy(BAR_BOSS));
         continue;
       }
       let s = e.scale;
@@ -754,6 +793,22 @@ export class View {
       }
     }
     for (const k of MESH_KINDS) this.foes[k].finish();
+    this.finish(this.nests, nNest);
+    // Точка: кільце пульсує, заливка росте від центру з утриманням
+    const Z = g.zone;
+    this.zoneRing.visible = this.zoneFill.visible = !!Z && !g.goalDone && !this.menu;
+    if (Z && this.zoneRing.visible) {
+      const r = Z.r * (1 + Math.sin(t * 4) * 0.03);
+      this.zoneRing.position.set(Z.x, 0.06, Z.z);
+      this.zoneRing.scale.set(r, 1, r);
+      this.zoneFill.position.set(Z.x, 0.05, Z.z);
+      const f = Math.max(0.02, Z.p) * Z.r;
+      this.zoneFill.scale.set(f, 1, f);
+      if (live && Math.random() < 0.4) {
+        const a = Math.random() * Math.PI * 2;
+        this.glow.emit(Z.x + Math.cos(a) * Z.r, 0.1, Z.z + Math.sin(a) * Z.r, 0, 1.6, 0, 0.8, 0.12, 0x7fe8ff);
+      }
+    }
     for (const am of this.bossMesh.values()) am.finish();
     this.finish(this.eliteRings, nElite);
     this.finish(this.bossRings, nBoss);
@@ -908,6 +963,27 @@ export class View {
         this.m.compose(this.p.set(w.x + Math.sin(w.a) * d, 0, w.z + Math.cos(w.a) * d), this.q, this.s.set(1.6, 1, 1.6));
         this.arrows.setMatrixAt(na, this.m);
         this.arrows.setColorAt(na++, this.c.set(0xff4a3a));
+      }
+    }
+    if (L && !this.menu && !g.goalDone && (g.phase === 'wave' || g.phase === 'boss')) {
+      let best: { x: number; z: number } | null = g.zone && g.phase === 'wave' ? g.zone : null;
+      let bd = best ? Math.hypot(best.x - L.x, best.z - L.z) : Infinity;
+      for (const e of g.enemies) {
+        if (!e.nest || !e.alive) continue;
+        const d = Math.hypot(e.x - L.x, e.z - L.z);
+        if (d < bd) {
+          bd = d;
+          best = e;
+        }
+      }
+      if (best && bd >= g.squadR + 5 && na < this.arrows.instanceMatrix.count) {
+        const a = Math.atan2(best.x - L.x, best.z - L.z);
+        const r = g.squadR + 2.4 + Math.sin(t * 6) * 0.25;
+        this.e.set(0, a, 0);
+        this.q.setFromEuler(this.e);
+        this.m.compose(this.p.set(L.x + Math.sin(a) * r, 0, L.z + Math.cos(a) * r), this.q, this.s.set(1.5, 1, 1.5));
+        this.arrows.setMatrixAt(na, this.m);
+        this.arrows.setColorAt(na++, this.c.set(0x7fe8ff));
       }
     }
     this.finish(this.arrows, na);

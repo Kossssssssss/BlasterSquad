@@ -70,6 +70,8 @@ export interface Enemy {
   age: number;
   /** Висота над землею (бос падає з неба, стрибає) */
   y: number;
+  /** Гніздо (бонусна ціль): стоїть, плодить монстрів; spitT — до наступного */
+  nest?: boolean;
   /** Лише для вигляду: час і назва поточного кліпу анімації */
   animT?: number;
   clip?: string;
@@ -391,6 +393,11 @@ export class Game {
   private bossMax = 0;
   private winT = 0;
   kills = 0;
+  /** Бонусна ціль етапу: none (1-й і фінальний), гнізда або точка; скільки гнізд лишилось; точка й заповнення 0..1 */
+  goal: 'none' | 'nests' | 'hold' = 'none';
+  goalLeft = 0;
+  goalDone = false;
+  zone: { x: number; z: number; r: number; p: number } | null = null;
   /** Монет зібрано за спробу */
   earned = 0;
   time = 0;
@@ -732,6 +739,7 @@ export class Game {
       }
     }
     if (this.phase === 'wave') {
+      this.updateHold(dt);
       const was = this.waveT;
       this.waveT -= dt;
       const E = CFG.elite.at;
@@ -862,6 +870,20 @@ export class Game {
         e.kx *= f;
         e.kz *= f;
         if (Math.abs(e.kx) + Math.abs(e.kz) < 0.02) e.kx = e.kz = 0;
+      }
+      if (e.nest) {
+        e.kx = e.kz = 0;
+        const N = CFG.goal.nest;
+        if (this.phase === 'wave' && !frozen && L && Math.hypot(L.x - e.x, L.z - e.z) < N.near + this.squadR) {
+          e.spitT -= dt;
+          if (e.spitT <= 0) {
+            e.spitT = N.every;
+            const a = Math.random() * Math.PI * 2;
+            const m = this.spawnEnemy(this.pickKind(), e.x + Math.cos(a) * 1.6, e.z + Math.sin(a) * 1.6);
+            if (m) this.vfxAdd({ k: 'spawn', x: m.x, z: m.z, r: m.scale, color: foeColor(m) });
+          }
+        }
+        continue;
       }
       // Поява боса з неба не чекає заморозки
       if (e.boss && e.act === 'intro') {
@@ -1751,6 +1773,19 @@ export class Game {
     const def = CFG.enemy[e.kind];
     const cv = this.coinVal;
     this.vfxAdd({ k: e.boss ? 'bossDie' : 'die', x: e.x, z: e.z, color: foeColor(e), r: e.scale, a: Math.atan2(e.kx, e.kz), kind: e.kind, cause: e.cause, elite: e.elite });
+    if (e.nest) {
+      this.shake = 0.5;
+      this.punch = 0.5;
+      this.addFx(e.x, e.z, e.scale * 1.4, 0xff8a2a, 0.5);
+      const N = CFG.goal.nest;
+      for (let k = 0; k < 8; k++) this.dropCoin(e.x, e.z, (N.coin * cv) / 8, 4);
+      this.goalLeft--;
+      if (this.goalLeft <= 0 && !this.goalDone) this.goalComplete(e.x, e.z);
+      else this.events.push({ type: 'msg', text: T.goal.nestDown, sub: `${CFG.goal.nest.n - this.goalLeft} / ${CFG.goal.nest.n}` });
+      this.sfx('bossDown');
+      this.gainXp(3);
+      return;
+    }
     if (e.boss) {
       this.shake = 0.7;
       this.slowmo = 1.1;
@@ -2365,8 +2400,76 @@ export class Game {
   private startWave(): void {
     this.phase = 'wave';
     this.waveT = this.waveLen;
-    this.events.push({ type: 'msg', text: `${T.stage} ${this.stage}`, sub: T.kind[this.waveKind], icon: `en_${this.waveKind}` });
+    this.setupGoal();
+    const sub = this.goal === 'nests' ? T.goal.nests : this.goal === 'hold' ? T.goal.hold : T.kind[this.waveKind];
+    this.events.push({ type: 'msg', text: `${T.stage} ${this.stage}`, sub, icon: `en_${this.waveKind}` });
     this.sfx('wave');
+  }
+
+  /** Ціль етапу: 2-а хвиля світу — гнізда, 3-я — точка, 4-а — по черзі за світом; 1-й етап і бос світу — без цілі */
+  private setupGoal(): void {
+    const w = this.wave;
+    this.goal = this.stage === 1 || w === 1 || w === CFG.wavesPerWorld ? 'none' : w === 2 ? 'nests' : w === 3 ? 'hold' : this.world % 2 ? 'hold' : 'nests';
+    const free = (x: number, z: number) => !this.obstacles || this.obstacles.free(x, z, 2.2);
+    const spot = (d: [number, number], a: number) => {
+      let x = 0;
+      let z = 0;
+      for (let k = 0; k < 16; k++) {
+        const aa = a + rnd(-0.5, 0.5);
+        const r = rnd(d[0], d[1]);
+        x = clamp(Math.cos(aa) * r, -CFG.bound + 4, CFG.bound - 4);
+        z = clamp(Math.sin(aa) * r, -CFG.bound + 4, CFG.bound - 4);
+        if (free(x, z)) break;
+      }
+      return { x, z };
+    };
+    if (this.goal === 'nests') {
+      const N = CFG.goal.nest;
+      const a0 = Math.random() * Math.PI * 2;
+      this.goalLeft = 0;
+      for (let i = 0; i < N.n; i++) {
+        const { x, z } = spot(N.dist as [number, number], a0 + (i / N.n) * Math.PI * 2);
+        const e = this.spawnEnemy('grunt', x, z);
+        if (!e) continue;
+        e.nest = true;
+        e.hp = e.maxHp = CFG.enemy.grunt.hp * N.hp * this.hpMul;
+        e.speed = 0;
+        e.dmg = 0;
+        e.scale = N.scale;
+        e.spitT = rnd(0, N.every);
+        e.age = 1;
+        this.goalLeft++;
+      }
+    } else if (this.goal === 'hold') {
+      const H = CFG.goal.hold;
+      const { x, z } = spot(H.dist as [number, number], Math.random() * Math.PI * 2);
+      this.zone = { x, z, r: H.r, p: 0 };
+    }
+  }
+
+  /** Точка: заповнюється, поки центр загону в колі, повільно спадає поза ним */
+  private updateHold(dt: number): void {
+    const Z = this.zone;
+    if (!Z || this.goalDone) return;
+    const inside = Math.hypot(this.ctr.x - Z.x, this.ctr.z - Z.z) < Z.r;
+    Z.p = clamp(Z.p + (inside ? dt / CFG.goal.hold.time : -dt / 30), 0, 1);
+    if (Z.p >= 1) {
+      const cv = this.coinVal;
+      for (let k = 0; k < 14; k++) this.dropCoin(Z.x, Z.z, (CFG.goal.hold.coin * cv) / 14, 5);
+      this.goalComplete(Z.x, Z.z);
+    }
+  }
+
+  /** Ціль виконано: скриня, свято, бос приходить одразу */
+  private goalComplete(x: number, z: number): void {
+    this.goalDone = true;
+    if (this.pickups.length < CFG.limits.pickups) this.pickups.push({ x, z, t: 0, kind: 'chest' });
+    this.addFx(x, z, 3, 0x7fe8ff, 0.6);
+    this.vfxAdd({ k: 'pickup', x, z, color: 0x7fe8ff });
+    this.events.push({ type: 'msg', text: T.goal.done, sub: T.goal.reward });
+    this.sfx('elite');
+    this.punch = 0.6;
+    if (this.phase === 'wave') this.waveT = Math.min(this.waveT, 3);
   }
 
   private startBoss(): void {

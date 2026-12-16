@@ -10,6 +10,7 @@ const pt: Dict = {
   menu: 'MENU',
   sound: 'Som',
   settings: { title: 'Configurações', music: 'Música', sfx: 'Efeitos', gfx: 'Gráficos', high: 'Alta', low: 'Baixa', color: 'Cor do esquadrão' },
+  goal: { nests: 'Destrua os ninhos!', hold: 'Segure o ponto!', nestDown: 'Ninho destruído', done: 'OBJETIVO CONCLUÍDO!', reward: 'Baú + moedas · o chefe vem aí' },
   wave: 'ONDA',
   boss: 'CHEFE',
   bossDown: 'Chefe derrotado!',

@@ -10,6 +10,7 @@ const zh: Dict = {
   menu: '菜单',
   sound: '声音',
   settings: { title: '设置', music: '音乐', sfx: '音效', gfx: '画质', high: '高', low: '低', color: '小队颜色' },
+  goal: { nests: '摧毁巢穴！', hold: '守住据点！', nestDown: '巢穴已摧毁', done: '目标完成！', reward: '宝箱 + 金币 · 首领来袭' },
   wave: '波次',
   boss: '首领',
   bossDown: '首领已击败！',

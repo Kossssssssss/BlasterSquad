@@ -10,6 +10,7 @@ const ja: Dict = {
   menu: 'メニュー',
   sound: 'サウンド',
   settings: { title: '設定', music: '音楽', sfx: '効果音', gfx: 'グラフィック', high: '高', low: '低', color: '部隊の色' },
+  goal: { nests: '巣を壊せ！', hold: '拠点を守れ！', nestDown: '巣を破壊', done: '目標達成！', reward: '宝箱＋コイン・ボス出現' },
   wave: 'ウェーブ',
   boss: 'ボス',
   bossDown: 'ボス撃破！',

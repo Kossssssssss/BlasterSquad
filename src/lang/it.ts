@@ -10,6 +10,7 @@ const it: Dict = {
   menu: 'MENU',
   sound: 'Audio',
   settings: { title: 'Impostazioni', music: 'Musica', sfx: 'Effetti', gfx: 'Grafica', high: 'Alta', low: 'Bassa', color: 'Colore della squadra' },
+  goal: { nests: 'Distruggi i nidi!', hold: 'Tieni la posizione!', nestDown: 'Nido distrutto', done: 'OBIETTIVO COMPLETATO!', reward: 'Forziere + monete · arriva il boss' },
   wave: 'ONDATA',
   boss: 'BOSS',
   bossDown: 'Boss sconfitto!',

@@ -10,6 +10,7 @@ const vi: Dict = {
   menu: 'MENU',
   sound: 'Âm thanh',
   settings: { title: 'Cài đặt', music: 'Nhạc', sfx: 'Hiệu ứng', gfx: 'Đồ họa', high: 'Cao', low: 'Thấp', color: 'Màu đội' },
+  goal: { nests: 'Phá hủy các tổ!', hold: 'Giữ vững điểm!', nestDown: 'Đã phá tổ', done: 'HOÀN THÀNH MỤC TIÊU!', reward: 'Rương + xu · trùm đang đến' },
   wave: 'ĐỢT',
   boss: 'TRÙM',
   bossDown: 'Đã hạ trùm!',

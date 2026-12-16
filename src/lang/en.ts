@@ -11,6 +11,7 @@ const en = {
   menu: 'MENU',
   sound: 'Sound',
   settings: { title: 'Settings', music: 'Music', sfx: 'Effects', gfx: 'Graphics', high: 'High', low: 'Low', color: 'Squad color' },
+  goal: { nests: 'Destroy the nests!', hold: 'Hold the point!', nestDown: 'Nest destroyed', done: 'OBJECTIVE COMPLETE!', reward: 'Chest + coins · the boss is coming' },
   wave: 'WAVE',
   boss: 'BOSS',
   bossDown: 'Boss defeated!',

@@ -10,6 +10,7 @@ const nl: Dict = {
   menu: 'MENU',
   sound: 'Geluid',
   settings: { title: 'Instellingen', music: 'Muziek', sfx: 'Effecten', gfx: 'Graphics', high: 'Hoog', low: 'Laag', color: 'Kleur van de ploeg' },
+  goal: { nests: 'Vernietig de nesten!', hold: 'Houd het punt!', nestDown: 'Nest vernietigd', done: 'DOEL BEHAALD!', reward: 'Kist + munten · de baas komt' },
   wave: 'GOLF',
   boss: 'BAAS',
   bossDown: 'Baas verslagen!',

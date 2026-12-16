@@ -10,6 +10,7 @@ const ko: Dict = {
   menu: '메뉴',
   sound: '사운드',
   settings: { title: '설정', music: '음악', sfx: '효과음', gfx: '그래픽', high: '높음', low: '낮음', color: '분대 색상' },
+  goal: { nests: '둥지를 파괴하라!', hold: '거점을 지켜라!', nestDown: '둥지 파괴', done: '목표 달성!', reward: '상자 + 코인 · 보스 등장' },
   wave: '웨이브',
   boss: '보스',
   bossDown: '보스 처치!',

@@ -10,6 +10,7 @@ const cs: Dict = {
   menu: 'MENU',
   sound: 'Zvuk',
   settings: { title: 'Nastavení', music: 'Hudba', sfx: 'Efekty', gfx: 'Grafika', high: 'Vysoká', low: 'Nízká', color: 'Barva jednotky' },
+  goal: { nests: 'Znič hnízda!', hold: 'Udrž bod!', nestDown: 'Hnízdo zničeno', done: 'CÍL SPLNĚN!', reward: 'Truhla + mince · přichází boss' },
   wave: 'VLNA',
   boss: 'BOSS',
   bossDown: 'Boss poražen!',
