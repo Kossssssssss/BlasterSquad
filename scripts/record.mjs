@@ -50,7 +50,7 @@ const port = +a.port;
 const prof = join(tmpdir(), 'bs-rec-' + Date.now());
 const chrome = spawn(a.chrome, [
   '--headless=new', '--lang=en-US', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
-  '--hide-scrollbars', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader',
+  '--hide-scrollbars', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', ...(process.env.REC_GPU ? ['--use-angle=d3d11', '--enable-gpu'] : []),
   `--window-size=${W},${H}`, 'about:blank',
 ], { stdio: 'ignore' });
 

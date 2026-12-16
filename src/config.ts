@@ -91,7 +91,7 @@ export const gunAt = (lvl: number): { id: GunId; idx: number; star: number } => 
 /** Колір куль за рівнем темпу (кожні 5 рівнів — новий) */
 export const FIRE_COLORS = [0xfff27a, 0xffb03a, 0xff5a4a, 0xff5ad8, 0xa07aff, 0x5ae8ff, 0xffffff];
 /** Колір форми загону за званням (кожні 5 рівнів «Загону») */
-export const RANK_COLORS = [0x2f7bff, 0x14c7b4, 0xff8a2a, 0x9b59ff, 0xe0384f, 0xffc21a, 0x3a4256, 0xff3fc8, 0xf4f4f4];
+export const RANK_COLORS = [0x2f7bff, 0x14c7b4, 0x9b59ff, 0xe0384f, 0x3a4256, 0xff3fc8, 0xff8a2a, 0xffc21a, 0xf4f4f4];
 /** Монети: бронза, срібло, золото, смарагд, рубін, діамант, веселка */
 export const COIN_COLORS = [0xd08848, 0xd8e2ee, 0xffc21a, 0x3ae08a, 0xff3b6a, 0x7fe8ff, 0xffffff];
 export const tierOf = (id: 'fire' | 'squad' | 'coin', lvl: number): number => Math.floor(lvl / UPG[id].tier);
