@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>icon render</title>
+<style>body { margin: 0; background: #556; } canvas { background: transparent; } #out img { width: 128px; margin: 4px; background: #8a9; }</style>
+</head>
+<body>
+<div id="out"></div>
+<script type="module">
+// Іконки ворогів, босів і гармат — рендер справжніх моделей гри (scripts/model-icons.mjs зберігає їх у src/assets/icons)
+import * as THREE from 'three';
+import { AnimMesh } from '/src/anim.ts';
+import { bakeChar, loadGun, FOE_MODEL, BOSS_MODEL } from '/src/chars.ts';
+import { GUN_IDS } from '/src/config.ts';
+
+const S = 256;
+const OUT = 128;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(S, S);
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(-3, 6, 5);
+scene.add(sun);
+const cam = new THREE.PerspectiveCamera(22, 1, 0.1, 100);
+
+/** Обвідка як у решти іконок: темний контур навколо силуету + легка тінь знизу */
+function sticker(src) {
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const x = c.getContext('2d');
+  const sil = document.createElement('canvas');
+  sil.width = sil.height = S;
+  const sx = sil.getContext('2d');
+  sx.drawImage(src, 0, 0);
+  sx.globalCompositeOperation = 'source-in';
+  sx.fillStyle = '#1b1530';
+  sx.fillRect(0, 0, S, S);
+  const r = 7;
+  for (let a = 0; a < 16; a++) x.drawImage(sil, Math.cos((a / 16) * Math.PI * 2) * r, Math.sin((a / 16) * Math.PI * 2) * r + 2);
+  x.drawImage(src, 0, 0);
+  const o = document.createElement('canvas');
+  o.width = o.height = OUT;
+  const ox = o.getContext('2d');
+  ox.imageSmoothingQuality = 'high';
+  ox.drawImage(c, 0, 0, OUT, OUT);
+  return o.toDataURL('image/webp', 0.9);
+}
+
+/** Поставити камеру так, щоб об'єкт заповнив кадр (з полями) */
+function frame(obj, dir, fill = 0.8) {
+  const box = new THREE.Box3().setFromObject(obj, true);
+  const ctr = box.getCenter(new THREE.Vector3());
+  const r = box.getBoundingSphere(new THREE.Sphere()).radius;
+  const d = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) / fill;
+  cam.position.copy(ctr).addScaledVector(dir.clone().normalize(), d);
+  cam.lookAt(ctr);
+  cam.updateMatrixWorld();
+}
+
+function shot(name, obj, dir, fill) {
+  scene.add(obj);
+  frame(obj, dir, fill);
+  renderer.render(scene, cam);
+  const url = sticker(renderer.domElement);
+  scene.remove(obj);
+  const im = document.createElement('img');
+  im.src = url;
+  im.title = name;
+  document.getElementById('out').appendChild(im);
+  return [name, url];
+}
+
+/** Звичайний меш у позі кадру анімації: беремо вершини з VAT-текстури, щоб Box3 і рендер були точні */
+function posed(baked, clip, t) {
+  const am = new AnimMesh(baked, 1);
+  const m = new THREE.Matrix4();
+  am.put(m, clip, t);
+  am.finish();
+  // Межі — з геометрії кадру
+  const c = baked.clips[clip];
+  const f = c.start + Math.min(c.count - 1, Math.floor(t * c.fps));
+  const data = baked.tex.image.data;
+  const g = new THREE.BufferGeometry();
+  const pos = new Float32Array(baked.verts * 3);
+  for (let i = 0; i < baked.verts; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = data[(f * baked.verts + i) * 4 + k];
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.computeBoundingBox();
+  am.mesh.geometry.boundingBox = g.boundingBox;
+  am.mesh.geometry.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+  // Box3.setFromObject дивиться на геометрію інстансу — підміняємо простим мешем-межею
+  const holder = new THREE.Group();
+  holder.add(am.mesh);
+  const proxy = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ visible: false }));
+  holder.add(proxy);
+  return holder;
+}
+
+const out = [];
+const front = new THREE.Vector3(0.55, 0.35, 1);
+for (const [k, d] of Object.entries(FOE_MODEL)) out.push(shot('en_' + k, posed(await bakeChar(d), 'walk', 0.15), front, 1.05));
+for (const [k, d] of Object.entries(BOSS_MODEL)) out.push(shot('boss_' + k, posed(await bakeChar(d), 'walk', 0.15), front, 1.05));
+for (const id of GUN_IDS) {
+  const g = await loadGun(id);
+  const mesh = new THREE.Mesh(g.geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: g.glow }));
+  // Ствол праворуч, трохи згори
+  const wrap = new THREE.Group();
+  mesh.rotation.y = Math.PI;
+  wrap.add(mesh);
+  out.push(shot('gun_' + id, wrap, new THREE.Vector3(0.15, 0.35, 1), 0.95));
+}
+window.__icons = out;
+</script>
+</body>
+</html>
