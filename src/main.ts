@@ -105,10 +105,13 @@ async function boot() {
       game = fresh();
       for (const u of game.units) u.pop = 0.35;
       if (evolved) {
-        // Пушка еволюціонувала — свято й показ нової зброї
+        // Пушка еволюціонувала: спершу камера показує нову гармату на стенді, потім — свято й вікно нової зброї
         audio.play('unlock');
         platform.happytime();
-        ui.newGun(game.gun, () => ui.show('home'));
+        const gun = game.gun;
+        window.setTimeout(() => {
+          if (state === 'home') ui.newGun(gun, () => ui.show('home'));
+        }, changed === 'gun' ? 1200 : 0);
       }
     },
     sfx: (n) => audio.play(n),
