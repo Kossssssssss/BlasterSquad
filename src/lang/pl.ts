@@ -9,6 +9,7 @@ const pl: Dict = {
   resume: 'WZNÓW',
   menu: 'MENU',
   sound: 'Dźwięk',
+  settings: { title: 'Ustawienia', music: 'Muzyka', sfx: 'Efekty', gfx: 'Grafika', high: 'Wysoka', low: 'Niska', color: 'Kolor oddziału' },
   wave: 'FALA',
   boss: 'BOSS',
   bossDown: 'Boss pokonany!',

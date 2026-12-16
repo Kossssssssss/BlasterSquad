@@ -9,6 +9,7 @@ const it: Dict = {
   resume: 'RIPRENDI',
   menu: 'MENU',
   sound: 'Audio',
+  settings: { title: 'Impostazioni', music: 'Musica', sfx: 'Effetti', gfx: 'Grafica', high: 'Alta', low: 'Bassa', color: 'Colore della squadra' },
   wave: 'ONDATA',
   boss: 'BOSS',
   bossDown: 'Boss sconfitto!',

@@ -9,6 +9,7 @@ const de: Dict = {
   resume: 'WEITER',
   menu: 'MENÜ',
   sound: 'Ton',
+  settings: { title: 'Einstellungen', music: 'Musik', sfx: 'Effekte', gfx: 'Grafik', high: 'Hoch', low: 'Niedrig', color: 'Truppenfarbe' },
   wave: 'WELLE',
   boss: 'BOSS',
   bossDown: 'Boss besiegt!',

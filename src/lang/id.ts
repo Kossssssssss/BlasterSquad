@@ -9,6 +9,7 @@ const id: Dict = {
   resume: 'LANJUT',
   menu: 'MENU',
   sound: 'Suara',
+  settings: { title: 'Pengaturan', music: 'Musik', sfx: 'Efek', gfx: 'Grafis', high: 'Tinggi', low: 'Rendah', color: 'Warna regu' },
   wave: 'GELOMBANG',
   boss: 'BOS',
   bossDown: 'Bos dikalahkan!',

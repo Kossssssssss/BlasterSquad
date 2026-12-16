@@ -9,6 +9,7 @@ const nl: Dict = {
   resume: 'VERDER',
   menu: 'MENU',
   sound: 'Geluid',
+  settings: { title: 'Instellingen', music: 'Muziek', sfx: 'Effecten', gfx: 'Graphics', high: 'Hoog', low: 'Laag', color: 'Kleur van de ploeg' },
   wave: 'GOLF',
   boss: 'BAAS',
   bossDown: 'Baas verslagen!',

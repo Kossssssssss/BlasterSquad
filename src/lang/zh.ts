@@ -9,6 +9,7 @@ const zh: Dict = {
   resume: '继续',
   menu: '菜单',
   sound: '声音',
+  settings: { title: '设置', music: '音乐', sfx: '音效', gfx: '画质', high: '高', low: '低', color: '小队颜色' },
   wave: '波次',
   boss: '首领',
   bossDown: '首领已击败！',

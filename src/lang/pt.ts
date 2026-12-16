@@ -9,6 +9,7 @@ const pt: Dict = {
   resume: 'CONTINUAR',
   menu: 'MENU',
   sound: 'Som',
+  settings: { title: 'Configurações', music: 'Música', sfx: 'Efeitos', gfx: 'Gráficos', high: 'Alta', low: 'Baixa', color: 'Cor do esquadrão' },
   wave: 'ONDA',
   boss: 'CHEFE',
   bossDown: 'Chefe derrotado!',

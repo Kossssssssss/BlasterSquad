@@ -9,6 +9,7 @@ const tr: Dict = {
   resume: 'DEVAM',
   menu: 'MENÜ',
   sound: 'Ses',
+  settings: { title: 'Ayarlar', music: 'Müzik', sfx: 'Efektler', gfx: 'Grafik', high: 'Yüksek', low: 'Düşük', color: 'Tim rengi' },
   wave: 'DALGA',
   boss: 'BOSS',
   bossDown: 'Boss yenildi!',

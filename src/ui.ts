@@ -54,6 +54,8 @@ export interface UiActions {
   resume(): void;
   home(): void;
   toggleSound(): void;
+  /** Змінено налаштування (гучність, графіка, колір загону) — застосувати й зберегти */
+  settings(): void;
   /** Куплено рівень — оновити загін на екрані; evolved — пушка еволюціонувала в нову */
   bought(id: UpgId, evolved: boolean): void;
   sfx(name: string): void;
@@ -111,6 +113,8 @@ export class Ui {
   private scr: Record<Exclude<Screen, null>, HTMLElement>;
   private a: UiActions;
   private reviveT = 0;
+  /** Вікно налаштувань — поверх головного екрана чи паузи */
+  private set: HTMLElement;
   /** Іконки пушок (рендер моделей) */
   private icons: Record<GunId, string>;
 
@@ -128,6 +132,9 @@ export class Ui {
       unlock: el('div', 'screen unlock'),
     };
     this.root.append(...Object.values(this.scr));
+    this.set = el('div', 'screen settings');
+    this.set.hidden = true;
+    this.root.appendChild(this.set);
     // Кнопки не мають запускати гру чи джойстик
     this.root.addEventListener('pointerdown', (e) => {
       if ((e.target as HTMLElement).closest('button')) e.stopPropagation();
@@ -143,6 +150,7 @@ export class Ui {
       <div class="h-top">
         <div class="h-left">
           <button class="btn small sound"></button>
+          <button class="btn small gear" aria-label="${T.settings.title}">⚙</button>
         </div>
         <div class="h-world">
           <img class="logo" src="${logoUrl}" alt="Blaster Squad" draggable="false">
@@ -160,7 +168,7 @@ export class Ui {
       <div class="panel">
         <h2>${T.paused}</h2>
         <button class="btn big resume">${ico('ico_play')} ${T.resume}</button>
-        <div class="row"><button class="btn small sound"></button><button class="btn small to-home">${T.menu}</button></div>
+        <div class="row"><button class="btn small sound"></button><button class="btn small gear" aria-label="${T.settings.title}">⚙</button><button class="btn small to-home">${T.menu}</button></div>
         ${platform.externalLinks ? `<a class="privacy" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a>` : ''}
       </div>`;
 
@@ -177,6 +185,7 @@ export class Ui {
       this.a.toggleSound();
       this.refresh();
     });
+    on('.gear', () => this.openSettings());
 
     const box = home.querySelector('.cards')!;
     for (const id of SHOP_IDS) {
@@ -205,6 +214,59 @@ export class Ui {
     // Ширина картки залежить від екрана — після зміни розміру назви підганяються знову
     new ResizeObserver(() => box.querySelectorAll<HTMLElement>('.c-name').forEach(fitName)).observe(box);
     this.refresh();
+  }
+
+  /** Налаштування: гучність музики й ефектів, якість графіки, колір загону (кольори відкриваються званнями) */
+  openSettings(): void {
+    const s = this.set;
+    const rank = meta().rank;
+    const S = T.settings;
+    const slider = (id: 'music' | 'sfx', label: string) =>
+      `<label class="st-row"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${save[id]}" data-k="${id}"><b>${save[id]}</b></label>`;
+    let sw = `<button class="sw auto${save.color < 0 ? ' on' : ''}" data-c="-1">${ico(`rank_${Math.min(rank, 8)}`)}</button>`;
+    RANK_COLORS.forEach((c, i) => {
+      const open = i <= rank;
+      sw += `<button class="sw${save.color === i ? ' on' : ''}${open ? '' : ' locked'}" data-c="${i}" style="--c:${hex(c)}"${open ? '' : ' disabled'}>${open ? '' : ico(`rank_${i}`)}</button>`;
+    });
+    s.innerHTML = `
+      <div class="panel st">
+        <h2>${S.title}</h2>
+        ${slider('music', S.music)}
+        ${slider('sfx', S.sfx)}
+        <div class="st-row"><span>${S.gfx}</span><div class="seg"><button class="btn small q${save.gfx === 'high' ? ' on' : ''}" data-q="high">${S.high}</button><button class="btn small q${save.gfx === 'low' ? ' on' : ''}" data-q="low">${S.low}</button></div></div>
+        <div class="st-col"><span>${S.color}</span><div class="sws">${sw}</div></div>
+        <button class="btn big st-ok">${ico('ico_check')} OK</button>
+      </div>`;
+    s.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) =>
+      r.addEventListener('input', () => {
+        const k = r.dataset.k as 'music' | 'sfx';
+        save[k] = +r.value;
+        r.nextElementSibling!.textContent = r.value;
+        this.a.settings();
+      }),
+    );
+    s.querySelectorAll<HTMLElement>('.q').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.a.sfx('click');
+        save.gfx = b.dataset.q as 'high' | 'low';
+        s.querySelectorAll('.q').forEach((x) => x.classList.toggle('on', x === b));
+        this.a.settings();
+      }),
+    );
+    s.querySelectorAll<HTMLElement>('.sw').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.a.sfx('click');
+        save.color = +b.dataset.c!;
+        s.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x === b));
+        this.a.settings();
+      }),
+    );
+    s.querySelector('.st-ok')!.addEventListener('click', () => {
+      this.a.sfx('click');
+      s.hidden = true;
+    });
+    s.addEventListener('pointerdown', (e) => e.stopPropagation());
+    s.hidden = false;
   }
 
   /** Напис злітає з картки після покупки */

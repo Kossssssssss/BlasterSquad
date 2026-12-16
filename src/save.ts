@@ -33,6 +33,11 @@ export const save = {
   /** Поточний етап (1..): світ = ⌈етап / 5⌉ */
   stage: 1,
   muted: false,
+  /** Налаштування: гучність музики й ефектів (0..100), якість графіки, колір загону (-1 — за званням) */
+  music: 100,
+  sfx: 100,
+  gfx: 'high' as 'high' | 'low',
+  color: -1,
   runs: 0,
   upg: zeroUpg(),
   /** Найкраще комбо за весь час */
@@ -64,6 +69,10 @@ export function loadSave(): boolean {
     save.stage = int(d.stage, 1, 99999, 1);
     save.runs = int(d.runs, 0, 1e9, 0);
     save.muted = !!d.muted;
+    save.music = int(d.music, 0, 100, 100);
+    save.sfx = int(d.sfx, 0, 100, 100);
+    save.gfx = d.gfx === 'low' ? 'low' : 'high';
+    save.color = int(d.color, -1, 99, -1);
     save.bestCombo = int(d.bestCombo, 0, 1e9, 0);
     save.time = int(d.time, 0, 1e10, 0);
     for (const id of SHOP_IDS) save.upg[id] = int(d.upg?.[id], 0, upgMax(id), 0);

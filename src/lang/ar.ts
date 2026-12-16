@@ -9,6 +9,7 @@ const ar: Dict = {
   resume: 'متابعة',
   menu: 'القائمة',
   sound: 'الصوت',
+  settings: { title: 'الإعدادات', music: 'الموسيقى', sfx: 'المؤثرات', gfx: 'الرسومات', high: 'عالية', low: 'منخفضة', color: 'لون الفرقة' },
   wave: 'الموجة',
   boss: 'الزعيم',
   bossDown: 'هُزم الزعيم!',

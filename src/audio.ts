@@ -103,10 +103,10 @@ class Audio {
       this.master = c.createGain();
       this.master.connect(c.destination);
       this.sfxBus = c.createGain();
-      this.sfxBus.gain.value = 0.7;
+      this.sfxBus.gain.value = 0.7 * this.vol.sfx;
       this.sfxBus.connect(this.master);
       this.musicBus = c.createGain();
-      this.musicBus.gain.value = MUSIC_VOL;
+      this.musicBus.gain.value = MUSIC_VOL * this.vol.music;
       this.musicBus.connect(this.master);
       const len = c.sampleRate;
       this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
@@ -117,6 +117,14 @@ class Audio {
       if (this.want) this.startTrack(this.want);
     }
     if (this.ctx.state === 'suspended' && !this.paused) void this.ctx.resume();
+  }
+
+  private vol = { music: 1, sfx: 1 };
+  /** Гучність музики й ефектів, 0..1 (повзунки в налаштуваннях) */
+  setVolume(music: number, sfx: number): void {
+    this.vol = { music, sfx };
+    if (this.musicBus) this.musicBus.gain.value = MUSIC_VOL * music;
+    if (this.sfxBus) this.sfxBus.gain.value = 0.7 * sfx;
   }
 
   setMuted(m: boolean): void {

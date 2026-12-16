@@ -59,6 +59,12 @@ async function boot() {
   // Моделі й анімації: запікаються до першого кадру; боси світу — паралельно
   await view.load();
   view.setBase(save.upg);
+  const applySettings = () => {
+    audio.setVolume(save.music / 100, save.sfx / 100);
+    view.setQuality(save.gfx);
+    view.teamColor = save.color;
+  };
+  applySettings();
   void view.prepareBosses(save.stage);
   let state: State = 'home';
   /** Загін для наступної спроби — на головному екрані він стоїть у грі */
@@ -82,6 +88,10 @@ async function boot() {
     toggleSound: () => {
       save.muted = !save.muted;
       audio.setMuted(save.muted);
+      persist();
+    },
+    settings: () => {
+      applySettings();
       persist();
     },
     bought: (id, evolved) => {
@@ -133,6 +143,8 @@ async function boot() {
     state = s;
     view.menu = s === 'home';
     hud.visible = s !== 'home';
+    // Банери («БОС ЛЮТУЄ!» тощо) не лізуть поверх паузи, вибору вміння й підсумку
+    hud.overlay = s !== 'play' && s !== 'dying';
     platform.gameplay(s === 'play' || s === 'levelup' || s === 'dying');
     syncMusic();
   }

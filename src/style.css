@@ -2212,3 +2212,95 @@ img.ico {
   0%, 100% { transform: translate(-50%, 0); }
   50% { transform: translate(-50%, -4px); }
 }
+
+/* ---------- Налаштування ---------- */
+
+.screen.settings {
+  pointer-events: auto;
+  background: rgba(15, 22, 45, 0.6);
+  z-index: 5;
+}
+.panel.st {
+  gap: 12px;
+  width: min(460px, 100%);
+}
+.st-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-size: 19px;
+  font-weight: 800;
+}
+.st-row > span {
+  flex: 0 0 34%;
+  text-align: left;
+}
+.st-row input[type='range'] {
+  flex: 1;
+  accent-color: #ffd23f;
+  height: 26px;
+}
+.st-row b {
+  width: 40px;
+  text-align: right;
+}
+.seg {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+.seg .btn.q {
+  flex: 1;
+  opacity: 0.6;
+}
+.seg .btn.q.on {
+  opacity: 1;
+  background: linear-gradient(#ffe27a, #ffb01a);
+}
+.st-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  font-size: 19px;
+  font-weight: 800;
+}
+.sws {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.sw {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid #1b2440;
+  border-radius: 12px;
+  background: var(--c, #3a4a80);
+  box-shadow: 0 3px 0 #1b2440;
+  cursor: pointer;
+}
+.sw .ico {
+  width: 30px;
+  height: 30px;
+}
+.sw.locked {
+  filter: grayscale(0.7) brightness(0.6);
+  cursor: default;
+}
+.sw.on {
+  outline: 3px solid #ffd23f;
+  outline-offset: 2px;
+}
+.btn.small.gear {
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Поверх паузи / вибору вміння — без банерів і похвал */
+.hud.under .msg,
+.hud.under .combo {
+  visibility: hidden;
+}

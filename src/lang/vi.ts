@@ -9,6 +9,7 @@ const vi: Dict = {
   resume: 'TIẾP TỤC',
   menu: 'MENU',
   sound: 'Âm thanh',
+  settings: { title: 'Cài đặt', music: 'Nhạc', sfx: 'Hiệu ứng', gfx: 'Đồ họa', high: 'Cao', low: 'Thấp', color: 'Màu đội' },
   wave: 'ĐỢT',
   boss: 'TRÙM',
   bossDown: 'Đã hạ trùm!',

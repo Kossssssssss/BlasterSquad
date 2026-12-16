@@ -9,6 +9,7 @@ const ro: Dict = {
   resume: 'CONTINUĂ',
   menu: 'MENIU',
   sound: 'Sunet',
+  settings: { title: 'Setări', music: 'Muzică', sfx: 'Efecte', gfx: 'Grafică', high: 'Înaltă', low: 'Scăzută', color: 'Culoarea echipei' },
   wave: 'VAL',
   boss: 'BOSS',
   bossDown: 'Boss învins!',

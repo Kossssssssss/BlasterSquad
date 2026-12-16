@@ -9,6 +9,7 @@ const th: Dict = {
   resume: 'เล่นต่อ',
   menu: 'เมนู',
   sound: 'เสียง',
+  settings: { title: 'การตั้งค่า', music: 'เพลง', sfx: 'เอฟเฟกต์', gfx: 'กราฟิก', high: 'สูง', low: 'ต่ำ', color: 'สีของหน่วย' },
   wave: 'ระลอก',
   boss: 'บอส',
   bossDown: 'โค่นบอสได้แล้ว!',

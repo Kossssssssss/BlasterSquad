@@ -9,6 +9,7 @@ const ko: Dict = {
   resume: '계속',
   menu: '메뉴',
   sound: '사운드',
+  settings: { title: '설정', music: '음악', sfx: '효과음', gfx: '그래픽', high: '높음', low: '낮음', color: '분대 색상' },
   wave: '웨이브',
   boss: '보스',
   bossDown: '보스 처치!',

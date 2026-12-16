@@ -9,6 +9,7 @@ const ja: Dict = {
   resume: '再開',
   menu: 'メニュー',
   sound: 'サウンド',
+  settings: { title: '設定', music: '音楽', sfx: '効果音', gfx: 'グラフィック', high: '高', low: '低', color: '部隊の色' },
   wave: 'ウェーブ',
   boss: 'ボス',
   bossDown: 'ボス撃破！',

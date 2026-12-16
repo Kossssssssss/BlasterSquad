@@ -151,6 +151,8 @@ export class View {
   private base: Base | null = null;
   private focusId: UpgId | null = null;
   private focusT = 0;
+  /** Колір форми з налаштувань (-1 — за званням) */
+  teamColor = -1;
   private shots: THREE.InstancedMesh;
   private streaks: THREE.InstancedMesh;
   private cores: THREE.InstancedMesh;
@@ -383,6 +385,12 @@ export class View {
     this.scene.add(this.base.root);
   }
 
+  /** Якість: низька — рендер у рідній роздільності CSS-пікселів (без retina), менше роботи для слабких телефонів */
+  setQuality(q: 'high' | 'low'): void {
+    this.renderer.setPixelRatio(q === 'low' ? Math.min(1, devicePixelRatio) : Math.min(devicePixelRatio, 2));
+    this.resize();
+  }
+
   setBase(lv: BaseLevels): void {
     this.base?.set(lv);
   }
@@ -566,7 +574,7 @@ export class View {
 
     // --- бійці: справжня анімація (біг зі стрільбою / стрільба на місці / спокій), зброя в руці, віддача
     for (const k of GUN_IDS) this.nGun[k] = 0;
-    const uniform = this.c3.set(RANK_COLORS[Math.min(g.rank, RANK_COLORS.length - 1)]);
+    const uniform = this.c3.set(RANK_COLORS[this.teamColor >= 0 ? Math.min(this.teamColor, RANK_COLORS.length - 1) : Math.min(g.rank, RANK_COLORS.length - 1)]);
     this.walk += ((g.moving ? 1 : 0) - this.walk) * Math.min(1, dt * 10);
     const w = this.walk;
     g.units.forEach((u) => {

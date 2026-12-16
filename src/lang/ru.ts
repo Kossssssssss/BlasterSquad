@@ -9,6 +9,7 @@ const ru: Dict = {
   resume: 'ДАЛЬШЕ',
   menu: 'МЕНЮ',
   sound: 'Звук',
+  settings: { title: 'Настройки', music: 'Музыка', sfx: 'Эффекты', gfx: 'Графика', high: 'Высокая', low: 'Низкая', color: 'Цвет отряда' },
   wave: 'ВОЛНА',
   boss: 'БОСС',
   bossDown: 'Босс повержен!',

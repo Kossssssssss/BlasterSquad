@@ -61,6 +61,10 @@ export class Hud {
     this.q('.fps').hidden = !debug;
   }
 
+  set overlay(on: boolean) {
+    this.root.classList.toggle('under', on);
+  }
+
   set visible(v: boolean) {
     this.root.classList.toggle('off', !v);
   }

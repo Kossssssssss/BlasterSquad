@@ -9,6 +9,7 @@ const uk: Dict = {
   resume: 'ДАЛІ',
   menu: 'МЕНЮ',
   sound: 'Звук',
+  settings: { title: 'Налаштування', music: 'Музика', sfx: 'Ефекти', gfx: 'Графіка', high: 'Висока', low: 'Низька', color: 'Колір загону' },
   wave: 'ХВИЛЯ',
   boss: 'БОС',
   bossDown: 'Боса переможено!',

@@ -10,6 +10,7 @@ const en = {
   resume: 'RESUME',
   menu: 'MENU',
   sound: 'Sound',
+  settings: { title: 'Settings', music: 'Music', sfx: 'Effects', gfx: 'Graphics', high: 'High', low: 'Low', color: 'Squad color' },
   wave: 'WAVE',
   boss: 'BOSS',
   bossDown: 'Boss defeated!',

@@ -9,6 +9,7 @@ const cs: Dict = {
   resume: 'POKRAČOVAT',
   menu: 'MENU',
   sound: 'Zvuk',
+  settings: { title: 'Nastavení', music: 'Hudba', sfx: 'Efekty', gfx: 'Grafika', high: 'Vysoká', low: 'Nízká', color: 'Barva jednotky' },
   wave: 'VLNA',
   boss: 'BOSS',
   bossDown: 'Boss poražen!',
