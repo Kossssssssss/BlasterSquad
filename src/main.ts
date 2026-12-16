@@ -56,6 +56,9 @@ async function boot() {
 
   const app = document.getElementById('app')!;
   const view = new View(app);
+  // Моделі й анімації: запікаються до першого кадру; боси світу — паралельно
+  await view.load();
+  void view.prepareBosses(save.stage);
   let state: State = 'home';
   /** Загін для наступної спроби — на головному екрані він стоїть у грі */
   const fresh = () => new Game({ stage: save.stage, units: num('units'), meta: meta(), tutor: save.runs === 0 && save.stage === 1 });
@@ -148,6 +151,7 @@ async function boot() {
     telemetry.track('run', { n: save.runs + 1, first: save.runs === 0, how, power: squadPower(), need: stagePower(save.stage), gun: game.gun });
     firstMin.once(save.runs === 0 ? 'fm_run' : 'fm_run2', { how });
     bossSeen = false;
+    void view.prepareBosses(save.stage);
     runN = save.runs + 1;
     lastBiome = game.biome;
     revived = false;
@@ -358,6 +362,7 @@ async function boot() {
   if (DEV) {
     Object.assign(window, {
       game: () => game,
+      view,
       step: (n: number, mx = 0, mz = 0) => {
         const t0 = performance.now();
         for (let i = 0; i < n; i++) tick(1 / 60, { x: mx, z: mz });

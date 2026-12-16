@@ -1,16 +1,20 @@
 import * as THREE from 'three';
-import { BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type EKind, type Gear, type GunId } from './config';
+import { BOSS_ORDER, BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type BossId, type EKind, type GunId } from './config';
+import { AnimMesh, Tint } from './anim';
+import { bakeChar, bakeSoldier, BOSS_MODEL, FOE_MODEL, loadGun, type CharDef } from './chars';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
-import { blade, chest, chevron, coin, crate, gear, heart, HIP_X, HIP_Y, merge, monster, rocket, soldier, soldierLeg, weapon, type CharGeo } from './models';
+import { blade, chest, chevron, coin, crate, heart, merge, rocket, weapon } from './models';
 import { alphaAttr, fadeable, Particles, softTexture, spritePool, upload } from './particles';
 import { Decals, World } from './world';
 
-/** Персонаж з інстансів: tinted фарбується кольором, fixed — ні. */
-interface CharMesh {
-  tinted: THREE.InstancedMesh;
-  fixed: THREE.InstancedMesh;
-  n: number;
+/** Загиблий боєць: грає анімацію смерті й осідає в землю */
+interface Corpse {
+  x: number;
+  z: number;
+  face: number;
+  t: number;
 }
+const CORPSE_T = 1.6;
 
 const WHITE = new THREE.Color(0xffffff);
 const RED = new THREE.Color(0xff3b3b);
@@ -24,19 +28,6 @@ const BAR_ELITE = new THREE.Color(0xffc21a);
 /** mini малюється тим самим мешем, що й splitter */
 const MESH_KINDS: EKind[] = ['grunt', 'runner', 'splitter', 'brute', 'spitter', 'bomber', 'charger', 'turtle'];
 const meshKind = (k: EKind): EKind => (k === 'mini' ? 'splitter' : k);
-/** Куди на тілі ставити аксесуар боса: висота маківки, зсув уперед, розмір */
-const GEAR_AT: Record<EKind, [number, number, number]> = {
-  grunt: [0.98, 0, 1],
-  runner: [0.84, 0.05, 0.85],
-  splitter: [0.92, -0.05, 0.95],
-  mini: [0.92, -0.05, 0.95],
-  brute: [1.0, 0, 1],
-  spitter: [0.92, 0, 0.9],
-  bomber: [0.94, 0, 0.85],
-  charger: [0.84, 0.45, 0.8],
-  turtle: [0.78, 0, 1.15],
-};
-const GEARS: Gear[] = ['crown', 'tiara', 'horns', 'spikes', 'ice', 'flame', 'hat'];
 /** Скільки босів одночасно може бути на екрані (з поділом) */
 const MAX_BOSSES = 6;
 const RAINBOW = [0xff5a7a, 0xffd23f, 0x7cff6b, 0x4fd8ff, 0xb08cff];
@@ -143,15 +134,18 @@ export class View {
   private decals = new Decals();
   private camH = 18;
   private t = 0;
-  private squads = {} as Record<GunId, CharMesh>;
-  /** Ноги бійців — окремо від тіла, щоб крокувати (по дві на бійця) */
-  private legs: THREE.InstancedMesh;
+  /** Боєць (анімований) і зброя в руці — по мешу на гармату */
+  private squad!: AnimMesh;
+  private guns = {} as Record<GunId, THREE.InstancedMesh>;
+  private nGun = {} as Record<GunId, number>;
+  private corpses: Corpse[] = [];
   /** 0..1: наскільки загін іде (плавно, щоб кроки не обривалися) */
   private walk = 0;
-  private bodyM = new THREE.Matrix4();
-  private legM = new THREE.Matrix4();
-  private axis = new THREE.Vector3();
-  private foes = {} as Record<EKind, CharMesh>;
+  private foes = {} as Record<EKind, AnimMesh>;
+  /** Боси — своя модель кожному; вантажаться на світ уперед */
+  private bossMesh = new Map<BossId, AnimMesh>();
+  private bossLoading = new Set<BossId>();
+  private tint = new Tint();
   private shots: THREE.InstancedMesh;
   private streaks: THREE.InstancedMesh;
   private cores: THREE.InstancedMesh;
@@ -175,7 +169,6 @@ export class View {
   private hazAlpha: THREE.InstancedBufferAttribute;
   private arrows: THREE.InstancedMesh;
   private bossRings: THREE.InstancedMesh;
-  private gears = {} as Record<Gear, { mesh: THREE.InstancedMesh; n: number }>;
   private m2 = new THREE.Matrix4();
   private biomeNow = 0;
   private bubble: THREE.Mesh;
@@ -203,6 +196,7 @@ export class View {
   private frustum = new THREE.Frustum();
   private c = new THREE.Color();
   private c2 = new THREE.Color();
+  private c3 = new THREE.Color();
   private nShadow = 0;
   private nums: FloatNums;
   private flies: CoinFly;
@@ -233,14 +227,9 @@ export class View {
       false,
     );
 
-    const N = CFG.limits.units;
-    for (const k of GUN_IDS) this.squads[k] = this.charMesh(soldier(k), N, false);
-    this.legs = this.instanced(soldierLeg(), new THREE.MeshLambertMaterial({ vertexColors: true }), N * 2, true);
-    for (const k of MESH_KINDS) this.foes[k] = this.charMesh(monster(k), CFG.limits.enemies, k === 'grunt');
-    this.foes.mini = this.foes.splitter;
 
     const NB = CFG.limits.bullets;
-    this.shots = this.instanced(new THREE.SphereGeometry(0.13, 8, 6).translate(0, 0.55, 0), new THREE.MeshBasicMaterial(), NB, true);
+    this.shots = this.instanced(new THREE.SphereGeometry(0.13, 8, 6).translate(0, 0.7, 0), new THREE.MeshBasicMaterial(), NB, true);
     // Трасер: голова кулі в (0,0,0), хвіст тягнеться назад
     this.streaks = this.instanced(tracerGeo(), tracerMat(), NB, true);
     this.cores = this.instanced(tracerGeo(), tracerMat(), NB, false);
@@ -307,10 +296,6 @@ export class View {
       MAX_BOSSES,
       true,
     );
-    for (const k of GEARS) {
-      const glow = k === 'flame' ? 0x993300 : k === 'ice' ? 0x225566 : k === 'crown' ? 0x332200 : 0;
-      this.gears[k] = { mesh: this.instanced(gear(k), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: glow, flatShading: k === 'ice' }), MAX_BOSSES, false), n: 0 };
-    }
     this.bubble = new THREE.Mesh(
       new THREE.SphereGeometry(1, 24, 14),
       new THREE.MeshBasicMaterial({ color: 0x5fb0ff, transparent: true, opacity: 0.2, depthWrite: false }),
@@ -372,26 +357,91 @@ export class View {
     addEventListener('resize', () => this.resize());
   }
 
-  private charMesh(geo: CharGeo, n: number, flat: boolean): CharMesh {
-    return {
-      tinted: this.instanced(geo.tinted, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: flat }), n, true),
-      fixed: this.instanced(geo.fixed, new THREE.MeshLambertMaterial({ vertexColors: true }), n, false),
-      n: 0,
-    };
+  /** Завантажити й запекти моделі: боєць, зброя, рядові вороги (боси — prepareBosses) */
+  async load(): Promise<void> {
+    const [sb, foes] = await Promise.all([bakeSoldier(), Promise.all(MESH_KINDS.map((k) => bakeChar(FOE_MODEL[k as keyof typeof FOE_MODEL])))]);
+    this.squad = new AnimMesh(sb, CFG.limits.units + 32);
+    this.scene.add(this.squad.mesh);
+    MESH_KINDS.forEach((k, i) => {
+      this.foes[k] = new AnimMesh(foes[i], CFG.limits.enemies);
+      this.scene.add(this.foes[k].mesh);
+    });
+    this.foes.mini = this.foes.splitter;
+    const guns = await Promise.all(GUN_IDS.map((id) => loadGun(id)));
+    GUN_IDS.forEach((id, i) => {
+      const g = guns[i];
+      this.guns[id] = this.instanced(g.geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: g.glow }), CFG.limits.units + 32, false);
+      this.nGun[id] = 0;
+    });
   }
 
-  /** Поставити i-й інстанс персонажа: позиція, поворот (face) і нахил, масштаб; плюс тінь (менша, коли високо) */
-  private place(cm: CharMesh, x: number, y: number, z: number, face: number, tilt: number, sx: number, sy: number, color: THREE.Color, lean = 0, shadow = 1): void {
+  /** Підвантажити босів світу етапу (і наступного), щоб на арені вони вже були готові */
+  prepareBosses(stage: number): Promise<void> {
+    const w = Math.floor((stage - 1) / CFG.wavesPerWorld);
+    const ids = new Set<BossId>();
+    for (let s = w * CFG.wavesPerWorld; s < (w + 1) * CFG.wavesPerWorld + 1; s++) ids.add(BOSS_ORDER[s % BOSS_ORDER.length]);
+    const jobs: Promise<void>[] = [];
+    for (const id of ids) {
+      if (this.bossMesh.has(id) || this.bossLoading.has(id)) continue;
+      this.bossLoading.add(id);
+      jobs.push(
+        bakeChar(BOSS_MODEL[id]).then((b) => {
+          const am = new AnimMesh(b, MAX_BOSSES);
+          this.scene.add(am.mesh);
+          this.bossMesh.set(id, am);
+          this.bossLoading.delete(id);
+        }),
+      );
+    }
+    return Promise.all(jobs).then(() => undefined);
+  }
+
+  /** Модель ворога: свій бос або тип; висота польоту */
+  private foeMesh(e: Enemy): { am: AnimMesh; d: CharDef } {
+    if (e.bossId) {
+      const am = this.bossMesh.get(e.bossId);
+      if (am) return { am, d: BOSS_MODEL[e.bossId] };
+    }
+    const k = meshKind(e.kind) as keyof typeof FOE_MODEL;
+    return { am: this.foes[k], d: FOE_MODEL[k] };
+  }
+
+  /** Поставити анімований інстанс: позиція, поворот (face) і нахил, масштаб, кліп і час; плюс тінь (менша, коли високо) */
+  private placeA(
+    am: AnimMesh,
+    x: number,
+    y: number,
+    z: number,
+    face: number,
+    tilt: number,
+    sx: number,
+    sy: number,
+    clip: string,
+    time: number,
+    lean = 0,
+    shadow = 1,
+    team?: THREE.Color,
+  ): number {
     this.e.set(lean, face, tilt, 'YXZ');
     this.q.setFromEuler(this.e);
     this.m.compose(this.p.set(x, y, z), this.q, this.s.set(sx, sy, sx));
-    cm.tinted.setMatrixAt(cm.n, this.m);
-    cm.fixed.setMatrixAt(cm.n, this.m);
-    cm.tinted.setColorAt(cm.n, color);
-    cm.n++;
+    const i = am.put(this.m, clip, time, this.tint.c, this.tint.a, team);
     const sh = Math.abs(sx) * shadow;
-    this.m.makeScale(sh, 1, sh).setPosition(x, 0, z);
-    this.shadows.setMatrixAt(this.nShadow++, this.m);
+    this.m2.makeScale(sh, 1, sh).setPosition(x, 0, z);
+    this.shadows.setMatrixAt(this.nShadow++, this.m2);
+    return i;
+  }
+
+  /** Зброя в руці бійця, якого щойно поставили (this.m — його матриця) */
+  private placeGun(gun: GunId): void {
+    const s = this.squad.socketAt();
+    if (!s) return;
+    const mesh = this.guns[gun];
+    const n = this.nGun[gun];
+    if (n >= mesh.instanceMatrix.count) return;
+    this.m2.multiplyMatrices(this.m, s);
+    mesh.setMatrixAt(n, this.m2);
+    this.nGun[gun] = n + 1;
   }
 
   /** Смужка здоров'я над (x, y, z) шириною w; frac — заповнення */
@@ -444,7 +494,7 @@ export class View {
 
     // --- камера: віддаляється, коли загін росте; «вдаряє» ближче від потужних подій
     if (L) {
-      this.camH += (16 + Math.sqrt(g.units.length) * 1.3 - this.camH) * Math.min(1, dt * 2);
+      this.camH += (10.5 + Math.sqrt(g.units.length) * 1.0 - this.camH) * Math.min(1, dt * 2);
       const h = this.camH * (1 - g.punch * 0.07);
       // На вузькому (портретному) екрані — вище, щоб бачити з боків
       const k = this.camera.aspect < 1 ? 1.5 : 1;
@@ -482,57 +532,42 @@ export class View {
       this.world.cull(this.frustum);
     }
 
-    // --- бійці: крокують (ноги — окремі інстанси), дивляться на ціль, віддача від пострілу
-    for (const k of GUN_IDS) this.squads[k].n = 0;
-    let nLeg = 0;
-    const uniform = RANK_COLORS[Math.min(g.rank, RANK_COLORS.length - 1)];
-    const sq = this.squads[g.gun];
+    // --- бійці: справжня анімація (біг зі стрільбою / стрільба на місці / спокій), зброя в руці, віддача
+    for (const k of GUN_IDS) this.nGun[k] = 0;
+    const uniform = this.c3.set(RANK_COLORS[Math.min(g.rank, RANK_COLORS.length - 1)]);
     this.walk += ((g.moving ? 1 : 0) - this.walk) * Math.min(1, dt * 10);
     const w = this.walk;
     g.units.forEach((u) => {
       let s = 1;
       if (u.pop > 0) s *= 1 + Math.sin((u.pop / 0.35) * Math.PI) * 0.45;
-      const ph = t * 11 + u.seed;
-      // Тіло найвище, коли ноги проходять одна повз одну, найнижче — на широкому кроці
-      const bob = Math.abs(Math.cos(ph)) * 0.05 * w * s;
-      const tilt = Math.sin(ph) * 0.05 * w + Math.sin(t * 2 + u.seed) * 0.02 * (1 - w);
-      const squash = 1 + Math.sin(t * 3 + u.seed) * 0.02 * (1 - w);
       // Віддача сильніша в потужних пушок
-      const kick = u.shotT < 0.1 ? (1 - u.shotT / 0.1) * (0.1 + g.gunIdx * 0.012) * s : 0;
-      this.c.set(uniform);
-      if (rage) this.c.lerp(RED, 0.25 + Math.sin(t * 12) * 0.1);
-      if (u.flash > 0) this.c.lerp(RED, 0.6);
+      const kick = u.shotT < 0.1 ? (1 - u.shotT / 0.1) * (0.06 + g.gunIdx * 0.008) * s : 0;
+      this.tint.reset();
+      if (rage) this.tint.lerp(RED, 0.2 + Math.sin(t * 12) * 0.08);
+      if (u.flash > 0) this.tint.lerp(RED, 0.6);
       const x = u.x - Math.sin(u.face) * kick;
       const z = u.z - Math.cos(u.face) * kick;
-      const lean = 0.08 * w - kick * 0.8;
-      this.place(sq, x, bob, z, u.face, tilt, s, s * squash, this.c, lean);
-      // Ноги махають уздовж напрямку руху відносно тулуба: вперед, боком чи задки, коли бієць цілиться вбік
-      this.e.set(lean, u.face, tilt, 'YXZ');
-      this.q.setFromEuler(this.e);
-      this.bodyM.compose(this.p.set(x, bob, z), this.q, this.s.set(s, s, s));
-      const d = g.moveAngle - u.face;
-      this.axis.set(Math.cos(d), 0, -Math.sin(d));
-      for (const side of [-1, 1]) {
-        this.legM.makeRotationAxis(this.axis, side * Math.sin(ph) * 0.65 * w).setPosition(side * HIP_X, HIP_Y, 0);
-        this.legM.premultiply(this.bodyM);
-        this.legs.setMatrixAt(nLeg, this.legM);
-        this.legs.setColorAt(nLeg++, this.c);
-      }
+      const clip = w > 0.5 ? 'run' : this.menu ? 'idle' : 'shoot';
+      const time = clip === 'run' ? t * 1.15 + u.seed : t + u.seed;
+      this.placeA(this.squad, x, 0, z, u.face, 0, s, s, clip, time, -kick * 0.8, 1, uniform);
+      this.placeGun(g.gun);
       if (u.hp < u.maxHp && !this.menu) {
         const f = Math.max(0, u.hp / u.maxHp);
-        this.bar(u.x, 1.8 * s, u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
+        this.bar(u.x, 1.75 * s, u.z, 1.1 * s, f, this.c.copy(f < 0.35 ? BAR_LOW : BAR_OK));
       }
     });
-    for (const k of GUN_IDS) {
-      this.finish(this.squads[k].tinted, this.squads[k].n);
-      this.finish(this.squads[k].fixed, this.squads[k].n);
+    // Загиблі: падають (анімація смерті) і осідають у землю
+    this.corpses = this.corpses.filter((c) => (c.t += dt) < CORPSE_T);
+    for (const c of this.corpses) {
+      this.tint.reset().lerp(0x302828, Math.min(0.5, c.t * 0.5));
+      const sink = Math.max(0, c.t - CORPSE_T + 0.5) * 1.2;
+      this.placeA(this.squad, c.x, -sink, c.z, c.face, 0, 1, 1, 'death', c.t, 0, 1 - c.t / CORPSE_T, uniform);
     }
-    this.finish(this.legs, nLeg);
+    this.squad.finish();
+    for (const k of GUN_IDS) this.finish(this.guns[k], this.nGun[k]);
 
     // --- вороги
-    for (const k of MESH_KINDS) this.foes[k].n = 0;
     let nBoss = 0;
-    for (const k of GEARS) this.gears[k].n = 0;
     let nElite = 0;
     for (const e of g.enemies) {
       if (!e.alive) {
@@ -544,26 +579,30 @@ export class View {
       if (e.age < 0.35 && !e.boss) s *= Math.max(0.05, easeBack(e.age / 0.35));
       let sx = 1;
       let sy = 1;
-      const wob = frozen ? 1 : 1 + Math.sin(t * 8 + e.seed) * (e.enraged ? 0.14 : 0.08);
+      const wob = 1;
       let face = L ? Math.atan2(L.x - e.x, L.z - e.z) : 0;
       let lean = 0;
-      let tilt = frozen ? 0 : Math.sin(t * 7 + e.seed) * 0.12;
+      let tilt = 0;
       let ox = 0;
-      this.c.set(foeColor(e));
+      // Кліп: іде (швидше — швидші), замах і удар, оглушений; заморожений стоїть
+      let clip = 'walk';
+      let rate = 0.7 + e.speed * 0.12;
+      this.tint.reset();
       if (e.boss) {
-        this.c.lerp(RED, (1 - e.hp / e.maxHp) * 0.5);
+        this.tint.lerp(RED, (1 - e.hp / e.maxHp) * 0.3);
         this.bossLook(e, t, live);
         switch (e.act) {
           case 'windup':
             face = Math.atan2(e.dx, e.dz);
             ox = Math.sin(t * 70) * 0.08;
-            this.c.lerp(RED, 0.4 + Math.sin(t * 30) * 0.3);
-            lean = 0.2;
+            this.tint.lerp(RED, 0.3 + Math.sin(t * 30) * 0.2);
+            clip = 'attack';
+            rate = 0.6;
             break;
           case 'dash':
             face = Math.atan2(e.dx, e.dz);
-            lean = 0.4;
-            tilt = 0;
+            lean = 0.25;
+            rate = 2;
             break;
           case 'crouch':
             sy = 0.65;
@@ -575,7 +614,7 @@ export class View {
             sx = 0.9;
             break;
           case 'throw':
-            lean = -0.35;
+            clip = 'attack';
             break;
           case 'spiral':
           case 'nova':
@@ -587,7 +626,7 @@ export class View {
             sy = 0.92;
             break;
           case 'fan':
-            lean = -0.2;
+            clip = 'attack';
             break;
           case 'sink':
           case 'under':
@@ -598,18 +637,19 @@ export class View {
             sy = 0.7;
             sx = 1.08;
             face = t * 22;
-            tilt = 0;
-            this.c.lerp(STEEL, 0.55);
+            this.tint.lerp(STEEL, 0.55);
             break;
           case 'stun':
-            tilt = Math.sin(t * 9) * 0.25;
-            this.c.lerp(WHITE, 0.15);
+            clip = 'hit';
+            rate = 0.5;
+            tilt = Math.sin(t * 9) * 0.2;
+            this.tint.lerp(WHITE, 0.15);
             break;
         }
       }
-      if (e.kind === 'mini') this.c.offsetHSL(0.05, 0, 0.1);
+      if (e.kind === 'mini') this.tint.lerp(0xffb0d0, 0.3);
       if (e.elite) {
-        this.c.lerp(GOLD, 0.35 + Math.sin(t * 6) * 0.1);
+        this.tint.lerp(GOLD, 0.3 + Math.sin(t * 6) * 0.1);
         if (nElite < 64) {
           const r = e.scale * 0.75 * (1 + Math.sin(t * 5 + e.seed) * 0.08);
           this.e.set(0, t * 2, 0);
@@ -621,16 +661,22 @@ export class View {
       }
       // Таран заводиться — тремтить і червоніє; у ривку — нахилений уперед
       if (e.dash > 0) {
-        this.c.lerp(RED, 0.5 + Math.sin(t * 40) * 0.3);
+        this.tint.lerp(RED, 0.4 + Math.sin(t * 40) * 0.25);
+        clip = 'attack';
+        rate = 0.5;
         ox = Math.sin(t * 60) * 0.06;
         if (live && Math.random() < 0.3) this.smoke.emit(e.x - e.dx * 0.5, 0.15, e.z - e.dz * 0.5, -e.dx, 0.6, -e.dz, 0.4, 0.2, 0xc8b8a0, { grow: 1.5 });
       }
       if (e.dash < 0) {
         face = Math.atan2(e.dx, e.dz);
-        lean = 0.35;
+        lean = 0.2;
+        rate = 2.2;
         if (live && Math.random() < 0.5) this.smoke.emit(e.x, 0.1, e.z, 0, 0.4, 0, 0.35, 0.22, 0xd8c8b0, { grow: 1.8 });
       }
-      if (frozen || e.slowT > 0) this.c.lerp(ICE, frozen ? 0.7 : 0.45);
+      if (frozen || e.slowT > 0) {
+        this.tint.lerp(ICE, frozen ? 0.65 : 0.4);
+        rate *= frozen ? 0 : 0.5;
+      }
       if (e.fuse > 0) {
         s *= 1 + Math.sin(t * 40) * 0.12;
         if (live) this.add.emit(e.x - 0.09 * e.scale, 1.2 * e.scale, e.z, (Math.random() - 0.5) * 2, 2, (Math.random() - 0.5) * 2, 0.2, 0.12, 0xffd23f);
@@ -641,15 +687,21 @@ export class View {
       }
       // Влучання: спалах і «сплющення»
       if (e.flash > 0) {
-        this.c.lerp(WHITE, e.boss ? 0.5 : 0.9);
+        this.tint.lerp(WHITE, e.boss ? 0.45 : 0.75);
         const k = e.flash / 0.08;
-        sx *= 1 + k * (e.boss ? 0.08 : 0.2);
-        sy *= 1 - k * (e.boss ? 0.06 : 0.16);
+        sx *= 1 + k * (e.boss ? 0.05 : 0.12);
+        sy *= 1 - k * (e.boss ? 0.04 : 0.1);
       }
       const shadow = e.y < 0 ? 0 : 1 / (1 + e.y * 0.08);
-      this.place(this.foes[meshKind(e.kind)], e.x + ox, e.y, e.z, face, tilt, s * wob * sx, (s / wob) * sy, this.c, lean, shadow);
+      const { am, d } = this.foeMesh(e);
+      // Анімаційний час: накопичується зі своєю швидкістю (щоб зміна швидкості не смикала кадр)
+      e.animT = (e.animT ?? e.seed) + dt * rate;
+      if (clip !== e.clip) {
+        e.clip = clip;
+        if (clip !== 'walk') e.animT = 0;
+      }
+      this.placeA(am, e.x + ox, e.y + (d.fly ?? 0) * s, e.z, face, tilt, s * wob * sx, (s / wob) * sy, clip, e.animT, lean, shadow);
       if (e.bossId && nBoss < MAX_BOSSES) {
-        this.bossGear(e, e.x + ox, face, tilt, s * wob * sx, (s / wob) * sy, lean, t);
         const r = e.scale * 0.75 * (1 + Math.sin(t * 6 + e.seed) * 0.05);
         this.m.makeScale(r, 1, r).setPosition(e.x, 0, e.z);
         this.bossRings.setMatrixAt(nBoss, this.m);
@@ -661,13 +713,10 @@ export class View {
         this.bar(e.x, e.y + e.scale * 1.45 + 0.15, e.z, w, Math.max(0, e.hp / e.maxHp), this.c.copy(e.boss ? BAR_BOSS : e.elite ? BAR_ELITE : BAR_FOE));
       }
     }
-    for (const k of MESH_KINDS) {
-      this.finish(this.foes[k].tinted, this.foes[k].n);
-      this.finish(this.foes[k].fixed, this.foes[k].n);
-    }
+    for (const k of MESH_KINDS) this.foes[k].finish();
+    for (const am of this.bossMesh.values()) am.finish();
     this.finish(this.eliteRings, nElite);
     this.finish(this.bossRings, nBoss);
-    for (const k of GEARS) this.finish(this.gears[k].mesh, this.gears[k].n);
     this.finish(this.shadows, this.nShadow);
     this.finish(this.barBg, this.nBar);
     this.finish(this.barFill, this.nBar);
@@ -870,11 +919,11 @@ export class View {
       } else if (b.kind === 'plasma') {
         // Пульсуючий згусток із сяйвом і шлейфом
         const sc = 2.4 * pw * (1 + Math.sin(this.t * 30 + b.x) * 0.12) * (b.crit ? 1.3 : 1);
-        this.m.makeScale(sc, sc, sc).setPosition(b.x, 0.55 - 0.55 * sc + 0.55, b.z);
+        this.m.makeScale(sc, sc, sc).setPosition(b.x, 0.7 - 0.55 * sc + 0.55, b.z);
         this.shots.setMatrixAt(nb, this.m);
         this.shots.setColorAt(nb++, this.c.set(0xf0c8ff));
-        halo(b.x, 0.55, b.z, look.halo * pw, 0xb050ff);
-        if (live && Math.random() < 0.5) this.glow.emit(b.x, 0.55, b.z, (Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5), 0.3, 0.16 * pw, Math.random() < 0.5 ? 0xd27aff : 0x8a4aff);
+        halo(b.x, 0.7, b.z, look.halo * pw, 0xb050ff);
+        if (live && Math.random() < 0.5) this.glow.emit(b.x, 0.7, b.z, (Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5), 0.3, 0.16 * pw, Math.random() < 0.5 ? 0xd27aff : 0x8a4aff);
       } else {
         // Трасер: тонкий розпечений слід — біла голова, теплий хвіст згасає; не тягнеться назад за дуло
         const snipe = b.kind === 'snipe';
@@ -884,12 +933,12 @@ export class View {
         const col = b.crit ? 0xff8a20 : snipe ? 0xd9a8ff : this.c2.set(g.shotColor).lerp(WARM, 0.55).getHex();
         this.e.set(0, yaw, 0);
         this.q.setFromEuler(this.e);
-        this.m.compose(this.p.set(b.x, 0.55, b.z), this.q, this.s.set(W, W, L));
+        this.m.compose(this.p.set(b.x, 0.7, b.z), this.q, this.s.set(W, W, L));
         this.streaks.setMatrixAt(ns, this.m);
         this.streaks.setColorAt(ns, this.c.set(col));
-        this.m.compose(this.p.set(b.x, 0.55, b.z), this.q, this.s.set(W * 0.5, W * 0.5, L * 0.35));
+        this.m.compose(this.p.set(b.x, 0.7, b.z), this.q, this.s.set(W * 0.5, W * 0.5, L * 0.35));
         this.cores.setMatrixAt(ns++, this.m);
-        halo(b.x, 0.55, b.z, (snipe ? SHOT.rail.halo : look.halo) * pw * (b.crit ? 1.4 : 1), col);
+        halo(b.x, 0.7, b.z, (snipe ? SHOT.rail.halo : look.halo) * pw * (b.crit ? 1.4 : 1), col);
       }
     }
     this.finish(this.shots, nb);
@@ -897,20 +946,6 @@ export class View {
     this.finish(this.streaks, ns);
     this.finish(this.cores, ns);
     this.finish(this.halos, nh);
-  }
-
-  /** Аксесуар боса — та сама поза, що й тіло, плюс зсув на маківку */
-  private bossGear(e: Enemy, x: number, face: number, tilt: number, sx: number, sy: number, lean: number, t: number): void {
-    const k = BOSSES[e.bossId!].gear;
-    const G = this.gears[k];
-    const [ay, az, gs] = GEAR_AT[e.kind];
-    this.e.set(lean, face, tilt, 'YXZ');
-    this.q.setFromEuler(this.e);
-    this.m.compose(this.p.set(x, e.y, e.z), this.q, this.s.set(sx, sy, sx));
-    const fl = k === 'flame' ? 1 + Math.sin(t * 18 + e.seed) * 0.15 : 1;
-    this.m2.makeScale(gs, gs * fl, gs).setPosition(0, ay, az);
-    this.m.multiply(this.m2);
-    G.mesh.setMatrixAt(G.n++, this.m);
   }
 
   /** Вигляд боса: лють парує, оглушений — зірочки над головою, у панцирі — іскри, у ривку — пил і «тіні» */
@@ -971,7 +1006,6 @@ export class View {
   private dying(e: Enemy, L: { x: number; z: number } | undefined, t: number, live: boolean): void {
     const st = deathStyle(e);
     const k = Math.min(1, 1 - Math.max(0, e.deathT) / e.dieMax);
-    const base = foeColor(e);
     let s = e.scale;
     let sx = 1;
     let sy = 1;
@@ -981,12 +1015,12 @@ export class View {
     let lean = 0;
     let tilt = 0;
     let face = L ? Math.atan2(L.x - e.x, L.z - e.z) : 0;
-    this.c.set(base);
-    if (e.elite) this.c.lerp(GOLD, 0.4);
+    this.tint.reset();
+    if (e.elite) this.tint.lerp(GOLD, 0.35);
     switch (st) {
       case 'shatter':
         s *= 1 + k * 0.35;
-        this.c.lerp(WHITE, 0.9);
+        this.tint.lerp(WHITE, 0.9);
         break;
       case 'fling': {
         // Відлітає геть від загону, крутиться
@@ -999,7 +1033,7 @@ export class View {
         tilt = k * 12;
         lean = k * 5;
         if (k > 0.75) s *= (1 - k) / 0.25;
-        this.c.lerp(WHITE, 0.3);
+        this.tint.lerp(WHITE, 0.3);
         break;
       }
       case 'splat':
@@ -1011,11 +1045,11 @@ export class View {
         // Падає навзнак
         lean = -(Math.min(1, k * 1.4) ** 2) * 1.5;
         if (k > 0.85) s *= (1 - k) / 0.15;
-        this.c.lerp(WHITE, k * 0.4);
+        this.tint.lerp(WHITE, k * 0.4);
         break;
       case 'inflate':
         s *= 1 + k * 0.7;
-        this.c.lerp(ACID, k * 0.6);
+        this.tint.lerp(ACID, k * 0.6);
         break;
       case 'flip':
         y = 4 * Math.min(1, k * 1.25) * (1 - Math.min(1, k * 1.25)) * 1.6;
@@ -1024,11 +1058,11 @@ export class View {
         break;
       case 'crack':
         x += Math.sin(t * 90) * 0.08 * e.scale;
-        this.c.lerp(WHITE, k * 0.7);
+        this.tint.lerp(WHITE, k * 0.7);
         break;
       case 'fire':
         // Обвуглюється й осідає купкою попелу
-        this.c.lerp(CHAR, Math.min(1, k * 2));
+        this.tint.lerp(CHAR, Math.min(1, k * 2));
         sy = 1 - k * 0.7;
         sx = 1 + k * 0.15;
         if (k > 0.8) s *= (1 - k) / 0.2;
@@ -1036,7 +1070,7 @@ export class View {
         break;
       case 'zap':
         // Мерехтить, як від струму
-        this.c.set(Math.sin(t * 70) > 0 ? 0x7ff0ff : 0xffffff);
+        this.tint.lerp(Math.sin(t * 70) > 0 ? 0x7ff0ff : 0xffffff, 0.85);
         x += Math.sin(t * 120) * 0.05;
         if (k > 0.75) s *= (1 - k) / 0.25;
         if (live && Math.random() < 0.6) this.add.emit(e.x + (Math.random() - 0.5) * e.scale, Math.random() * e.scale, e.z + (Math.random() - 0.5) * e.scale, 0, 0, 0, 0.08, 0.2, 0x7ff0ff);
@@ -1045,7 +1079,7 @@ export class View {
         // Трясеться, спалахує, рветься вибухами — і великий «бум» наприкінці
         x += Math.sin(t * 60) * 0.12;
         s *= 1 + k * 0.15;
-        this.c.lerp(WHITE, 0.3 + Math.sin(t * 25) * 0.3);
+        this.tint.lerp(WHITE, 0.3 + Math.sin(t * 25) * 0.3);
         if (live && Math.random() < 0.3) {
           const ex = e.x + (Math.random() - 0.5) * e.scale;
           const ez = e.z + (Math.random() - 0.5) * e.scale;
@@ -1062,7 +1096,9 @@ export class View {
       this.deathEnd(e, st, x, z);
     }
     if (s <= 0.001) return;
-    this.place(this.foes[meshKind(e.kind)], x, y, z, face, tilt, s * sx, s * sy, this.c, lean, 1 / (1 + y * 0.1));
+    const { am, d } = this.foeMesh(e);
+    const el = e.dieMax - Math.max(0, e.deathT);
+    this.placeA(am, x, y + (d.fly ?? 0) * s * (1 - k), z, face, tilt, s * sx, s * sy, 'death', el * (st === 'boss' ? 0.6 : 1.3), lean, 1 / (1 + y * 0.1));
   }
 
   /** Фінал смерті (для тих, чия анімація триває) */
@@ -1266,15 +1302,15 @@ export class View {
         const fx = Math.sin(a);
         const fz = Math.cos(a);
         // Спалах: коротке біле ядро, язик полум'я вперед і два бічні — як «зірка» з дула
-        A.emit(x, 0.55, z, 0, 0, 0, 0.045, look.flash * 0.7 * pw, 0xffffff);
-        A.emit(x + fx * 0.2, 0.55, z + fz * 0.2, fx * 6, 0, fz * 6, 0.05, look.flash * 0.55 * pw, 0xffb040);
+        A.emit(x, 0.7, z, 0, 0, 0, 0.045, look.flash * 0.7 * pw, 0xffffff);
+        A.emit(x + fx * 0.2, 0.7, z + fz * 0.2, fx * 6, 0, fz * 6, 0.05, look.flash * 0.55 * pw, 0xffb040);
         if (look.shell) {
-          for (const sd of [-1, 1]) A.emit(x, 0.55, z, (fz * sd * 0.8 + fx * 0.3) * 6, 0, (-fx * sd * 0.8 + fz * 0.3) * 6, 0.04, look.flash * 0.3 * pw, 0xffd27a);
+          for (const sd of [-1, 1]) A.emit(x, 0.7, z, (fz * sd * 0.8 + fx * 0.3) * 6, 0, (-fx * sd * 0.8 + fz * 0.3) * 6, 0.04, look.flash * 0.3 * pw, 0xffd27a);
         }
         if (g.gun === 'shotgun') {
           for (let k = 0; k < 4; k++) {
             const aa = a + (Math.random() - 0.5) * 0.7;
-            G.emit(x, 0.55, z, Math.sin(aa) * 7, 0.3, Math.cos(aa) * 7, 0.1, 0.18 * pw, k % 2 ? 0xffa020 : 0xfff27a, { drag: 8 });
+            G.emit(x, 0.7, z, Math.sin(aa) * 7, 0.3, Math.cos(aa) * 7, 0.1, 0.18 * pw, k % 2 ? 0xffa020 : 0xfff27a, { drag: 8 });
           }
         }
         // Дим зі ствола
@@ -1289,7 +1325,7 @@ export class View {
           // Зворотний вихлоп
           for (let k = 0; k < 3; k++) S.emit(x - fx * 1.2, 0.7, z - fz * 1.2, -fx * 3 + (Math.random() - 0.5), 0.6, -fz * 3 + (Math.random() - 0.5), 0.6, 0.2, 0xd8d8d8, { grow: 2.5, drag: 3 });
         }
-        if (g.gun === 'plasma' || g.gun === 'rail') R.emit(x, 0.55, z, 0, 0, 0, 0.18, 0.25 * pw, g.gun === 'plasma' ? 0xd27aff : 0xd9a8ff, { grow: 3 });
+        if (g.gun === 'plasma' || g.gun === 'rail') R.emit(x, 0.7, z, 0, 0, 0, 0.18, 0.25 * pw, g.gun === 'plasma' ? 0xd27aff : 0xd9a8ff, { grow: 3 });
         break;
       }
       case 'rail': {
@@ -1345,7 +1381,7 @@ export class View {
             drag: 2.5,
           });
         }
-        A.emit(x + Math.sin(a) * 0.7, 0.55, z + Math.cos(a) * 0.7, Math.sin(a) * 3, 0, Math.cos(a) * 3, 0.08, 0.3, 0xffd080);
+        A.emit(x + Math.sin(a) * 0.7, 0.7, z + Math.cos(a) * 0.7, Math.sin(a) * 3, 0, Math.cos(a) * 3, 0.08, 0.3, 0xffd080);
         if (Math.random() < 0.3 * many) S.emit(x + Math.sin(a) * r * 0.6, 0.8, z + Math.cos(a) * r * 0.6, Math.sin(a) * 2, 1, Math.cos(a) * 2, 0.6, 0.25, 0x5a5050, { grow: 2 });
         break;
       }
@@ -1358,6 +1394,7 @@ export class View {
         break;
       }
       case 'lost':
+        if (this.corpses.length < 40) this.corpses.push({ x, z, face: Math.random() * Math.PI * 2, t: 0 });
         D.burst(x, 0.6, z, 8, 4, 6, 0.8, 0.16 * (v.r ?? 1), [v.color ?? 0xffffff, 0xff4040], { grav: 20, spin: 10 });
         S.burst(x, 0.5, z, 4, 2, 1, 0.5, 0.25, 0xffffff, { grow: 1.5, drag: 3 });
         break;
