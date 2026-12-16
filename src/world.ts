@@ -667,6 +667,16 @@ interface Decor {
   sph: Float32Array;
 }
 
+/** Детермінований генератор розкладки мапи (mulberry32) */
+let mapSeed = 1;
+function mapRnd(): number {
+  mapSeed = (mapSeed + 0x6d2b79f5) | 0;
+  let t = mapSeed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 export class World {
   readonly root = new THREE.Group();
   private ground: THREE.Mesh;
@@ -703,6 +713,8 @@ export class World {
   current = -1;
 
   constructor(cam: THREE.Quaternion) {
+    // Мапа завжди та сама (дерева, камені, межа): розкладка з фіксованого зерна, а не Math.random
+    mapSeed = 20261216;
     const size = CFG.bound * 2 + 120;
     // Густіша сітка — стежки (кольори вершин) з чіткішими краями
     const seg = 300;
@@ -759,8 +771,8 @@ export class World {
             const low = side === 0 && o < 9.5;
             if (low && o > 1.3) continue;
             for (let j = 0; j <= per; j++) {
-              const along = -half + j * gap + (Math.random() - 0.5) * gap * 0.6;
-              const off = half + (Math.random() - 0.5) * Math.min(1.2, gap * 0.5);
+              const along = -half + j * gap + (mapRnd() - 0.5) * gap * 0.6;
+              const off = half + (mapRnd() - 0.5) * Math.min(1.2, gap * 0.5);
               const x = side < 2 ? along : side === 2 ? off : -off;
               const z = side < 2 ? (side === 0 ? off : -off) : along;
               edge.push(x, z, low ? -1 : row);
@@ -785,16 +797,16 @@ export class World {
         for (let i = 0; i < n; i++) {
           let x = 0;
           let z = 0;
-          let ry = Math.random() * Math.PI * 2;
+          let ry = mapRnd() * Math.PI * 2;
           if (i < d.count) {
             // Не впритул до центру, де стартує загін; стежки вільні (на них нічого не росте), edge — лише вздовж краю стежки
             for (let tries = 0; tries < 60; tries++) {
               if (d.cluster && i % d.cluster !== 0 && tries < 20) {
-                x = cx + (Math.random() * 2 - 1) * 1.8;
-                z = cz + (Math.random() * 2 - 1) * 1.8;
+                x = cx + (mapRnd() * 2 - 1) * 1.8;
+                z = cz + (mapRnd() * 2 - 1) * 1.8;
               } else {
-                x = (Math.random() * 2 - 1) * (B - 0.5);
-                z = (Math.random() * 2 - 1) * (B - 0.5);
+                x = (mapRnd() * 2 - 1) * (B - 0.5);
+                z = (mapRnd() * 2 - 1) * (B - 0.5);
               }
               if (x * x + z * z < (d.far ? 196 : 42)) continue;
               // Між камерою меню й табором — вільно від великого декору, щоб нічого не затуляло загін
@@ -822,7 +834,7 @@ export class World {
           // Дальні ряди межі — більші: стіна росте вглиб, а не обривається
           const er = i >= d.count ? edge[(i - d.count) * 3 + 2] : 0;
           const grow = i >= d.count ? (er < 0 ? 0.6 : 1.15 + er * 0.1) : 1;
-          const s = (d.scale[0] + Math.random() * (d.scale[1] - d.scale[0])) * grow;
+          const s = (d.scale[0] + mapRnd() * (d.scale[1] - d.scale[0])) * grow;
           q.setFromAxisAngle(up, ry);
           m.compose(v.set(x, 0, z), q, sc.set(s, s, s));
           mesh.setMatrixAt(i, m);
