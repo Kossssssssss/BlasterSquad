@@ -58,6 +58,7 @@ async function boot() {
   const view = new View(app);
   // Моделі й анімації: запікаються до першого кадру; боси світу — паралельно
   await view.load();
+  view.setBase(save.upg);
   void view.prepareBosses(save.stage);
   let state: State = 'home';
   /** Загін для наступної спроби — на головному екрані він стоїть у грі */
@@ -88,7 +89,9 @@ async function boot() {
       const first = Object.values(save.upg).reduce((a, b) => a + b, 0) === 1;
       telemetry.track('buy', { item: id, lvl, cost: upgCost(id, lvl - 1), evolved, first, coins: save.coins });
       firstMin.once('fm_buy', { item: id });
-      // Новий загін з новими рівнями — бійці «вискакують»
+      // База росте, камера наїжджає на прокачану будівлю; новий загін з новими рівнями — бійці «вискакують»
+      view.setBase(save.upg);
+      view.focus(id);
       game = fresh();
       for (const u of game.units) u.pop = 0.35;
       if (evolved) {

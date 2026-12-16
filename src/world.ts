@@ -324,7 +324,7 @@ function shadowMesh(list: number[]): Decor {
 /** Тіні табору: намети, ящики, бочки, прапор */
 function campShadows(): THREE.Mesh {
   const parts: THREE.BufferGeometry[] = [];
-  for (const [x, z, r] of [[-4.6, -3.2, 2.0], [4.4, -3.6, 1.8], [6.5, -0.45, 1.2], [-6.25, -0.2, 1.0], [-2.6, -6, 0.5], [0, -5, 1.0]]) {
+  for (const [x, z, r] of [[-4.6, -3.2, 2.0], [4.4, -3.6, 1.8], [-6.25, -0.2, 1.0], [-2.6, -6, 0.5], [0, -5, 1.0], [-3.4, -1.6, 1.3], [3.4, -1.6, 1.5], [5.9, -0.3, 0.9]]) {
     parts.push(new THREE.PlaneGeometry(2 * r * 1.15, 2 * r).rotateX(-Math.PI / 2).translate(x - r * 0.2, 0.025, z - r * 0.12));
   }
   const mesh = new THREE.Mesh(merge(parts), new THREE.MeshBasicMaterial({ color: 0x1a2a10, map: softTexture(), transparent: true, opacity: 0.38, depthWrite: false }));
@@ -341,8 +341,11 @@ function campSolids(o: Obstacles): void {
   };
   chain(-4.6, -3.2, 0.5, 0.7, 0.7);
   chain(4.4, -3.6, -0.6, 0.65, 0.6);
-  o.add(6.5, -0.45, 0.6, -1);
   o.add(0, -5, 0.45, -1);
+  // База (base.ts): зброярня, ящики набоїв, скарбниця
+  chain(-3.4, -1.6, 0, 0.5, 0.6);
+  chain(3.4, -1.6, 0, 0.55, 0.9);
+  o.add(5.9, -0.3, 0.6, -1);
 }
 
 /** Базовий табір загону на старті (0, 0): головний кадр меню й початок кожного етапу */
@@ -360,8 +363,7 @@ function camp(): THREE.BufferGeometry {
       parts.push(at(merge([p(new THREE.CapsuleGeometry(0.17, 0.42, 2, 8).rotateZ(Math.PI / 2).scale(1, 0.75, 1), (i + row) % 2 ? 0xc8b48a : 0xbaa67a, 0, 0.14 + row * 0.24, 0)]), -a, Math.sin(a) * r, Math.cos(a) * r));
     }
   }
-  // Ящики й бочки
-  parts.push(at(box3(), 0.3, 6.4, -0.9), at(box3(), -0.2, 6.6, 0.0), at(box3().translate(0, 0.8, 0), 0.6, 6.5, -0.45));
+  // Бочки (ящики набоїв і скриня — у base.ts)
   for (const [x, z] of [[-6.4, -0.6], [-6.1, 0.2]]) {
     parts.push(at(merge([p(cyl(0.32, 0.32, 0.85, 12), 0x8a4a2a, 0, 0.43, 0), p(cyl(0.335, 0.335, 0.06, 12), 0x3a3a3a, 0, 0.2, 0), p(cyl(0.335, 0.335, 0.06, 12), 0x3a3a3a, 0, 0.66, 0)]), 0, x, z));
   }
@@ -374,8 +376,7 @@ function camp(): THREE.BufferGeometry {
   // Колоди-лавки біля вогню
   parts.push(at(merge([p(cyl(0.18, 0.18, 1.5, 8).rotateZ(Math.PI / 2), 0x8a5a32, 0, 0.18, 0)]), 0.2, 0, -6.4));
   parts.push(at(merge([p(cyl(0.18, 0.18, 1.3, 8).rotateZ(Math.PI / 2), 0x8a5a32, 0, 0.18, 0)]), 1.3, -1.5, -4.6));
-  // Прапор
-  parts.push(p(cyl(0.05, 0.06, 3.4, 6), 0xb8b8b8, -2.6, 1.7, -6), p(box(1.0, 0.6, 0.03), 0xe0384f, -2.08, 3.05, -6), p(box(1.0, 0.16, 0.035), 0xffd23f, -2.08, 3.05, -6), p(sphere(0.08, 6, 4), 0xffd23f, -2.6, 3.45, -6));
+  // Прапор кольору звання — у base.ts (казарма)
   return merge(parts);
 }
 

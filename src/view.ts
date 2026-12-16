@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { BOSS_ORDER, BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type BossId, type EKind, type GunId } from './config';
+import { BOSS_ORDER, BOSSES, CFG, fmt, GUN_IDS, RANK_COLORS, type BossId, type EKind, type GunId, type UpgId } from './config';
 import { AnimMesh, Tint } from './anim';
+import { Base, BASE_AT, type BaseLevels } from './base';
 import { bakeChar, bakeSoldier, BOSS_MODEL, FOE_MODEL, loadGun, type CharDef } from './chars';
 import { deathStyle, foeColor, type Enemy, type Game, type Hazard, type Num, type Vfx, type Warning } from './game';
 import { blade, chest, chevron, coin, crate, heart, merge, rocket, weapon } from './models';
@@ -146,6 +147,10 @@ export class View {
   private bossMesh = new Map<BossId, AnimMesh>();
   private bossLoading = new Set<BossId>();
   private tint = new Tint();
+  /** База в меню (апгрейди — видимі будівлі) і наїзд камери на щойно прокачану */
+  private base: Base | null = null;
+  private focusId: UpgId | null = null;
+  private focusT = 0;
   private shots: THREE.InstancedMesh;
   private streaks: THREE.InstancedMesh;
   private cores: THREE.InstancedMesh;
@@ -197,6 +202,7 @@ export class View {
   private c = new THREE.Color();
   private c2 = new THREE.Color();
   private c3 = new THREE.Color();
+  private look = new THREE.Vector3();
   private nShadow = 0;
   private nums: FloatNums;
   private flies: CoinFly;
@@ -373,6 +379,18 @@ export class View {
       this.guns[id] = this.instanced(g.geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: g.glow }), CFG.limits.units + 32, false);
       this.nGun[id] = 0;
     });
+    this.base = new Base((id) => this.guns[id].geometry);
+    this.scene.add(this.base.root);
+  }
+
+  setBase(lv: BaseLevels): void {
+    this.base?.set(lv);
+  }
+
+  /** Наїзд камери на будівлю бази (після покупки), ~1.6 с */
+  focus(id: UpgId): void {
+    this.focusId = id;
+    this.focusT = 1.6;
   }
 
   /** Підвантажити босів світу етапу (і наступного), щоб на арені вони вже були готові */
@@ -512,7 +530,19 @@ export class View {
       const py = h * 0.85 * k;
       const pz = L.z + h * 0.95 * k;
       this.camera.position.set(mx + (px - mx) * e, my + (py - my) * e, mz + (pz - mz) * e);
-      this.camera.lookAt(L.x, 1.3 - 1.3 * e, L.z - 0.6 + 0.1 * e);
+      this.look.set(L.x, 1.3 - 1.3 * e, L.z - 0.6 + 0.1 * e);
+      // Наїзд на будівлю бази: плавно туди й назад
+      this.focusT = this.menu ? Math.max(0, this.focusT - dt) : 0;
+      if (this.focusId && this.focusT > 0) {
+        const f = Math.min(1, this.focusT / 0.35, (1.6 - this.focusT) / 0.35);
+        const k2 = f * f * (3 - 2 * f);
+        const [bx, bz] = BASE_AT[this.focusId];
+        const far = this.focusId === 'squad' ? 1.6 : 1;
+        // Будівля — у верхній половині кадру, над картками магазину
+        this.camera.position.lerp(this.p.set(bx * 0.85, 3.4 * far, bz + 5.6 * far), k2);
+        this.look.lerp(this.p.set(bx, this.focusId === 'squad' ? 0.6 : 0.1, bz + 0.4), k2);
+      }
+      this.camera.lookAt(this.look);
       if (g.shake > 0) {
         // Тремтіння — суміш синусів, а не білий шум: виглядає як удар, а не як глюк
         const s = Math.min(0.7, g.shake) * 0.9;
@@ -531,6 +561,8 @@ export class View {
       this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
       this.world.cull(this.frustum);
     }
+
+    this.base?.update(dt, t);
 
     // --- бійці: справжня анімація (біг зі стрільбою / стрільба на місці / спокій), зброя в руці, віддача
     for (const k of GUN_IDS) this.nGun[k] = 0;
