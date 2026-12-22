@@ -68,6 +68,7 @@ const en = {
   perKill: 'per kill',
   record: 'NEW RECORD!',
   tipUpgrade: 'Enemies too tough? Upgrade weapon, fire rate and squad — upgrades are permanent!',
+  daily: { title: 'Daily reward', day: 'Day {n}', claim: 'Claim', tomorrow: 'Come back tomorrow · Day {n}' },
   combo: ['GREAT!', 'AWESOME!', 'UNSTOPPABLE!', 'GODLIKE!', 'LEGENDARY!'],
   kind: {
     grunt: 'Grunts',

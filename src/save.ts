@@ -44,6 +44,9 @@ export const save = {
   bestCombo: 0,
   /** Загальний час у бою, с (для аналітики) */
   time: 0,
+  /** Щоденна нагорода: день (за місцевим часом, від 1970), коли забрали востаннє, і котрий це день поспіль (1..7) */
+  daily: 0,
+  streak: 0,
 };
 
 const int = (v: unknown, min: number, max: number, def: number) =>
@@ -75,6 +78,8 @@ export function loadSave(): boolean {
     save.color = int(d.color, -1, 99, -1);
     save.bestCombo = int(d.bestCombo, 0, 1e9, 0);
     save.time = int(d.time, 0, 1e10, 0);
+    save.daily = int(d.daily, 0, 1e7, 0);
+    save.streak = int(d.streak, 0, CFG.daily.mul.length, 0);
     for (const id of SHOP_IDS) save.upg[id] = int(d.upg?.[id], 0, upgMax(id), 0);
     return true;
   } catch {
@@ -105,6 +110,47 @@ export function buy(id: UpgId): boolean {
   save.upg[id]++;
   persist();
   return true;
+}
+
+/** Номер сьогоднішнього дня за місцевим часом */
+function today(): number {
+  const d = new Date();
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000);
+}
+
+/** Котрий день поспіль можна забрати зараз (1..7); 0 — сьогодні вже забрали. Після 7-го — новий тиждень; пропустив день — знову з першого. */
+export function dailyDue(): number {
+  const t = today();
+  if (save.daily === t) return 0;
+  return save.daily === t - 1 ? (save.streak % CFG.daily.mul.length) + 1 : 1;
+}
+
+/** 7-й день поспіль дає ще й нову пушку (безкоштовна еволюція), якщо вона ще є */
+export const dailyGun = (day: number): GunId | null => {
+  if (day !== CFG.daily.mul.length) return null;
+  const g = gunAt(save.upg.gun);
+  return GUN_IDS[g.idx + 1] ?? null;
+};
+
+/** Нагорода за день поспіль: у «найдешевших покупках» — щоб і на 30-му етапі була відчутна */
+export function dailyCoins(day: number): number {
+  const open = SHOP_IDS.filter((id) => save.upg[id] < upgMax(id));
+  const base = open.length ? Math.min(...open.map((id) => upgCost(id))) : 100 * Math.pow(CFG.stage.coin, save.stage - 1);
+  return Math.round(base * CFG.daily.mul[Math.min(day, CFG.daily.mul.length) - 1]);
+}
+
+/** Забрати сьогоднішню нагороду: монети (0 — вже забрано) і нова пушка на 7-й день */
+export function claimDaily(): { coins: number; gun: GunId | null } {
+  const day = dailyDue();
+  if (!day) return { coins: 0, gun: null };
+  const coins = dailyCoins(day);
+  const gun = dailyGun(day);
+  save.coins += coins;
+  if (gun) save.upg.gun = GUN_IDS.indexOf(gun) * UPG.gun.stars;
+  save.daily = today();
+  save.streak = day;
+  persist();
+  return { coins, gun };
 }
 
 /** Почати гру з нуля (звук лишається як був) */

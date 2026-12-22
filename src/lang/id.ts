@@ -66,6 +66,7 @@ const id: Dict = {
   perKill: 'per musuh',
   record: 'REKOR BARU!',
   tipUpgrade: 'Musuh terlalu kuat? Tingkatkan senjata, laju tembak, dan pasukan — peningkatan bersifat permanen!',
+  daily: { title: 'Hadiah harian', day: 'Hari {n}', claim: 'Ambil', tomorrow: 'Kembali besok · Hari {n}' },
   combo: ['HEBAT!', 'LUAR BIASA!', 'TAK TERHENTIKAN!', 'DEWA!', 'LEGENDARIS!'],
   kind: {
     grunt: 'Bertanduk',

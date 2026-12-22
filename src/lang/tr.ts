@@ -66,6 +66,7 @@ const tr: Dict = {
   perKill: 'öldürme başına',
   record: 'YENİ REKOR!',
   tipUpgrade: 'Düşmanlar çok mu güçlü? Silahı, atış hızını ve timi geliştir — geliştirmeler kalıcı!',
+  daily: { title: 'Günlük ödül', day: 'Gün {n}', claim: 'Al', tomorrow: 'Yarın tekrar gel · Gün {n}' },
   combo: ['HARİKA!', 'MUHTEŞEM!', 'DURDURULAMAZ!', 'TANRISAL!', 'EFSANE!'],
   kind: {
     grunt: 'Boynuzlular',

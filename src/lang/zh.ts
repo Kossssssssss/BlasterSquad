@@ -66,6 +66,7 @@ const zh: Dict = {
   perKill: '每次击杀',
   record: '新纪录！',
   tipUpgrade: '敌人太强？升级武器、射速和小队——升级永久有效！',
+  daily: { title: '每日奖励', day: '第{n}天', claim: '领取', tomorrow: '明天再来 · 第{n}天' },
   combo: ['很好！', '太棒了！', '势不可挡！', '神一般！', '传奇！'],
   kind: {
     grunt: '角兵',

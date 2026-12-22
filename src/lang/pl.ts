@@ -66,6 +66,7 @@ const pl: Dict = {
   perKill: 'za zabójstwo',
   record: 'NOWY REKORD!',
   tipUpgrade: 'Wrogowie za silni? Ulepsz broń, szybkostrzelność i oddział — ulepszenia są na zawsze!',
+  daily: { title: 'Dzienna nagroda', day: 'Dzień {n}', claim: 'Odbierz', tomorrow: 'Wróć jutro · Dzień {n}' },
   combo: ['ŚWIETNIE!', 'NIESAMOWICIE!', 'NIE DO ZATRZYMANIA!', 'BOSKO!', 'LEGENDA!'],
   kind: {
     grunt: 'Rogacze',

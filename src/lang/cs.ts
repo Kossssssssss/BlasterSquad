@@ -66,6 +66,7 @@ const cs: Dict = {
   perKill: 'za zabití',
   record: 'NOVÝ REKORD!',
   tipUpgrade: 'Nepřátelé moc silní? Vylepši zbraň, kadenci a četu — vylepšení jsou natrvalo!',
+  daily: { title: 'Denní odměna', day: 'Den {n}', claim: 'Vyzvednout', tomorrow: 'Vrať se zítra · Den {n}' },
   combo: ['SKVĚLÉ!', 'ÚŽASNÉ!', 'NEZASTAVITELNÉ!', 'BOŽSKÉ!', 'LEGENDÁRNÍ!'],
   kind: {
     grunt: 'Rohouni',

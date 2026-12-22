@@ -66,6 +66,7 @@ const ja: Dict = {
   perKill: '1体あたり',
   record: '新記録！',
   tipUpgrade: '敵が強すぎる？武器・連射・部隊を強化しよう — 強化はずっと残る！',
+  daily: { title: 'デイリーボーナス', day: '{n}日目', claim: '受け取る', tomorrow: '明日もまた来てね · {n}日目' },
   combo: ['グレート！', 'すごい！', '止まらない！', '神業！', '伝説！'],
   kind: {
     grunt: 'ツノ兵',

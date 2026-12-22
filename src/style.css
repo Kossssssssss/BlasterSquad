@@ -2392,3 +2392,79 @@ img.ico {
 .sw.auto .ico {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
 }
+
+/* ---------- Щоденна нагорода ---------- */
+
+.panel.st.daily {
+  width: min(560px, 100%);
+}
+.dl-days {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.dl-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  background: #1b2440;
+  opacity: 0.7;
+}
+.dl-day small {
+  font-size: 13px;
+  font-weight: 800;
+}
+.dl-day .ico {
+  width: 34px;
+  height: 34px;
+}
+.dl-day b {
+  font-size: 16px;
+  color: #ffd23f;
+  text-shadow: var(--outline);
+}
+.dl-day.done {
+  opacity: 0.45;
+}
+.dl-day.now {
+  opacity: 1;
+  background: #2b3d73;
+  box-shadow: 0 0 0 3px #ffd23f;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dl-day.big {
+  grid-column: span 2;
+}
+.dl-day.big .ico {
+  width: 40px;
+  height: 40px;
+}
+.dl-day .dl-gun {
+  width: 128px;
+  height: 64px;
+  margin: -6px 0;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px #ffd23f);
+}
+.dl-day.big b {
+  font-size: 14px;
+}
+.dl-next {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.dl-next b {
+  color: #ffd23f;
+}
+@media (max-height: 760px) {
+  .dl-day .ico {
+    width: 26px;
+    height: 26px;
+  }
+}

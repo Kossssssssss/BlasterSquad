@@ -66,6 +66,7 @@ const de: Dict = {
   perKill: 'pro Abschuss',
   record: 'NEUER REKORD!',
   tipUpgrade: 'Gegner zu stark? Verbessere Waffe, Feuerrate und Trupp — Upgrades bleiben für immer!',
+  daily: { title: 'Tägliche Belohnung', day: 'Tag {n}', claim: 'Abholen', tomorrow: 'Komm morgen wieder · Tag {n}' },
   combo: ['TOLL!', 'KLASSE!', 'UNAUFHALTSAM!', 'GÖTTLICH!', 'LEGENDÄR!'],
   kind: {
     grunt: 'Hörnlinge',

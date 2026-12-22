@@ -66,6 +66,7 @@ const ro: Dict = {
   perKill: 'per victimă',
   record: 'RECORD NOU!',
   tipUpgrade: 'Inamici prea puternici? Îmbunătățește arma, cadența și echipa — îmbunătățirile sunt permanente!',
+  daily: { title: 'Recompensă zilnică', day: 'Ziua {n}', claim: 'Revendică', tomorrow: 'Revino mâine · Ziua {n}' },
   combo: ['SUPER!', 'FANTASTIC!', 'DE NEOPRIT!', 'DIVIN!', 'LEGENDAR!'],
   kind: {
     grunt: 'Cornuți',

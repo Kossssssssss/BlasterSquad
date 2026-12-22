@@ -66,6 +66,7 @@ const it: Dict = {
   perKill: 'per uccisione',
   record: 'NUOVO RECORD!',
   tipUpgrade: 'Nemici troppo forti? Potenzia arma, cadenza e squadra — i potenziamenti sono permanenti!',
+  daily: { title: 'Ricompensa giornaliera', day: 'Giorno {n}', claim: 'Riscatta', tomorrow: 'Torna domani · Giorno {n}' },
   combo: ['OTTIMO!', 'FANTASTICO!', 'INARRESTABILE!', 'DIVINO!', 'LEGGENDARIO!'],
   kind: {
     grunt: 'Cornuti',

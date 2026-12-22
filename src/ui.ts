@@ -25,7 +25,7 @@ import { T } from './i18n';
 import { ico } from './icons';
 import { platform } from './platform';
 import logoUrl from './assets/logo.webp';
-import { buy, canBuy, evolving, meta, save, squadPower, stagePower, upgCost } from './save';
+import { buy, canBuy, claimDaily, dailyCoins, dailyDue, dailyGun, evolving, meta, save, squadPower, stagePower, upgCost } from './save';
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 const SHOP_ICON: Record<UpgId, string> = { gun: 'ico_dmg', fire: 'up_fire', squad: 'up_squad', coin: 'up_income' };
@@ -310,6 +310,49 @@ export class Ui {
     });
     s.addEventListener('pointerdown', (e) => e.stopPropagation());
     s.hidden = false;
+  }
+
+  /** Відкрите вікно поверх головного екрана (налаштування, «Як грати», щоденна нагорода) — гра не стартує */
+  get modal(): boolean {
+    return !this.set.hidden;
+  }
+
+  /**
+   * Щоденна нагорода: 7 днів поспіль, сьогоднішній — забрати, нижче — скільки дадуть завтра (причина повернутись).
+   * onClaim(монети) — після «Забрати».
+   */
+  openDaily(onClaim: (r: { coins: number; gun: GunId | null }) => void): boolean {
+    const day = dailyDue();
+    if (!day || !this.set.hidden) return false;
+    const s = this.set;
+    const D = T.daily;
+    const N = CFG.daily.mul.length;
+    let cells = '';
+    for (let i = 1; i <= N; i++) {
+      const st = i < day ? 'done' : i === day ? 'now' : '';
+      // 7-й день: нова пушка (якщо ще є куди еволюціонувати) + монети
+      const gun = i === N && i >= day ? dailyGun(N) : null;
+      const face = i < day ? ico('ico_check') : gun ? img(this.icons[gun], 'g-img dl-gun') : ico(i === N ? 'trophy' : 'pw_gold');
+      cells += `<div class="dl-day ${st}${i === N ? ' big' : ''}"><small>${D.day.replace('{n}', String(i))}</small>${face}<b>${gun ? `${T.gun[gun][0]} + ` : ''}${fmt(dailyCoins(i))}</b></div>`;
+    }
+    // Після 7-го дня — новий тиждень
+    const next = (day % N) + 1;
+    s.innerHTML = `
+      <div class="panel st daily">
+        <h2>${D.title}</h2>
+        <div class="dl-days">${cells}</div>
+        <button class="btn big green dl-claim">${dailyGun(day) ? `${ico('ico_up')} ` : ''}<i class="coin"></i> +${fmt(dailyCoins(day))} · ${D.claim}</button>
+        <p class="dl-next">${D.tomorrow.replace('{n}', String(next))}: <i class="coin"></i> <b>${fmt(dailyCoins(next))}</b></p>
+      </div>`;
+    s.querySelector('.dl-claim')!.addEventListener('click', () => {
+      if (s.hidden) return;
+      this.a.sfx('buy');
+      s.hidden = true;
+      onClaim(claimDaily());
+    });
+    s.addEventListener('pointerdown', (e) => e.stopPropagation());
+    s.hidden = false;
+    return true;
   }
 
   /** Напис злітає з картки після покупки */

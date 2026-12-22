@@ -66,6 +66,7 @@ const fr: Dict = {
   perKill: 'par élimination',
   record: 'NOUVEAU RECORD !',
   tipUpgrade: 'Ennemis trop coriaces ? Améliore arme, cadence et escouade — les améliorations sont permanentes !',
+  daily: { title: 'Récompense du jour', day: 'Jour {n}', claim: 'Récupérer', tomorrow: 'Reviens demain · Jour {n}' },
   combo: ['SUPER !', 'GÉNIAL !', 'INARRÊTABLE !', 'DIVIN !', 'LÉGENDAIRE !'],
   kind: {
     grunt: 'Cornus',

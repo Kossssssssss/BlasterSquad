@@ -598,32 +598,60 @@ function windy<M extends THREE.Material>(mat: M, sway: number): M {
   return mat;
 }
 
+/** Розмір решітки шуму в текстурі (шум повторюється кожні NOISE_N клітинок — на мапі цього не видно) */
+const NOISE_N = 256;
+/**
+ * Той самий value noise, що wNoise, але вузли решітки — у текстурі, а згладжування (smoothstep) робить лінійна фільтрація:
+ * одна вибірка замість чотирьох хешів із sin. Тіні хмар на землі коштували ~1.4 мс GPU на кадр.
+ */
+function noiseTexture(): THREE.DataTexture {
+  const d = new Uint8Array(NOISE_N * NOISE_N);
+  let seed = 7;
+  for (let i = 0; i < d.length; i++) {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    d[i] = ((t ^ (t >>> 14)) >>> 0) >>> 24;
+  }
+  const tex = new THREE.DataTexture(d, NOISE_N, NOISE_N, THREE.RedFormat, THREE.UnsignedByteType);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /** Земля: тіні хмар, що пливуть, і (у лаві) ріки, що пульсують світлом */
 function groundShader(mat: THREE.MeshLambertMaterial, uCloud: { value: number }, uLava: { value: number }): void {
+  const uNoise = { value: noiseTexture() };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = U.uTime;
     sh.uniforms.uWind = U.uWind;
     sh.uniforms.uCloud = uCloud;
     sh.uniforms.uLava = uLava;
+    sh.uniforms.uNoise = uNoise;
     sh.vertexShader = 'varying vec2 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vW = (modelMatrix * vec4(transformed, 1.0)).xz;');
     sh.fragmentShader =
-      'varying vec2 vW;\nuniform float uTime;\nuniform vec2 uWind;\nuniform float uCloud;\nuniform float uLava;\n' +
-      NOISE_GLSL +
+      `varying vec2 vW;\nuniform float uTime;\nuniform vec2 uWind;\nuniform float uCloud;\nuniform float uLava;\nuniform sampler2D uNoise;
+float tNoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); return texture2D(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE_N.toFixed(1)}).r; }
+` +
       sh.fragmentShader
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
   vec2 drift = uWind * uTime * 0.6;
-  float cn = wNoise((vW - drift) * 0.035) * 0.65 + wNoise((vW - drift * 1.3) * 0.08) * 0.35;
+  float cn = tNoise((vW - drift) * 0.035) * 0.65 + tNoise((vW - drift * 1.3) * 0.08) * 0.35;
   diffuseColor.rgb *= 1.0 - smoothstep(0.5, 0.72, cn) * uCloud;`,
         )
         .replace(
           '#include <emissivemap_fragment>',
+          // Світло рік — лише в лаві (uLava — uniform: гілка однакова для всіх пікселів і майже нічого не коштує)
           `#include <emissivemap_fragment>
 #ifdef USE_COLOR
-  float lv = smoothstep(0.35, 0.75, vColor.r - vColor.b) * uLava;
-  float flow = 0.65 + 0.35 * sin(uTime * 2.2 + vW.x * 0.35 + vW.y * 0.2) + 0.25 * wNoise(vW * 0.4 + uTime * 0.5);
-  totalEmissiveRadiance += vColor.rgb * lv * flow * 0.9;
+  if (uLava > 0.0) {
+    float lv = smoothstep(0.35, 0.75, vColor.r - vColor.b) * uLava;
+    float flow = 0.65 + 0.35 * sin(uTime * 2.2 + vW.x * 0.35 + vW.y * 0.2) + 0.25 * tNoise(vW * 0.4 + uTime * 0.5);
+    totalEmissiveRadiance += vColor.rgb * lv * flow * 0.9;
+  }
 #endif`,
         );
   };
@@ -735,10 +763,41 @@ export class World {
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
     const gm = new THREE.MeshLambertMaterial({ vertexColors: true, map: detailTexture() });
     groundShader(gm, this.uCloud, this.uLava);
+    // Повна сітка — лише дані (кольори біому пишуться в неї); малюють плитки нижче
     this.ground = new THREE.Mesh(geo, gm);
-    // Земля — останньою з непрозорих: під декором і бійцями її пікселі відкине тест глибини, а не дорогий шейдер з хмарами
-    this.ground.renderOrder = 1;
-    this.root.add(this.ground);
+    // Земля — плитками зі спільними буферами вершин (вигляд той самий до пікселя): камера бачить невеликий шматок мапи,
+    // і невидимі плитки відкидає frustum culling. Цілою сіткою земля була ~180 тис. трикутників і половина часу GPU.
+    const TILE = 30;
+    const row = seg + 1;
+    const all = geo.index!.array;
+    const tpos = geo.attributes.position;
+    for (let ty = 0; ty < seg; ty += TILE) {
+      for (let tx = 0; tx < seg; tx += TILE) {
+        const w = Math.min(TILE, seg - tx);
+        const h = Math.min(TILE, seg - ty);
+        const idx = new Uint32Array(w * h * 6);
+        let o = 0;
+        // PlaneGeometry: клітинка (ix, iy) — 6 індексів підряд
+        for (let iy = ty; iy < ty + h; iy++) {
+          const from = (iy * seg + tx) * 6;
+          idx.set(all.subarray(from, from + w * 6), o);
+          o += w * 6;
+        }
+        const tg = new THREE.BufferGeometry();
+        for (const [k, a] of Object.entries(geo.attributes)) tg.setAttribute(k, a);
+        tg.setIndex(new THREE.BufferAttribute(idx, 1));
+        // Межі плитки — за її вершинами (computeBoundingSphere взяв би весь спільний буфер)
+        const box = new THREE.Box3();
+        const p = new THREE.Vector3();
+        for (let iy = ty; iy <= ty + h; iy++) for (let ix = tx; ix <= tx + w; ix++) box.expandByPoint(p.fromBufferAttribute(tpos, iy * row + ix));
+        tg.boundingBox = box;
+        tg.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+        const tile = new THREE.Mesh(tg, gm);
+        // Земля — останньою з непрозорих: під декором і бійцями її пікселі відкине тест глибини, а не дорогий шейдер з хмарами
+        tile.renderOrder = 1;
+        this.root.add(tile);
+      }
+    }
 
     const m = this.m;
     const q = this.q;

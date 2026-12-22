@@ -66,6 +66,7 @@ const nl: Dict = {
   perKill: 'per kill',
   record: 'NIEUW RECORD!',
   tipUpgrade: 'Vijanden te sterk? Upgrade wapen, vuursnelheid en squad — upgrades zijn permanent!',
+  daily: { title: 'Dagelijkse beloning', day: 'Dag {n}', claim: 'Ophalen', tomorrow: 'Kom morgen terug · Dag {n}' },
   combo: ['GOED!', 'GEWELDIG!', 'ONSTUITBAAR!', 'GODDELIJK!', 'LEGENDARISCH!'],
   kind: {
     grunt: 'Horentjes',

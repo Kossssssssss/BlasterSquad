@@ -6,7 +6,7 @@ import { Hud } from './hud';
 import { loadLang, pickLang, T } from './i18n';
 import { Input } from './input';
 import { platform } from './platform';
-import { loadSave, meta, persist, save, squadPower, stageCleared, stagePower, upgCost } from './save';
+import { dailyDue, loadSave, meta, persist, save, squadPower, stageCleared, stagePower, upgCost } from './save';
 import { telemetry } from './telemetry';
 import { initSentry, reportError } from './sentry';
 import { firstMin } from './firstmin';
@@ -82,6 +82,24 @@ async function boot() {
   let adPaused = false;
 
   const hud = new Hud(document.body, () => pause(), debug);
+  /** Прокачка змінилась (покупка або нагорода): база росте, камера наїжджає лише тоді, коли будівля помітно змінилась
+   *  (нова гармата, новий ярус); бійці «вискакують». evolved — пушка еволюціонувала: спершу камера показує нову гармату
+   *  на стенді, потім — свято й вікно нової зброї */
+  function upgraded(evolved: boolean) {
+    const changed = view.setBase(save.upg);
+    if (changed) view.focus(changed);
+    game = fresh();
+    for (const u of game.units) u.pop = 0.35;
+    if (evolved) {
+      audio.play('unlock');
+      platform.happytime();
+      const gun = game.gun;
+      window.setTimeout(() => {
+        if (state === 'home') ui.newGun(gun, () => ui.show('home'));
+      }, changed === 'gun' ? 1200 : 0);
+    }
+  }
+
   const ui = new Ui(document.body, {
     resume: () => resume(),
     home: () => quit(),
@@ -99,20 +117,7 @@ async function boot() {
       const first = Object.values(save.upg).reduce((a, b) => a + b, 0) === 1;
       telemetry.track('buy', { item: id, lvl, cost: upgCost(id, lvl - 1), evolved, first, coins: save.coins });
       firstMin.once('fm_buy', { item: id });
-      // База росте; камера наїжджає лише тоді, коли будівля помітно змінилась (нова гармата, новий ярус); бійці «вискакують»
-      const changed = view.setBase(save.upg);
-      if (changed) view.focus(changed);
-      game = fresh();
-      for (const u of game.units) u.pop = 0.35;
-      if (evolved) {
-        // Пушка еволюціонувала: спершу камера показує нову гармату на стенді, потім — свято й вікно нової зброї
-        audio.play('unlock');
-        platform.happytime();
-        const gun = game.gun;
-        window.setTimeout(() => {
-          if (state === 'home') ui.newGun(gun, () => ui.show('home'));
-        }, changed === 'gun' ? 1200 : 0);
-      }
+      upgraded(evolved);
     },
     sfx: (n) => audio.play(n),
     pick: (id) => {
@@ -160,7 +165,7 @@ async function boot() {
 
   /** how — як почали: tap (торкнувся поля) | key (пробіл / Enter) | auto (найперший запуск — одразу в гру) */
   async function startRun(how: 'tap' | 'key' | 'auto') {
-    if (state !== 'home') return;
+    if (state !== 'home' || ui.modal) return;
     // Реклама між спробами (не частіше ніж раз на 2.5 хв; на Basic Launch — вимкнена)
     if (save.runs > 0) {
       const ad = await platform.midgame();
@@ -229,7 +234,9 @@ async function boot() {
   function showResult(won: boolean) {
     const stage = save.stage;
     telemetry.context(() => ({ stage, gt: save.time }));
-    lastGain = Math.floor(game.earned);
+    const E = CFG.economy;
+    const early = !won && stage >= 2 && stage <= E.lossUpTo ? E.lossMul : 1;
+    lastGain = Math.floor(game.earned * early) + (won && stage === 1 ? E.firstWin : 0);
     save.coins += lastGain;
     save.runs++;
     const record = game.bestCombo > save.bestCombo && save.bestCombo > 0;
@@ -279,6 +286,19 @@ async function boot() {
       lastBiome = game.biome;
       hud.flash();
     }
+    daily();
+  }
+
+  /** Щоденна нагорода — на головному екрані, з першого ж повернення з бою (новачок одразу бачить «завтра — більше») */
+  function daily() {
+    if (state !== 'home' || save.runs === 0) return;
+    const day = dailyDue();
+    ui.openDaily((r) => {
+      telemetry.track('daily', { day, coins: r.coins, gun: r.gun });
+      ui.refresh();
+      ui.gain(r.coins);
+      if (r.gun) upgraded(true);
+    });
   }
 
   function pause() {
@@ -403,6 +423,7 @@ async function boot() {
   ui.show('home');
   // Новачок потрапляє одразу в бій (онбординг у грі), а не в меню з магазином
   if (save.runs === 0 && save.stage === 1) void startRun('auto');
+  else daily();
   platform.loadingStop();
   // Іконки вмінь, підсумку й магазину — наперед, після старту (не гальмують завантаження): картки рівня з'являються вже з картинками
   setTimeout(preloadIcons, 500);

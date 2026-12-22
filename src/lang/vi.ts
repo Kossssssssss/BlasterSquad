@@ -66,6 +66,7 @@ const vi: Dict = {
   perKill: 'mỗi lần hạ',
   record: 'KỶ LỤC MỚI!',
   tipUpgrade: 'Kẻ địch quá mạnh? Nâng cấp vũ khí, tốc độ bắn và đội — nâng cấp là vĩnh viễn!',
+  daily: { title: 'Quà hằng ngày', day: 'Ngày {n}', claim: 'Nhận', tomorrow: 'Quay lại vào ngày mai · Ngày {n}' },
   combo: ['TUYỆT!', 'XUẤT SẮC!', 'KHÔNG THỂ CẢN!', 'THẦN THÁNH!', 'HUYỀN THOẠI!'],
   kind: {
     grunt: 'Quái sừng',

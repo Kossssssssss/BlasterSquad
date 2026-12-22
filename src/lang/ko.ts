@@ -66,6 +66,7 @@ const ko: Dict = {
   perKill: '처치당',
   record: '신기록!',
   tipUpgrade: '적이 너무 강한가요? 무기, 연사, 분대를 강화하세요 — 강화는 영구적입니다!',
+  daily: { title: '일일 보상', day: '{n}일차', claim: '받기', tomorrow: '내일 다시 오세요 · {n}일차' },
   combo: ['좋아!', '멋져!', '막을 수 없다!', '신급!', '전설!'],
   kind: {
     grunt: '뿔돌이',
