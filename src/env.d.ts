@@ -1,7 +1,7 @@
 /** Збірка: версія з package.json і короткий хеш коміту (+ «-dirty») — з vite.config.ts. */
 declare const __BUILD__: string;
 /** Під яку платформу збірка: vite --mode playgama → playgama, --mode y8 → y8, інакше crazygames (vite.config.ts). */
-declare const __PLATFORM__: 'crazygames' | 'playgama' | 'gamepix' | 'gamemonetize' | 'y8';
+declare const __PLATFORM__: 'crazygames' | 'playgama' | 'gamepix' | 'gamemonetize' | 'y8' | 'itch';
 
 interface ImportMetaEnv {
   /** Куди слати події аналітики (Cloudflare Worker /api/e). */

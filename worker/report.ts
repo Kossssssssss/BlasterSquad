@@ -744,7 +744,7 @@ export async function report(req: Request, env: ReportEnv): Promise<Response> {
     const link = (on: boolean, to: string, label: string) => (on ? `<b>${esc(label)}</b>` : `<a href="${esc(to)}">${esc(label)}</a>`);
     // Останні 7 календарних днів (UTC), найновіший — першим
     const lastDays = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10));
-    const plats: Array<[string, string]> = [['', 'усі'], ['crazygames', 'CrazyGames'], ['web', 'сайт']];
+    const plats: Array<[string, string]> = [['', 'усі'], ['crazygames', 'CrazyGames'], ['itch', 'itch.io'], ['web', 'сайт']];
     const nav =
       `<nav>Період: ${[1, 7, 30, 90].map((d) => link(!day && d === days, href({ days: d, day: '' }), `${d} дн.`)).join('')}</nav>` +
       `<nav>День: ${lastDays.map((d, i) => link(d === day, href({ day: d }), i === 0 ? 'сьогодні' : i === 1 ? 'вчора' : d.slice(5))).join('')}</nav>` +

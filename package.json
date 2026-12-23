@@ -14,6 +14,8 @@
     "build:gamemonetize": "tsc && vite build --mode gamemonetize",
     "dev:y8": "vite --host --mode y8",
     "build:y8": "tsc && vite build --mode y8",
+    "dev:itch": "vite --host --mode itch",
+    "build:itch": "tsc && vite build --mode itch",
     "preview": "vite preview --host",
     "deploy": "npm run build && wrangler deploy",
     "db:schema": "wrangler d1 execute blaster-squad --remote --file worker/schema.sql"

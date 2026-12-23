@@ -99,7 +99,7 @@ const BUILD = build();
  * будь-який інший режим — CrazyGames (dist). Файли лише для Playgama (playgama-bridge-config.json) — у platforms/playgama.
  */
 export default defineConfig(({ mode, command }) => {
-  const platform = mode === 'playgama' || mode === 'gamepix' || mode === 'gamemonetize' || mode === 'y8' ? mode : 'crazygames';
+  const platform = mode === 'playgama' || mode === 'gamepix' || mode === 'gamemonetize' || mode === 'y8' || mode === 'itch' ? mode : 'crazygames';
   const gmId = platform === 'gamemonetize' ? (loadEnv(mode, process.cwd(), '').GAMEMONETIZE_ID ?? '') : '';
   if (platform === 'gamemonetize' && command === 'build' && !gmId) throw new Error('GAMEMONETIZE_ID порожній: впиши gameId у .env.gamemonetize');
   if (platform === 'y8' && command === 'build') {

@@ -1,4 +1,5 @@
 // Платформа обирається під час збірки (vite --mode playgama → __PLATFORM__); адаптер іншої платформи в бандл не потрапляє.
+// itch.io (--mode itch) — адаптер CrazyGames без SDK: без реклами, збереження в localStorage.
 import { crazygames, type Platform } from './platform-crazygames';
 import { playgama } from './platform-playgama';
 import { gamepix } from './platform-gamepix';

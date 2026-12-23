@@ -157,7 +157,7 @@ export const crazygames = {
 
   /** Де запущена гра (для аналітики): crazygames | web. */
   get env(): string {
-    return sdk?.environment === 'crazygames' ? 'crazygames' : 'web';
+    return sdk?.environment === 'crazygames' ? 'crazygames' : __PLATFORM__ === 'itch' ? 'itch' : 'web';
   },
 
   /** Мова гравця з CrazyGames; локально SDK завжди дає en-US — тоді вирішує браузер. */
